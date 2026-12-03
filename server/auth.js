@@ -178,12 +178,14 @@ function parse(schema, body, res) {
 }
 
 // Without RESEND_API_KEY + MAIL_FROM the link is logged, so resets still work in development.
+const mailReady = () => Boolean(process.env.RESEND_API_KEY && process.env.MAIL_FROM)
+
 async function sendPasswordReset(user, link) {
   const subject = 'Reset your Stxck password'
   const text = `Hi ${user.name},\n\nUse this link to reset your Stxck password. It expires in 1 hour.\n\n${link}\n\nIf you didn't request this, you can ignore this email.`
   const key = process.env.RESEND_API_KEY
   const from = process.env.MAIL_FROM
-  if (!key || !from) {
+  if (!mailReady()) {
     console.log(`[mail] (not sent: no RESEND_API_KEY/MAIL_FROM) to=${user.email} subject="${subject}"\n${link}`)
     return
   }
@@ -212,7 +214,7 @@ authRouter.post('/signup', async (req, res) => {
   if (!data) return
   if (throttled(`signup:${req.ip}`, 10, 3600e3)) return res.status(429).json({ error: 'Too many sign-ups from this network. Try again later.' })
   if (byEmail(data.email) || pendingSignups.has(data.email)) {
-    return res.status(409).json({ error: 'An account with this email already exists.', fields: { email: 'Already registered — log in instead?' } })
+    return res.status(409).json({ error: 'An account with this email already exists.', fields: { email: 'Already registered. Log in instead?' } })
   }
   fail(`signup:${req.ip}`)
   // Hold the email while the ~100ms hash runs, or two concurrent signups both pass the check above.
@@ -276,8 +278,9 @@ authRouter.post('/forgot', async (req, res) => {
     await sendPasswordReset(user, link)
     if (!isProd) devLink = link
   }
-  // Same response whether or not the account exists.
-  res.json({ ok: true, ...(devLink ? { devLink } : {}) })
+  // Same response whether or not the account exists. `mail` says whether this server can send email at all, so
+  // the page doesn't promise a message that will never arrive.
+  res.json({ ok: true, mail: mailReady(), ...(devLink ? { devLink } : {}) })
 })
 
 authRouter.post('/reset', async (req, res) => {

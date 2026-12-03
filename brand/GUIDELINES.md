@@ -68,7 +68,7 @@ CMYK values are conversions from the screen colours. Proof them on the real pape
 
 **Proportion.** About 60% neutral, 30% support, 10% main colours. Blue is the action colour, so buttons and links are blue. Coral is the single highlight on a page.
 
-**What the colours mean.** Teal means price up and coral means price down. Nothing else is teal: confirmations, live and on-states use blue, and a flat zero is neutral. Coral is never a call to action, because a coral button would read as a loss; the one filled coral button is Sell in the trade ticket, where the colour is the order's direction.
+**What the colours mean.** Teal means price up and coral means price down. Nothing else is teal: confirmations, live and on-states use blue, and a flat zero is neutral. Coral is never a call to action, because a coral button would read as a loss. The only filled teal and coral buttons are Buy and Sell in the trade ticket, where the colour is the order's direction.
 
 `tokens.css` has the colours as CSS variables, plus role names (`--color-action`, `--color-positive`, `--color-negative`) so components never use a raw hex.
 

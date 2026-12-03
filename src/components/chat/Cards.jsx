@@ -245,7 +245,7 @@ export function SimulationCard({ data: s }) {
       </dl>
       <p className="data-card__note">
         Backtest uses price history (no dividends). The dashed line and band are a 10th–90th percentile projection from historical
-        volatility — illustrative, not a forecast.
+        volatility. Illustrative, not a forecast.
       </p>
     </div>
   )

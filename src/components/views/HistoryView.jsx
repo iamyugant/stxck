@@ -38,7 +38,7 @@ export default function HistoryView({ chats, activeId, onOpen, onDelete, onRenam
       <header className="view__head">
         <div>
           <h1 className="view__title">Chat history</h1>
-          <p className="view__sub">{chats.length} conversations saved on this device.</p>
+          <p className="view__sub">{chats.length} {chats.length === 1 ? 'conversation' : 'conversations'} saved on this device.</p>
         </div>
         <button className="btn btn--primary btn--sm" onClick={onNew}>
           <Icon name="pencil" size={14} /> New chat

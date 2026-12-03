@@ -19,7 +19,7 @@ const NAV = [
 const CAPABILITIES = [
   ['chat', 'Conversational research', 'Ask in plain English about a company, a sector or the market. Follow up like you would with an analyst.'],
   ['chart', 'Live price cards', 'Every answer about a stock comes with an interactive chart across eight timeframes and the stats that matter.'],
-  ['landmark', 'Fundamentals, decoded', 'Margins, growth, cash and debt, EPS surprises and analyst targets — summarized, not dumped.'],
+  ['landmark', 'Fundamentals, decoded', 'Margins, growth, cash and debt, EPS surprises and analyst targets, summarized, not dumped.'],
   ['grid', 'Screener', 'Scan large caps by day move, year-to-date and distance from highs. Filter by sector in one tap.'],
   ['briefcase', 'Paper portfolio', '$100,000 in virtual cash, filled at live prices. See how an idea would have played out.'],
   ['bell', 'Alerts and simulations', 'Get notified when a price crosses your level, or backtest a position in seconds.'],

@@ -1233,7 +1233,7 @@
   gap: 8px;
   height: 40px;
   padding: 0 12px 0 6px;
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   border: 1px solid var(--line-2);
   font-size: var(--fs-small);
   font-weight: 500;
@@ -1246,12 +1246,12 @@
   border-color: var(--line-3);
 }
 .pick.is-on {
-  background: var(--text-1);
-  border-color: var(--text-1);
-  color: var(--text-inverse);
+  background: var(--action-soft);
+  border-color: var(--action);
+  color: var(--text-1);
 }
 .pick.is-on > svg {
-  color: var(--text-inverse);
+  color: var(--action-text);
 }
 .ready-list {
   list-style: none;

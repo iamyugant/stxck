@@ -61,7 +61,7 @@ export default function CommandPalette({ onClose, actions, chats, onAsk, onTicke
             ref={inputRef}
             autoFocus
             value={q}
-            placeholder="Search tickers, pages, chats — or ask Stxck"
+            placeholder="Search tickers, pages and chats, or ask Stxck"
             aria-label="Command"
             aria-controls="cmdk-list"
             aria-activedescendant={items[current] ? `cmdk-${items[current].id}` : undefined}

@@ -19,7 +19,7 @@ function cardSummary(card) {
 }
 
 export function chatToMarkdown(chat) {
-  const lines = [`# ${chat.title}`, '', `_Exported from Stxck on ${new Date().toLocaleString()}. Research and education only — not investment advice._`, '']
+  const lines = [`# ${chat.title}`, '', `_Exported from Stxck on ${new Date().toLocaleString()}. Research and education only, not investment advice._`, '']
   for (const m of chat.messages) {
     if (m.role === 'user') {
       lines.push(`**You:** ${m.text}`, '')

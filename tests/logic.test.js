@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { applyTrade, firedAlerts, freshPortfolio } from '../src/lib/trading.js'
 import { SAMPLES, thin } from '../src/lib/thin.js'
 import { parseIntent } from '../src/lib/analyst.js'
+import { avatarHue } from '../src/lib/avatarHue.js'
 import { returnsFrom, seriesStats } from '../server/yahoo.js'
 import { runTool, shortName, TOOLS } from '../server/tools.js'
 
@@ -155,4 +156,17 @@ test('thin keeps the first and last point and leaves short series alone', () => 
 
   assert.equal(thin(undefined), undefined)
   assert.deepEqual(thin({}), {}, 'a non-array is passed through, not expanded')
+})
+
+test('demo compare: a question about "competitors" for one company expands to its peers', () => {
+  assert.deepEqual(parseIntent('How does NVDA compare to its closest competitors?').symbols, ['NVDA', 'AMD', 'AVGO', 'INTC'])
+  assert.deepEqual(parseIntent('Compare NVDA vs AMD').symbols, ['NVDA', 'AMD'], 'named companies are never replaced')
+  assert.deepEqual(parseIntent('Compare Zzzq to its peers').kind, 'unknown', 'no symbol, no compare')
+})
+
+test('avatar hues stay in the blue range: not teal (price up), not purple', () => {
+  for (const seed of ['NVDA', 'AAPL', 'a@b.co', 'Zz', 'MSFT', 'DIS', 'x']) {
+    const h = avatarHue(seed)
+    assert.ok(h >= 198 && h <= 230, `${seed} -> ${h}`)
+  }
 })

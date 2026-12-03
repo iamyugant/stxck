@@ -114,8 +114,9 @@ test('password reset: generic response, single-use token, old sessions revoked',
 
   const anon = client()
   const unknown = await anon('/api/auth/forgot', 'POST', { email: 'nobody@example.com' })
-  assert.deepEqual(unknown.data, { ok: true })
+  assert.deepEqual(unknown.data, { ok: true, mail: false }, 'no mail provider is configured in tests, and the page is told so')
   const f = await anon('/api/auth/forgot', 'POST', { email: 'ada@example.com' })
+  assert.equal(f.data.mail, unknown.data.mail, 'known and unknown accounts get the same mail flag')
   const token = new URL(f.data.devLink).searchParams.get('token')
   assert.ok(token.length > 20)
 

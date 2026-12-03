@@ -14,7 +14,7 @@
   <img alt="Vite" src="https://img.shields.io/badge/vite-8-ff6b35?style=flat-square&labelColor=0c1522" />
   <img alt="Express" src="https://img.shields.io/badge/express-5-f5f7fa?style=flat-square&labelColor=101828" />
   <img alt="Claude" src="https://img.shields.io/badge/AI-Claude%20Opus%205-0a84ff?style=flat-square&labelColor=0c1522" />
-  <img alt="Tests" src="https://img.shields.io/badge/tests-20%20passing-32c6b7?style=flat-square&labelColor=0c1522" />
+  <img alt="Tests" src="https://img.shields.io/badge/tests-22%20passing-32c6b7?style=flat-square&labelColor=0c1522" />
 </p>
 
 <p align="center">
@@ -118,7 +118,7 @@ Create an account, choose your investing style and a starter watchlist, and ask 
 | `npm run build` | Production frontend build into `dist/` |
 | `npm start` | Production server: serves `dist/` and the API |
 | `npm run preview` | Build, then start the production server |
-| `npm test` | Test suite (`node:test`), 20 tests |
+| `npm test` | Test suite (`node:test`), 22 tests |
 | `npm run lint` | oxlint |
 
 ---

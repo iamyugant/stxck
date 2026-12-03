@@ -27,7 +27,7 @@ function AuthLayout({ children }) {
           </Link>
         </header>
         <div className="auth__card">{children}</div>
-        <p className="auth__legal">Research and education only — not investment advice. Paper trades use virtual money.</p>
+        <p className="auth__legal">Research and education only, not investment advice. Paper trades use virtual money.</p>
       </div>
       <aside className="auth__panel" aria-hidden="true">
         <div className="auth__panel-inner">
@@ -116,7 +116,7 @@ export function LoginScreen() {
         {expired && !banner && (
           <div className="form-banner">
             <Notice tone="info" compact>
-              Your session expired. Log in again to continue — your chats and portfolio are still here.
+              Your session expired. Log in again to continue. Your chats and portfolio are still here.
             </Notice>
           </div>
         )}
@@ -271,9 +271,18 @@ export function ForgotScreen() {
           <span className="auth__done-icon">
             <Icon name="mail" size={22} />
           </span>
-          <h1 className="auth__title">Check your inbox</h1>
+          <h1 className="auth__title">{sent.mail === false ? 'No email was sent' : 'Check your inbox'}</h1>
           <p className="auth__sub">
-            If an account exists for <b>{email}</b>, we've sent a link to reset your password. It expires in one hour.
+            {sent.mail === false ? (
+              <>
+                This server isn't set up to send email yet, so there is no reset link to wait for.
+                {sent.devLink ? ' Use the development link below.' : ' Ask whoever runs this site to enable it, or create a new account.'}
+              </>
+            ) : (
+              <>
+                If an account exists for <b>{email}</b>, we've sent a link to reset your password. It expires in one hour.
+              </>
+            )}
           </p>
           {sent.devLink && (
             <Link to={sent.devLink.replace(/^https?:\/\/[^/]+/, '')} className="btn btn--ghost btn--block">

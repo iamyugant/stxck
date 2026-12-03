@@ -10,7 +10,17 @@ const ALIASES = {
   palantir: 'PLTR', intel: 'INTC', coinbase: 'COIN', shopify: 'SHOP', walmart: 'WMT', costco: 'COST',
   jpmorgan: 'JPM', visa: 'V', berkshire: 'BRK-B', disney: 'DIS', oracle: 'ORCL', salesforce: 'CRM',
 }
-const NOT_TICKERS = new Set(['I', 'AI', 'EPS', 'USD', 'PE', 'CEO', 'IPO', 'ETF', 'US', 'OK', 'YTD', 'ME', 'A', 'S', 'P', 'VS'])
+// Closest listed rivals, used when a question asks for "competitors" but names only one company.
+const PEERS = {
+  NVDA: ['AMD', 'AVGO', 'INTC'], AMD: ['NVDA', 'INTC', 'AVGO'], INTC: ['AMD', 'NVDA', 'AVGO'], AVGO: ['NVDA', 'AMD', 'INTC'],
+  AAPL: ['MSFT', 'GOOGL', 'AMZN'], MSFT: ['AAPL', 'GOOGL', 'AMZN'], GOOGL: ['MSFT', 'META', 'AMZN'], AMZN: ['WMT', 'MSFT', 'GOOGL'],
+  META: ['GOOGL', 'SNAP', 'PINS'], TSLA: ['F', 'GM', 'RIVN'], NFLX: ['DIS', 'WBD', 'GOOGL'], DIS: ['NFLX', 'WBD', 'CMCSA'],
+  WMT: ['COST', 'TGT', 'AMZN'], COST: ['WMT', 'TGT', 'AMZN'], JPM: ['BAC', 'C', 'WFC'], V: ['MA', 'PYPL', 'AXP'],
+  ORCL: ['MSFT', 'CRM', 'SAP'], CRM: ['MSFT', 'ORCL', 'NOW'],
+}
+export const peersOf = (symbol) => PEERS[symbol] || []
+
+const NOT_TICKERS =new Set(['I', 'AI', 'EPS', 'USD', 'PE', 'CEO', 'IPO', 'ETF', 'US', 'OK', 'YTD', 'ME', 'A', 'S', 'P', 'VS'])
 
 export function parseIntent(text) {
   const lower = text.toLowerCase()
@@ -20,7 +30,10 @@ export function parseIntent(text) {
   for (const m of text.matchAll(/\$?\b([A-Z]{1,5}(?:-[A-Z])?)\b/g)) if (!NOT_TICKERS.has(m[1])) found.push([m.index, m[1]])
   const symbols = [...new Set(found.sort((a, b) => a[0] - b[0]).map((f) => f[1]))]
   const symbol = symbols[0] || null
-  if (symbol && /compar|\bvs\.?\b|versus|s&p|against/.test(lower)) return { kind: 'compare', symbols }
+  if (symbol && /compar|\bvs\.?\b|versus|s&p|against/.test(lower)) {
+    const rivals = symbols.length === 1 && /competitor|rival|peers?\b/.test(lower)
+    return { kind: 'compare', symbols: rivals ? [symbol, ...peersOf(symbol)] : symbols }
+  }
   if (symbol && /simulat|invest(ed)? \$?\d|if i (had )?invest/.test(lower)) return { kind: 'simulate', symbol, amount: Number((text.match(/\$?([\d,]{3,})/)?.[1] || '10000').replace(/,/g, '')) }
   if (symbol) return { kind: /health|balance sheet|fundamental|break\s*down|valuation|earnings/.test(lower) ? 'health' : 'analysis', symbol, period: /\btoday\b/.test(lower) ? 'today' : 'week' }
   if (/sentiment|market|sector|index|indices/.test(lower)) return { kind: 'sentiment' }
@@ -49,7 +62,7 @@ function stockParagraphs(card, kind, period) {
   const pos52 = q.high52 && q.low52 ? (q.price - q.low52) / (q.high52 - q.low52) : 0.5
   const out = [
     `${name} is trading at **$${fmt(q.price)}**, ${pct >= 0 ? 'up' : 'down'} ${fmt(Math.abs(pct))}% ${when}, ` +
-      `with today's range between $${fmt(q.dayLow)} and $${fmt(q.dayHigh)}. It sits at ${Math.round(pos52 * 100)}% of its 52-week range ($${fmt(q.low52)}–$${fmt(q.high52)}).`,
+      `with today's range between $${fmt(q.dayLow)} and $${fmt(q.dayHigh)}. It sits at ${Math.round(pos52 * 100)}% of its 52-week range ($${fmt(q.low52)} to $${fmt(q.high52)}).`,
   ]
   if (f.marketCap) {
     out.push(
@@ -125,7 +138,7 @@ export async function runDemo(text, emit, signal) {
       emit('tool', { id: 'demo-cmp', label, state: 'done' })
       emit('card', { id: 'demo-cmp', card: { type: 'compare', rows } })
       const best = [...rows].sort((a, b) => b.y1 - a.y1)[0]
-      await streamText(emit, `Over the past year, **${best.name}** led this group with a ${fmt(best.y1)}% return. Higher returns came with higher volatility — compare the "Vol" column before reading too much into the winner.`, signal)
+      await streamText(emit, `Over the past year, **${best.name}** led this group with a ${fmt(best.y1)}% return. Higher returns came with higher volatility, so compare the "Vol" column before reading too much into the winner.`, signal)
     } catch {
       await streamText(emit, 'Comparison data is unavailable right now.', signal)
     }
@@ -170,7 +183,7 @@ export async function runDemo(text, emit, signal) {
     emit('card', { id: 'demo-sec', card: { type: 'market', items: [], sectors: m.sectors } })
     await streamText(
       emit,
-      'A common framework:\n\n- Cap any single stock at **5–10%** and any sector at about **25%** of equities.\n- Pair growth sectors with lower-correlation ones (healthcare, staples, short-duration bonds).\n- Rebalance quarterly, or when a sector drifts more than 5 points from target.\n\nThis is general education, not personal advice — your mix should reflect your horizon and risk tolerance.',
+      'A common framework:\n\n- Cap any single stock at **5–10%** and any sector at about **25%** of equities.\n- Pair growth sectors with lower-correlation ones (healthcare, staples, short-duration bonds).\n- Rebalance quarterly, or when a sector drifts more than 5 points from target.\n\nThis is general education, not personal advice. Your mix should reflect your horizon and risk tolerance.',
       signal,
     )
     return emit('done', { chips: ['Analyze today’s market sentiment', 'Compare SPY with QQQ'] })

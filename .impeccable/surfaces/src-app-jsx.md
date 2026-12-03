@@ -13,7 +13,7 @@ Scope: whole-app rebrand. Signed-in app (chat, screener, charts, portfolio, hist
 
 THESIS: Both sides of the trade meet at one point. The crossover x (blue rises, coral falls) is the one move the brand owns: it is the logo, the loader, and the only place the two colours touch. Refuses the category default of yellow-on-navy fintech dark mode, glow, gradient text and an upward-bar-chart logo.
 
-OWN-WORLD: Charcoal Blue shell with a navy ramp tinted from it, Ivory text. Electric Blue is action and selection: fills carry Charcoal Black labels, small blue text uses a lighter blue. Teal means price up and nothing else; Coral means price down, is the lone highlight and is never a call to action (Sell in the trade ticket is the one coral-filled button, by order direction). Satoshi 400/500. Flat bordered surfaces, only overlays float. Recognisable with all content removed by the two-arm x and the blue/coral pair.
+OWN-WORLD: Charcoal Blue shell with a navy ramp tinted from it, Ivory text. Electric Blue is action and selection: fills carry Charcoal Black labels, small blue text uses a lighter blue. Teal means price up and nothing else; Coral means price down, is the lone highlight and is never a call to action (the trade ticket alone fills Buy teal and Sell coral, by order direction). Satoshi 400/500. Flat bordered surfaces, only overlays float. Recognisable with all content removed by the two-arm x and the blue/coral pair.
 
 STORY: A self-directed investor sees what is up, what is down and what to do next without reading a label, and the mark teaches that every answer has two sides. They believe the numbers because the interface shows its work, and they act through one blue button.
 

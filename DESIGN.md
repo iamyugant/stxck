@@ -139,7 +139,7 @@ This is a replacement world pinned by the brand kit (`brand/GUIDELINES.md`, `bra
 
 **Key Characteristics:**
 - Navy ramp built in OKLCH at hue 257 from Charcoal Blue; `gray-750` is Charcoal Blue itself.
-- Blue is action and selection. Coral is down and the lone highlight, and is never a primary action. Its one filled button is Sell in the trade ticket, because order side is direction.
+- Blue is action and selection. Coral is down and the lone highlight, and is never a primary action. Its only filled button is Sell in the trade ticket, paired with a teal Buy, because order side is direction.
 - Flat cards with hairline borders; only overlays float.
 - Satoshi at 400 and 500, one family for everything.
 - The crossover mark is also the loader.
@@ -168,7 +168,7 @@ A narrow brand palette (Electric Blue, Coral Orange, Teal) on a Charcoal Blue ne
 ### Named Rules
 **The Blue Is Action Rule.** Blue means a thing can be pressed or is selected. It is never decoration and never a gain.
 
-**The Coral Is Never A Primary Action Rule.** Coral reads as a loss, so no call to action is coral. The one coral-filled button is Sell in the trade ticket (`.btn--down`, a solid fill with a Charcoal Black label), because the side of an order is direction and colouring the confirm by side prevents mis-clicks.
+**The Coral Is Never A Primary Action Rule.** Coral reads as a loss, so no call to action is coral. The only coral-filled button is Sell in the trade ticket (`.btn--down`, a solid fill with a Charcoal Black label), next to a teal Buy (`.btn--up`), because the side of an order is direction and colouring the confirm by side prevents mis-clicks.
 
 **The Two Colours Touch Once Rule.** Blue and coral meet only in the crossover mark. Do not place them as adjacent decorative fills.
 
