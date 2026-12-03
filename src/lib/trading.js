@@ -1,7 +1,17 @@
-// Pure paper-trading rules, shared by the UI hook and tests.
+// Pure account rules — paper trading and price alerts — shared by the UI hook and tests.
 import { fmt } from './format.js'
 
 export const STARTING_CASH = 100000
+
+/** Untriggered alerts whose level the latest quotes have crossed. */
+export function firedAlerts(alerts, quotes) {
+  return alerts.filter((a) => {
+    if (a.triggered) return false
+    const price = quotes[a.symbol]?.price
+    if (price == null) return false
+    return a.direction === 'above' ? price >= a.price : price <= a.price
+  })
+}
 
 export const freshPortfolio = () => ({ cash: STARTING_CASH, positions: {}, trades: [], createdAt: Date.now() })
 

@@ -29,3 +29,8 @@ dist-ssr
 
 # Local tool settings
 .claude/settings.local.json
+
+# Impeccable working files (review captures, mocks, hook cache)
+.impeccable/review/
+.impeccable/mocks/
+.impeccable/hook.cache.json

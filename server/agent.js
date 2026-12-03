@@ -44,7 +44,12 @@ const SESSION_TTL = 24 * 3600e3
 
 export function getSession(id) {
   const s = sessions.get(id)
-  if (!s || Date.now() - s.at > SESSION_TTL) return null
+  if (!s) return null
+  // Drop on read as well as on size pressure: stale histories are large and otherwise sit until the cap.
+  if (Date.now() - s.at > SESSION_TTL) {
+    sessions.delete(id)
+    return null
+  }
   return s
 }
 function saveSession(id, messages) {

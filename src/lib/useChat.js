@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { api, streamChat } from './api.js'
 import { runDemo } from './analyst.js'
 import { uid, usePersistentState } from './storage.js'
+import { thin } from './thin.js'
 
 const EMPTY = []
 const MAX_FILE = 10 * 1024 * 1024
@@ -39,8 +40,18 @@ async function encodeFiles(files) {
 export const textOf = (msg) =>
   msg.role === 'user' ? msg.text : (msg.parts || []).filter((p) => p.type === 'text').map((p) => p.text).join('')
 
+const packChats = (all) =>
+  all.map((c) => ({
+    ...c,
+    messages: c.messages.map((m) =>
+      m.parts?.some((p) => p.card?.points)
+        ? { ...m, parts: m.parts.map((p) => (p.card?.points ? { ...p, card: { ...p.card, points: thin(p.card.points) } } : p)) }
+        : m,
+    ),
+  }))
+
 export function useChat({ getContext, onAction, settings }) {
-  const [chats, setChats] = usePersistentState('chats', [], 600)
+  const [chats, setChats] = usePersistentState('chats', [], 600, packChats)
   const [activeId, setActiveId] = useState(null)
   const [busy, setBusy] = useState(false)
   const [ai, setAi] = useState(null) // null = unknown, then { enabled, model }

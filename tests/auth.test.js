@@ -49,6 +49,15 @@ function client() {
   }
 }
 
+test('two simultaneous signups for one email create one account', async () => {
+  const body = { name: 'Grace', email: 'grace@example.com', password: 'compilers 1952' }
+  const results = await Promise.all([client()('/api/auth/signup', 'POST', body), client()('/api/auth/signup', 'POST', body)])
+  assert.deepEqual(results.map((r) => r.status).sort(), [201, 409])
+  const users = JSON.parse(fs.readFileSync(path.join(dataDir, 'users.json'), 'utf8'))
+  assert.equal(users.filter((u) => u.email === body.email).length, 1)
+  assert.ok(users.every((u) => u.password), 'no account is stored without a password hash')
+})
+
 test('protected routes reject anonymous users', async () => {
   const c = client()
   assert.equal((await c('/api/quotes?symbols=NVDA')).status, 401)

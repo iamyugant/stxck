@@ -197,26 +197,45 @@ const SCREENER_UNIVERSE = [
   ['NEE', 'NextEra Energy', 'Utilities'], ['PLD', 'Prologis', 'Real Estate'], ['LIN', 'Linde', 'Materials'],
 ].map(([symbol, name, sector]) => ({ symbol, name, sector }))
 
+// Every visitor sees the same 42 rows, so build them once a minute and share the in-flight request.
+// Without this each screener open costs ~84 Yahoo calls, and concurrent opens repeat them.
+const SCREENER_TTL = 60e3
+let screener = { at: 0, pending: null }
+
+function loadScreener() {
+  if (screener.pending && Date.now() - screener.at < SCREENER_TTL) return screener.pending
+  const pending = buildScreener().catch((err) => {
+    if (screener.pending === pending) screener = { at: 0, pending: null }
+    throw err
+  })
+  screener = { at: Date.now(), pending }
+  return pending
+}
+
+async function buildScreener() {
+  const rows = await mapLimit(SCREENER_UNIVERSE, 8, async (u) => {
+    const { quote: q } = await quote(u.symbol)
+    const ytd = await chart(u.symbol, 'YTD').catch(() => null)
+    const first = ytd?.points?.[0]?.v
+    return {
+      ...u,
+      price: q.price,
+      changePct: q.changePct,
+      volume: q.volume,
+      high52: q.high52,
+      low52: q.low52,
+      ytdPct: first ? ((q.price - first) / first) * 100 : null,
+      offHighPct: q.high52 ? ((q.price - q.high52) / q.high52) * 100 : null,
+    }
+  })
+  return { rows: rows.filter((r) => !r.error), asOf: Date.now() }
+}
+
 app.get(
   '/api/screener',
   rateLimit(30, 60e3),
   wrap(async (req, res) => {
-    const rows = await mapLimit(SCREENER_UNIVERSE, 8, async (u) => {
-      const { quote: q } = await quote(u.symbol)
-      const ytd = await chart(u.symbol, 'YTD').catch(() => null)
-      const first = ytd?.points?.[0]?.v
-      return {
-        ...u,
-        price: q.price,
-        changePct: q.changePct,
-        volume: q.volume,
-        high52: q.high52,
-        low52: q.low52,
-        ytdPct: first ? ((q.price - first) / first) * 100 : null,
-        offHighPct: q.high52 ? ((q.price - q.high52) / q.high52) * 100 : null,
-      }
-    })
-    res.json({ rows: rows.filter((r) => !r.error), asOf: Date.now() })
+    res.json(await loadScreener())
   }),
 )
 
@@ -259,7 +278,9 @@ app.post('/api/chat', rateLimit(20, 5 * 60e3), async (req, res) => {
   const emit = (event, data) => {
     if (!res.writableEnded) res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`)
   }
-  const ping = setInterval(() => res.write(': ping\n\n'), 15e3)
+  const ping = setInterval(() => {
+    if (!res.writableEnded) res.write(': ping\n\n')
+  }, 15e3)
 
   try {
     await runAgent({

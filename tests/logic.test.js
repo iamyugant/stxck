@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { applyTrade, freshPortfolio } from '../src/lib/trading.js'
+import { applyTrade, firedAlerts, freshPortfolio } from '../src/lib/trading.js'
+import { SAMPLES, thin } from '../src/lib/thin.js'
 import { parseIntent } from '../src/lib/analyst.js'
 import { returnsFrom, seriesStats } from '../server/yahoo.js'
 import { runTool, shortName, TOOLS } from '../server/tools.js'
@@ -122,4 +123,36 @@ test('chat export renders messages, cards and sources as Markdown', () => {
   assert.match(md, /\*\*You:\*\* How did Nvidia do\?/)
   assert.match(md, /\*\*NVDA\*\* \$222\.27 \(\+1\.34% today\)/)
   assert.match(md, /- \[Yahoo Finance\]\(https:\/\/finance\.yahoo\.com\/quote\/NVDA\)/)
+})
+
+test('price alerts fire once, on the right side of the level', () => {
+  const above = { id: 'a1', symbol: 'NVDA', direction: 'above', price: 100, triggered: false }
+  const below = { id: 'a2', symbol: 'AMD', direction: 'below', price: 50, triggered: false }
+  const alerts = [above, below]
+
+  assert.deepEqual(firedAlerts(alerts, { NVDA: { price: 99.99 }, AMD: { price: 50.01 } }), [])
+  assert.deepEqual(firedAlerts(alerts, { NVDA: { price: 100 } }).map((a) => a.id), ['a1'], 'fires exactly at the level')
+  assert.deepEqual(firedAlerts(alerts, { NVDA: { price: 120 }, AMD: { price: 10 } }).map((a) => a.id), ['a1', 'a2'])
+
+  // A quote that failed to load must not fire anything.
+  assert.deepEqual(firedAlerts(alerts, {}), [])
+  assert.deepEqual(firedAlerts(alerts, { NVDA: { price: null } }), [])
+
+  // Already-triggered alerts never fire again.
+  assert.deepEqual(firedAlerts([{ ...above, triggered: true }], { NVDA: { price: 999 } }), [])
+})
+
+test('thin keeps the first and last point and leaves short series alone', () => {
+  const short = Array.from({ length: SAMPLES }, (_, i) => ({ t: i, v: i }))
+  assert.equal(thin(short), short, 'at or under the cap is returned as is')
+
+  const long = Array.from({ length: 390 }, (_, i) => ({ t: i, v: 100 + i }))
+  const out = thin(long)
+  assert.equal(out.length, SAMPLES)
+  assert.deepEqual(out[0], long[0])
+  assert.deepEqual(out.at(-1), long.at(-1), 'the latest price survives')
+  assert.ok(out.every((p, i) => i === 0 || p.t > out[i - 1].t), 'order is kept, no duplicates')
+
+  assert.equal(thin(undefined), undefined)
+  assert.deepEqual(thin({}), {}, 'a non-array is passed through, not expanded')
 })

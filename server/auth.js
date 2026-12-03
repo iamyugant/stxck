@@ -37,13 +37,17 @@ try {
 let writing = Promise.resolve()
 function persist() {
   const snapshot = JSON.stringify([...users.values()], null, 1)
-  writing = writing.then(async () => {
+  const done = writing.then(async () => {
     const tmp = `${USERS_FILE}.${process.pid}.tmp`
     await fs.promises.writeFile(tmp, snapshot, { mode: 0o600 })
     await fs.promises.rename(tmp, USERS_FILE)
   })
-  return writing
+  // The queue swallows failures so one bad write doesn't block every later one; the caller still sees it.
+  writing = done.catch((err) => console.error('[persist]', err.message))
+  return done
 }
+// Emails whose signup is mid-hash; see /signup.
+const pendingSignups = new Set()
 const byEmail = (email) => [...users.values()].find((u) => u.email === email)
 
 const scrypt = (pw, salt) =>
@@ -207,21 +211,31 @@ authRouter.post('/signup', async (req, res) => {
   const data = parse(z.object({ name: Name, email: Email, password: Password, remember: z.boolean().optional() }), req.body, res)
   if (!data) return
   if (throttled(`signup:${req.ip}`, 10, 3600e3)) return res.status(429).json({ error: 'Too many sign-ups from this network. Try again later.' })
-  if (byEmail(data.email)) {
+  if (byEmail(data.email) || pendingSignups.has(data.email)) {
     return res.status(409).json({ error: 'An account with this email already exists.', fields: { email: 'Already registered — log in instead?' } })
   }
   fail(`signup:${req.ip}`)
-  const user = {
-    id: crypto.randomUUID(),
-    name: data.name,
-    email: data.email,
-    password: await hashPassword(data.password),
-    createdAt: Date.now(),
-    sessionVersion: 1,
-    onboarded: false,
+  // Hold the email while the ~100ms hash runs, or two concurrent signups both pass the check above.
+  pendingSignups.add(data.email)
+  let user
+  try {
+    user = {
+      id: crypto.randomUUID(),
+      name: data.name,
+      email: data.email,
+      password: await hashPassword(data.password),
+      createdAt: Date.now(),
+      sessionVersion: 1,
+      onboarded: false,
+    }
+    users.set(user.id, user)
+    await persist()
+  } catch (err) {
+    if (user) users.delete(user.id)
+    throw err
+  } finally {
+    pendingSignups.delete(data.email)
   }
-  users.set(user.id, user)
-  await persist()
   issueSession(res, user, data.remember ?? true)
   res.status(201).json({ user: publicUser(user) })
 })

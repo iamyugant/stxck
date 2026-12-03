@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef } from 'react'
 import { api } from './api.js'
 import { uid, usePersistentState } from './storage.js'
 import { fmt } from './format.js'
-import { applyTrade, freshPortfolio } from './trading.js'
+import { applyTrade, firedAlerts, freshPortfolio } from './trading.js'
 
 export function useAccount({ notify }) {
   const [watchlist, setWatchlist] = usePersistentState('watchlist', ['GOOGL', 'AMZN', 'NVDA'])
@@ -96,10 +96,7 @@ export function useAccount({ notify }) {
       } catch {
         return
       }
-      const fired = active.filter((a) => {
-        const p = quotes[a.symbol]?.price
-        return p != null && (a.direction === 'above' ? p >= a.price : p <= a.price)
-      })
+      const fired = firedAlerts(active, quotes)
       if (!fired.length) return
       setAlerts((all) => all.map((a) => (fired.some((f) => f.id === a.id) ? { ...a, triggered: true, triggeredAt: Date.now() } : a)))
       for (const a of fired) {
