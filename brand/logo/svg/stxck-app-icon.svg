@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Stxck app icon</title>
+  <rect width="256" height="256" rx="56" fill="#1D2D44"/>
+  <g id="symbol">
+    <path fill="#FF6B35" d="M86.27 60.53L195.47 169.73A18.2 18.2 0 0 1 169.73 195.47L60.53 86.27A18.2 18.2 0 0 1 86.27 60.53Z"/>
+    <path fill="#0A84FF" d="M60.53 169.73L169.73 60.53A18.2 18.2 0 0 1 195.47 86.27L86.27 195.47A18.2 18.2 0 0 1 60.53 169.73Z"/>
+  </g>
+</svg>

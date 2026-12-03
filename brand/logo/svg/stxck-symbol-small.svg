@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Stxck symbol, small-size cut</title>
+  <g id="logo">
+    <path fill="#FF6B35" d="M68.38 31.62L224.38 187.62A26 26 0 0 1 187.62 224.38L31.62 68.38A26 26 0 0 1 68.38 31.62Z"/>
+    <path fill="#0A84FF" d="M31.62 187.62L187.62 31.62A26 26 0 0 1 224.38 68.38L68.38 224.38A26 26 0 0 1 31.62 187.62Z"/>
+  </g>
+</svg>

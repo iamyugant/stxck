@@ -1,0 +1,343 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-03T00:00:00.000Z",
+  "title": "Design System: Stxck",
+  "extensions": {
+    "colorMeta": {
+      "action": {
+        "role": "primary",
+        "displayName": "Electric Blue",
+        "canonical": "#0a84ff",
+        "tonalRamp": [
+          "#041a33",
+          "#07356b",
+          "#0a50a3",
+          "#0a84ff",
+          "#3d9aff",
+          "#54a8ff",
+          "#9ccbff",
+          "#dcecff"
+        ]
+      },
+      "action-text": {
+        "role": "primary",
+        "displayName": "Lifted Blue",
+        "canonical": "#54a8ff",
+        "tonalRamp": [
+          "#041a33",
+          "#07356b",
+          "#0a50a3",
+          "#0a84ff",
+          "#3d9aff",
+          "#54a8ff",
+          "#9ccbff",
+          "#dcecff"
+        ]
+      },
+      "up": {
+        "role": "secondary",
+        "displayName": "Teal",
+        "canonical": "#32c6b7",
+        "tonalRamp": [
+          "#04211e",
+          "#08403b",
+          "#006b62",
+          "#008b7f",
+          "#32c6b7",
+          "#6fd9ce",
+          "#a9e8e1",
+          "#def7f4"
+        ]
+      },
+      "down": {
+        "role": "secondary",
+        "displayName": "Coral",
+        "canonical": "#ff6b35",
+        "tonalRamp": [
+          "#2e1006",
+          "#661f00",
+          "#b83800",
+          "#e04f1a",
+          "#ff6b35",
+          "#ff9468",
+          "#ffc0a6",
+          "#ffe9df"
+        ]
+      },
+      "warn": {
+        "role": "tertiary",
+        "displayName": "Warning Amber",
+        "canonical": "#fdb022",
+        "tonalRamp": [
+          "#2e1f02",
+          "#5e3f06",
+          "#98630a",
+          "#cf8a10",
+          "#fdb022",
+          "#fecb66",
+          "#fee3a8",
+          "#fff4dc"
+        ]
+      },
+      "gray-750": {
+        "role": "neutral",
+        "displayName": "Charcoal Blue",
+        "canonical": "#1d2d44",
+        "tonalRamp": [
+          "#070f1a",
+          "#0c1522",
+          "#121c2b",
+          "#162233",
+          "#1b293e",
+          "#1d2d44",
+          "#2b3a4f",
+          "#435165"
+        ]
+      },
+      "text-1": {
+        "role": "neutral",
+        "displayName": "Ivory",
+        "canonical": "#f5f7fa",
+        "tonalRamp": [
+          "#435165",
+          "#667384",
+          "#8593a7",
+          "#939fb1",
+          "#c2cbd9",
+          "#dde3ec",
+          "#eef1f6",
+          "#f5f7fa"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Landing hero headline only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Large screen titles and hero greeting."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Modal titles and section heads."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Chat prose, cards and tables, tabular numerals for figures."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Captions, table heads, chips and tags in sentence case."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay",
+        "value": "0 0 0 1px rgba(255,255,255,0.1), 0 24px 48px -12px rgba(0,0,0,0.6), 0 8px 16px -8px rgba(0,0,0,0.4)",
+        "purpose": "Modals and the command palette. The only deep shadow."
+      },
+      {
+        "name": "pop",
+        "value": "0 0 0 1px rgba(255,255,255,0.1), 0 12px 32px -8px rgba(0,0,0,0.55)",
+        "purpose": "Popovers, menus and dropdowns."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease",
+        "value": "cubic-bezier(0.2, 0.8, 0.2, 1)",
+        "purpose": "Default easing for enters and presses."
+      },
+      {
+        "name": "ease-in-out",
+        "value": "cubic-bezier(0.65, 0, 0.35, 1)",
+        "purpose": "Skeleton shimmer and symmetric motion."
+      },
+      {
+        "name": "dur-1",
+        "value": "120ms",
+        "purpose": "Hover and press feedback."
+      },
+      {
+        "name": "dur-2",
+        "value": "200ms",
+        "purpose": "State changes, popovers, toggles."
+      },
+      {
+        "name": "dur-3",
+        "value": "320ms",
+        "purpose": "Modal and panel enters, rail collapse."
+      },
+      {
+        "name": "crossover-loader",
+        "value": "1.5s linear infinite: arrive 0-40%, hold 40-70%, release 70-100%",
+        "purpose": "Loader. Reduced motion swaps to an opacity-only breathe over 1.8s."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "rail-collapse",
+        "value": "1279px"
+      },
+      {
+        "name": "wide",
+        "value": "1199px"
+      },
+      {
+        "name": "tablet",
+        "value": "1023px"
+      },
+      {
+        "name": "phone",
+        "value": "760px"
+      },
+      {
+        "name": "narrow",
+        "value": "520px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one blue action. Near-black label on Electric Blue.",
+      "html": "<button class=\"ds-btn-primary\">Create free account</button>",
+      "css": ".ds-btn-primary { height: 40px; padding: 0 16px; border: 1px solid transparent; border-radius: 8px; background: #0a84ff; color: #121212; font: 500 14px/1 Satoshi, system-ui, sans-serif; cursor: pointer; transition: background 120ms, transform 120ms cubic-bezier(0.2,0.8,0.2,1); } .ds-btn-primary:hover { background: #3d9aff; } .ds-btn-primary:active { transform: scale(0.98); } .ds-btn-primary:focus-visible { outline: 2px solid #54a8ff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary action on a raised navy fill with a hairline border.",
+      "html": "<button class=\"ds-btn-ghost\">Add to watchlist</button>",
+      "css": ".ds-btn-ghost { height: 40px; padding: 0 16px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: #162233; color: #f5f7fa; font: 500 14px/1 Satoshi, system-ui, sans-serif; cursor: pointer; transition: background 120ms, border-color 120ms; } .ds-btn-ghost:hover { background: #1b293e; border-color: rgba(255,255,255,0.16); } .ds-btn-ghost:focus-visible { outline: 2px solid #54a8ff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Danger Button",
+      "kind": "button",
+      "refersTo": "button-danger",
+      "description": "Coral outline for destructive actions. Coral is never a filled brand button.",
+      "html": "<button class=\"ds-btn-danger\">Remove position</button>",
+      "css": ".ds-btn-danger { height: 40px; padding: 0 16px; border: 1px solid rgba(255,107,53,0.35); border-radius: 8px; background: transparent; color: #ff6b35; font: 500 14px/1 Satoshi, system-ui, sans-serif; cursor: pointer; transition: background 120ms; } .ds-btn-danger:hover { background: rgba(255,107,53,0.12); } .ds-btn-danger:focus-visible { outline: 2px solid #54a8ff; outline-offset: 2px; }"
+    },
+    {
+      "name": "Input",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Sunken field with a visible label; focus shifts the border to lifted blue and adds a soft ring.",
+      "html": "<label class=\"ds-field\"><span class=\"ds-label\">Ticker</span><input class=\"ds-input\" value=\"NVDA\"></label>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; } .ds-label { font: 500 13px/1.4 Satoshi, system-ui, sans-serif; color: #c2cbd9; } .ds-input { height: 40px; padding: 0 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: #070f1a; color: #f5f7fa; font: 400 14px Satoshi, system-ui, sans-serif; transition: border-color 120ms, box-shadow 120ms; } .ds-input:hover { border-color: rgba(255,255,255,0.16); } .ds-input:focus { outline: none; border-color: #54a8ff; box-shadow: 0 0 0 3px rgba(10,132,255,0.1); }"
+    },
+    {
+      "name": "Data Card",
+      "kind": "card",
+      "refersTo": "card",
+      "description": "Flat card with a hairline border. Figures are tabular; gain is teal.",
+      "html": "<div class=\"ds-card\"><div class=\"ds-card-title\">NVDA</div><div class=\"ds-card-note\">NVIDIA Corp</div><div class=\"ds-card-price\">$912.40 <span class=\"ds-up\">+2.1%</span></div></div>",
+      "css": ".ds-card { padding: 16px 20px; border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; background: #121c2b; color: #f5f7fa; font-family: Satoshi, system-ui, sans-serif; } .ds-card-title { font-size: 14px; font-weight: 500; } .ds-card-note { font-size: 12px; color: #939fb1; } .ds-card-price { margin-top: 10px; font-size: 20px; font-weight: 500; font-variant-numeric: tabular-nums; } .ds-up { font-size: 13px; color: #32c6b7; }"
+    },
+    {
+      "name": "Filter Chip",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Pill with a hairline border; the active chip takes the selection tint (action-soft fill, action-text label).",
+      "html": "<span class=\"ds-chip-row\"><button class=\"ds-chip\">Tech</button><button class=\"ds-chip is-active\">Energy</button></span>",
+      "css": ".ds-chip-row { display: inline-flex; gap: 8px; } .ds-chip { height: 30px; padding: 0 12px; border: 1px solid rgba(255,255,255,0.1); border-radius: 8px; background: transparent; color: #c2cbd9; font: 400 13px Satoshi, system-ui, sans-serif; cursor: pointer; transition: background 120ms, color 120ms, border-color 120ms; } .ds-chip:hover { color: #f5f7fa; border-color: rgba(255,255,255,0.16); } .ds-chip.is-active { background: rgba(10,132,255,0.14); border-color: rgba(84,168,255,0.45); color: #54a8ff; font-weight: 500; }"
+    },
+    {
+      "name": "Popover Menu",
+      "kind": "nav",
+      "refersTo": "popover",
+      "description": "Overlay surface in Charcoal Blue with the pop shadow; the current item is lifted blue.",
+      "html": "<div class=\"ds-pop\"><button class=\"ds-pop-item is-current\">Analyst</button><button class=\"ds-pop-item\">Demo</button></div>",
+      "css": ".ds-pop { min-width: 180px; padding: 6px; border-radius: 12px; background: #1d2d44; box-shadow: 0 0 0 1px rgba(255,255,255,0.1), 0 12px 32px -8px rgba(0,0,0,0.55); font-family: Satoshi, system-ui, sans-serif; } .ds-pop-item { display: flex; width: 100%; align-items: center; min-height: 36px; padding: 7px 10px; border: 0; border-radius: 6px; background: none; color: #f5f7fa; font-size: 13px; text-align: left; cursor: pointer; transition: background 120ms; } .ds-pop-item:hover, .ds-pop-item:focus-visible { background: rgba(255,255,255,0.075); outline: none; } .ds-pop-item.is-current { color: #54a8ff; }"
+    },
+    {
+      "name": "Notice Box",
+      "kind": "custom",
+      "refersTo": "colors.warn",
+      "description": "Tinted notice at 7% fill and 22% border. Amber here marks stale data.",
+      "html": "<div class=\"ds-notice\"><div><div class=\"ds-notice-title\">Quotes are delayed</div><div class=\"ds-notice-text\">Showing the last close.</div></div></div>",
+      "css": ".ds-notice { display: flex; gap: 10px; padding: 12px 14px; border: 1px solid rgba(253,176,34,0.22); border-radius: 8px; background: rgba(253,176,34,0.07); font: 400 13px/1.35 Satoshi, system-ui, sans-serif; } .ds-notice-title { font-weight: 500; color: #f5f7fa; } .ds-notice-text { margin-top: 2px; color: #c2cbd9; }"
+    },
+    {
+      "name": "Crossover Mark",
+      "kind": "custom",
+      "refersTo": "colors.action",
+      "description": "The signature: two 45-degree arms, blue passing over coral. Shown here as a simplified full cut.",
+      "html": "<svg class=\"ds-mark\" viewBox=\"0 0 256 256\" width=\"64\" height=\"64\" aria-label=\"Stxck crossover mark\"><path d=\"M44 212 L212 44\" stroke=\"#ff6b35\" stroke-width=\"44\" stroke-linecap=\"butt\" fill=\"none\" transform=\"translate(0 0) rotate(90 128 128)\"/><path d=\"M44 212 L212 44\" stroke=\"#0a84ff\" stroke-width=\"44\" stroke-linecap=\"butt\" fill=\"none\"/></svg>",
+      "css": ".ds-mark { display: block; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Crossover",
+    "overview": "Both sides of the trade meet at one point. The x in the logo is two price lines crossing, blue rising and coral falling, and that single move is the only thing the brand owns: it is the logo, the loader, and the only place the two colours touch. Everything else is quiet. A Charcoal Blue shell, a navy ramp tinted from it, Ivory text, flat bordered surfaces, and one blue button per decision.\n\nThis is a replacement world pinned by the brand kit, not a catalog world. The system is dark-first and dense: an icon rail, a 56px top bar, a chat column and an insight rail. Colour carries meaning before any label is read. Teal is up, coral is down and the single highlight, blue is action.",
+    "keyCharacteristics": [
+      "Navy ramp built in OKLCH at hue 257 from Charcoal Blue; gray-750 is Charcoal Blue itself.",
+      "Blue is action only. Coral is down and the lone highlight, never a button.",
+      "Flat cards with hairline borders; only overlays float.",
+      "Satoshi at 400 and 500, one family for everything.",
+      "The crossover mark is also the loader."
+    ],
+    "rules": [
+      {
+        "name": "The Blue Is Action Rule",
+        "body": "Blue means a thing can be pressed or is selected. It is never decoration and never a gain.",
+        "section": "colors"
+      },
+      {
+        "name": "The Coral Is Never A Button Rule",
+        "body": "Coral reads as a loss, so it is not a primary action. The one exception is the sell/danger treatment, which is an outline or soft fill, not the brand button.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two Colours Touch Once Rule",
+        "body": "Blue and coral meet only in the crossover mark. Do not place them as adjacent decorative fills.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinted Neutral Rule",
+        "body": "Every surface comes from the hue-257 ramp. No pure black or grey backgrounds.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "Every price, percentage and quantity uses font-variant-numeric: tabular-nums so columns align and live updates do not jitter.",
+        "section": "typography"
+      },
+      {
+        "name": "The Three Weights Rule",
+        "body": "400 and 500 only. Emphasis is size or colour; the best value in a comparison row takes the primary text colour.",
+        "section": "typography"
+      },
+      {
+        "name": "The Only Overlays Float Rule",
+        "body": "A card, rail or table never carries a drop shadow. If it floats above the page, it is an overlay and uses --overlay with one of the two shadows.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do use action-text (#54a8ff) for any blue text or icon under large size, and action only for fills.",
+      "Do pair every blue fill with the near-black action-ink label.",
+      "Do mark gain and loss with teal and coral on dark surfaces, and with an arrow or marker plus charcoal text on light ones.",
+      "Do use text-3 instead of text-4 on the overlay surface.",
+      "Do switch to the small mark cut below 32px.",
+      "Do keep cards flat with a hairline and let only overlays carry a shadow.",
+      "Do show loading as the crossover, and keep an opacity-only fallback for reduced motion."
+    ],
+    "donts": [
+      "Don't make coral a button fill or use it as a decoration; it means loss, and it is the one highlight on a screen.",
+      "Don't put white text on Electric Blue.",
+      "Don't add kickers or eyebrow labels above headings; they were removed from the build.",
+      "Don't add glow, gradient text, gradient fills or glass to the mark or to surfaces.",
+      "Don't recolour the arms or swap which arm is on top.",
+      "Don't introduce an avatar or monogram hue outside 185 to 257.",
+      "Don't use a warm-yellow-on-navy fintech scheme or an upward-bar-chart logo.",
+      "Don't use warn amber for anything but state (stale, caution)."
+    ]
+  }
+}

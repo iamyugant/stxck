@@ -1,0 +1,43 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "tight-leading",
+        "value": "*",
+        "files": [
+          "brand/presentation/board.html"
+        ],
+        "createdAt": "2026-12-03T00:21:17.345Z",
+        "reason": "Claude: false positive. Chrome computed line-height on the flagged .idea paragraphs is 33px on 22px text (1.5x); detector reported 1.02x. Generated file, not shipped."
+      },
+      {
+        "rule": "cramped-padding",
+        "value": "*",
+        "files": [
+          "brand/presentation/board.html"
+        ],
+        "createdAt": "2026-12-03T00:21:17.364Z",
+        "reason": "Claude: false positive. The .m tiles are staged mockups (cropped business cards, phone frame) that bleed to the edge on purpose. Generated file, not shipped."
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "brand/presentation/board.html"
+        ],
+        "createdAt": "2026-12-03T00:21:27.398Z",
+        "reason": "Claude: false positive. rgb(220,220,214) is the neutral backdrop between slides in the generator's board viewer, not a brand surface; the slides are white. Generated file, not shipped."
+      },
+      {
+        "rule": "design-system-font",
+        "value": "arial",
+        "files": [
+          "src/components/Logos.jsx"
+        ],
+        "createdAt": "2026-12-03T01:08:10.260Z"
+      }
+    ]
+  }
+}

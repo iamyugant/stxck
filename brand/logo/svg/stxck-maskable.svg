@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Stxck maskable icon</title>
+  <rect width="256" height="256" fill="#1D2D44"/>
+  <g id="symbol">
+    <path fill="#FF6B35" d="M91.04 68.24L187.76 164.96A16.12 16.12 0 0 1 164.96 187.76L68.24 91.04A16.12 16.12 0 0 1 91.04 68.24Z"/>
+    <path fill="#0A84FF" d="M68.24 164.96L164.96 68.24A16.12 16.12 0 0 1 187.76 91.04L91.04 187.76A16.12 16.12 0 0 1 68.24 164.96Z"/>
+  </g>
+</svg>

@@ -87,11 +87,10 @@ function Nav() {
   )
 }
 
-function Spotlight({ kicker, title, body, children, flip }) {
+function Spotlight({ title, body, children, flip }) {
   return (
     <div className={`spot ${flip ? 'spot--flip' : ''}`}>
       <div className="spot__copy">
-        <p className="kicker">{kicker}</p>
         <h3 className="spot__title">{title}</h3>
         <p className="spot__body">{body}</p>
       </div>
@@ -132,8 +131,8 @@ function PortfolioMock({ tape }) {
       <p className="muted-label">Paper portfolio</p>
       <p className="mock__big">$100,000.00</p>
       <div className="alloc-bar">
-        <span style={{ width: '34%', background: 'var(--sky)' }} />
-        <span style={{ width: '22%', background: 'var(--yellow)' }} />
+        <span style={{ width: '34%', background: 'var(--blue)' }} />
+        <span style={{ width: '22%', background: 'var(--action-text)' }} />
         <span style={{ width: '18%', background: 'var(--up)' }} />
         <span style={{ width: '26%', background: 'var(--gray-600)' }} />
       </div>
@@ -165,15 +164,14 @@ export default function Landing() {
       <main>
         <section className="hero-x">
           <div className="hero-x__copy">
-            <p className="kicker">AI stock research</p>
             <h1 className="hero-x__title">
-              Your stock analyst,
+              Ask about any stock.
               <br />
-              <span className="dim">powered by Stxck.</span>
+              <span className="dim">See every source.</span>
             </h1>
             <p className="hero-x__sub">
-              Ask about any stock or the whole market. Stxck pulls live prices, fundamentals and news, explains what matters, and lets you
-              test the idea with a paper portfolio.
+              Stxck pulls live prices, fundamentals and news, explains what matters, and argues the case against as well as for. Then test
+              the idea with a paper portfolio.
             </p>
             <div className="hero-x__cta">
               <Link to={primary.to} className="btn btn--primary btn--xl">
@@ -194,7 +192,6 @@ export default function Landing() {
 
         <section id="product" className="section">
           <div className="section__head section__head--left">
-            <p className="kicker">Product</p>
             <h2 className="section__title">Research, charts and practice trading in one place.</h2>
           </div>
           <div className="caps">
@@ -210,7 +207,6 @@ export default function Landing() {
 
         <section className="section section--spot">
           <Spotlight
-            kicker="Transparent by design"
             title="Answers that show their work."
             body="Every response lists the data tools it called and the sources it read, so you can check the numbers behind the narrative."
           >
@@ -218,7 +214,6 @@ export default function Landing() {
           </Spotlight>
           <Spotlight
             flip
-            kicker="Paper trading"
             title="Practice without the risk."
             body="Turn any answer into a paper trade. Track positions, P&L and allocation at live prices before you put real money anywhere."
           >
@@ -228,7 +223,6 @@ export default function Landing() {
 
         <section id="how" className="section">
           <div className="section__head section__head--left">
-            <p className="kicker">How it works</p>
             <h2 className="section__title">Three steps. No spreadsheets.</h2>
           </div>
           <ol className="steps">
@@ -248,7 +242,6 @@ export default function Landing() {
 
         <section id="pricing" className="section">
           <div className="section__head section__head--left">
-            <p className="kicker">Pricing</p>
             <h2 className="section__title">Start free. Upgrade when you need more depth.</h2>
           </div>
           <div className="price-grid">
@@ -298,7 +291,6 @@ export default function Landing() {
         <section id="faq" className="section">
           <div className="faq-wrap">
             <div className="section__head section__head--left">
-              <p className="kicker">FAQ</p>
               <h2 className="section__title">Questions, answered.</h2>
             </div>
             <div className="faq">

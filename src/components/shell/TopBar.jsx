@@ -33,7 +33,7 @@ export default function TopBar({ model, onModel, railOpen, onToggleRail, onUpgra
         <Icon name="menu" size={18} />
       </button>
       <button className="topbar__logo" onClick={onHome} aria-label="Stxck home">
-        <StxckLogo size={32} />
+        <StxckLogo size={26} />
       </button>
 
       <div className="popover-anchor" ref={modelRef}>

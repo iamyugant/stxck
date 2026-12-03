@@ -2,12 +2,6 @@
    Marketing site, auth, onboarding, splash — same tokens and primitives
    ========================================================================= */
 
-.kicker {
-  font-size: var(--fs-small);
-  font-weight: 500;
-  color: var(--yellow);
-  letter-spacing: 0.01em;
-}
 .dim {
   color: var(--text-3);
 }
@@ -19,16 +13,7 @@
   text-decoration: none;
 }
 .brandmark svg {
-  width: 24px;
-  height: 24px;
-}
-.brandmark__word {
-  font-size: 19px;
-  font-weight: 700;
-  letter-spacing: -0.035em;
-}
-.brandmark__x {
-  color: var(--yellow);
+  display: block;
 }
 
 /* ----------------------------------------------------------------- splash */
@@ -136,7 +121,7 @@
   overflow: hidden;
   height: 36px;
   border-bottom: 1px solid var(--line);
-  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 86%, transparent 95%);
 }
 .tape__track {
   display: flex;
@@ -144,8 +129,31 @@
   height: 100%;
   animation: tape 70s linear infinite;
 }
-.tape:hover .tape__track {
+.tape:hover .tape__track,
+.tape.is-paused .tape__track {
   animation-play-state: paused;
+}
+.tape-wrap {
+  position: relative;
+}
+.tape__pause {
+  position: absolute;
+  right: var(--s-4);
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: var(--r-full);
+  color: var(--text-3);
+  background: var(--surface);
+  border: 1px solid var(--line-2);
+  transition: color var(--dur-1), border-color var(--dur-1);
+}
+.tape__pause:hover {
+  color: var(--text-1);
+  border-color: var(--line-3);
 }
 .tape__row {
   display: flex;
@@ -177,9 +185,9 @@
 .hero-x {
   max-width: 1200px;
   margin: 0 auto;
-  padding: clamp(56px, 9vw, 112px) clamp(16px, 4vw, 40px) clamp(56px, 8vw, 96px);
+  padding: clamp(48px, 7vw, 88px) clamp(16px, 4vw, 40px) clamp(32px, 4vw, 56px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
   gap: clamp(40px, 6vw, 80px);
   align-items: center;
 }
@@ -188,7 +196,7 @@
 }
 .hero-x__title {
   margin: var(--s-4) 0 var(--s-5);
-  font-size: clamp(40px, 4.8vw, 60px);
+  font-size: clamp(36px, 4.2vw, 54px);
   font-weight: 500;
   line-height: 1.04;
   letter-spacing: -0.04em;
@@ -220,6 +228,9 @@
   margin: 0 auto;
   padding: clamp(64px, 9vw, 120px) clamp(16px, 4vw, 40px);
   border-top: 1px solid var(--line);
+}
+.hero-x + .section {
+  padding-top: clamp(48px, 6vw, 80px);
 }
 .section--spot {
   display: flex;
@@ -309,10 +320,6 @@
   gap: var(--s-4);
   max-width: 460px;
   margin: 0 auto;
-  padding: var(--s-5);
-  border-radius: var(--r-lg);
-  background: var(--bg);
-  border: 1px solid var(--line-2);
 }
 .mock__bubble {
   align-self: flex-end;
@@ -337,7 +344,7 @@
   gap: 6px;
   height: 26px;
   padding: 0 10px;
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   border: 1px solid var(--line-2);
   color: var(--text-1);
   font-weight: 500;
@@ -429,7 +436,7 @@
   background: var(--surface);
 }
 .price-card.is-pro {
-  border-color: rgba(253, 199, 0, 0.4);
+  border-color: rgba(84, 168, 255, 0.4);
 }
 .price-card h3 {
   display: flex;
@@ -439,8 +446,8 @@
   font-weight: 500;
 }
 .badge--soon {
-  background: var(--warn-soft);
-  color: var(--warn);
+  background: var(--action-soft);
+  color: var(--action-text);
 }
 .price-card__price {
   margin-top: var(--s-4);
@@ -480,7 +487,7 @@
   color: var(--text-3);
 }
 .price-card.is-pro li svg {
-  color: var(--yellow);
+  color: var(--action-text);
 }
 .price-card .btn {
   margin-top: auto;
@@ -619,23 +626,15 @@
 .preview__bar {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
   height: 36px;
   padding: 0 14px;
   border-bottom: 1px solid var(--line);
 }
-.preview__bar > span {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: var(--gray-700);
-}
 .preview__bar em {
-  margin: 0 auto;
   font-style: normal;
   font-size: var(--fs-micro);
   color: var(--text-4);
-  transform: translateX(-18px);
 }
 .preview__body {
   display: flex;
@@ -761,7 +760,7 @@
   gap: 5px;
   height: 28px;
   padding: 0 11px;
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   border: 1px solid var(--line-2);
   font-size: var(--fs-caption);
   font-weight: 500;
@@ -771,10 +770,10 @@
   color: var(--text-3);
 }
 .preview__actions .is-buy {
-  background: var(--yellow);
-  border-color: var(--yellow);
-  color: var(--yellow-ink);
-  font-weight: 700;
+  background: var(--action);
+  border-color: var(--action-text);
+  color: var(--action-ink);
+  font-weight: 500;
 }
 
 /* -------------------------------------------------------------------- auth */
@@ -965,14 +964,14 @@
   transition: border-color var(--dur-1), box-shadow var(--dur-1);
 }
 .af__input::placeholder {
-  color: var(--text-4);
+  color: var(--text-3);
 }
 .af__input:hover {
   border-color: var(--line-3);
 }
 .af__input:focus {
   outline: none;
-  border-color: var(--sky);
+  border-color: var(--action-text);
   box-shadow: 0 0 0 3px var(--info-soft);
 }
 .af.has-error .af__input {
@@ -1053,7 +1052,7 @@
 }
 .pw-meter span.is-on.s3,
 .pw-meter span.is-on.s4 {
-  background: var(--up);
+  background: var(--action);
 }
 .pw-meter em {
   width: 60px;
@@ -1147,13 +1146,7 @@
   transition: background var(--dur-3) var(--ease);
 }
 .welcome__progress span.is-on {
-  background: var(--yellow);
-}
-.welcome__kicker {
-  font-size: var(--fs-small);
-  font-weight: 500;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
+  background: var(--action);
 }
 .welcome__title {
   margin-top: var(--s-2);
@@ -1221,7 +1214,7 @@
   border-radius: 50%;
   border: 1.5px solid var(--gray-600);
   color: transparent;
-  transition: all var(--dur-1);
+  transition: background var(--dur-1), border-color var(--dur-1), color var(--dur-1);
 }
 .style-card.is-on .style-card__check {
   background: var(--text-1);

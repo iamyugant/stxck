@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1020" width="1600" height="1020" role="img" aria-labelledby="t">
+<title id="t">Stxck colour palette</title>
+<rect width="1600" height="1020" fill="#F5F7FA"/>
+<text x="64" y="84" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="700" fill="#1D2D44">Stxck colour palette</text>
+<text x="64" y="118" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="18" fill="#3E5C76">Three main colours, two supports, three neutrals. Roughly 60% neutral, 30% support, 10% main.</text>
+<text x="64" y="176" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.5" fill="#3E5C76">MAIN</text>
+<rect x="64" y="192" width="480" height="300" rx="16" fill="#0A84FF"/>
+<text x="88" y="408" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#121212">Electric Blue</text>
+<text x="88" y="438" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#121212">#0A84FF   RGB 10, 132, 255</text>
+<text x="88" y="462" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#121212" fill-opacity="0.85">CMYK 96, 48, 0, 0</text>
+<rect x="560" y="192" width="480" height="300" rx="16" fill="#FF6B35"/>
+<text x="584" y="408" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#121212">Coral Orange</text>
+<text x="584" y="438" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#121212">#FF6B35   RGB 255, 107, 53</text>
+<text x="584" y="462" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#121212" fill-opacity="0.85">CMYK 0, 58, 79, 0</text>
+<rect x="1056" y="192" width="480" height="300" rx="16" fill="#32C6B7"/>
+<text x="1080" y="408" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="26" font-weight="700" fill="#121212">Teal</text>
+<text x="1080" y="438" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#121212">#32C6B7   RGB 50, 198, 183</text>
+<text x="1080" y="462" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#121212" fill-opacity="0.85">CMYK 75, 0, 8, 22</text>
+<text x="64" y="540" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.5" fill="#3E5C76">SUPPORT</text>
+<rect x="64" y="556" width="360" height="200" rx="16" fill="#1D2D44"/>
+<text x="88" y="690" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Charcoal Blue</text>
+<text x="88" y="716" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#FFFFFF">#1D2D44   RGB 29, 45, 68</text>
+<text x="88" y="738" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#FFFFFF" fill-opacity="0.85">CMYK 57, 34, 0, 73</text>
+<rect x="440" y="556" width="360" height="200" rx="16" fill="#3E5C76"/>
+<text x="464" y="690" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Slate Gray</text>
+<text x="464" y="716" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#FFFFFF">#3E5C76   RGB 62, 92, 118</text>
+<text x="464" y="738" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#FFFFFF" fill-opacity="0.85">CMYK 47, 22, 0, 54</text>
+<text x="836" y="540" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.5" fill="#3E5C76">NEUTRAL</text>
+<rect x="836" y="556" width="220" height="200" rx="16" fill="#FFFFFF" stroke="#D5DBE3" stroke-width="1"/>
+<text x="860" y="690" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#121212">White</text>
+<text x="860" y="716" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#121212">#FFFFFF   RGB 255, 255, 255</text>
+<text x="860" y="738" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#121212" fill-opacity="0.85">CMYK 0, 0, 0, 0</text>
+<rect x="1072" y="556" width="220" height="200" rx="16" fill="#F5F7FA" stroke="#D5DBE3" stroke-width="1"/>
+<text x="1096" y="690" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#121212">Ivory</text>
+<text x="1096" y="716" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#121212">#F5F7FA   RGB 245, 247, 250</text>
+<text x="1096" y="738" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#121212" fill-opacity="0.85">CMYK 2, 1, 0, 2</text>
+<rect x="1308" y="556" width="220" height="200" rx="16" fill="#121212"/>
+<text x="1332" y="690" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">Charcoal Black</text>
+<text x="1332" y="716" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#FFFFFF">#121212   RGB 18, 18, 18</text>
+<text x="1332" y="738" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#FFFFFF" fill-opacity="0.85">CMYK 0, 0, 0, 93</text>
+<text x="64" y="812" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="1.5" fill="#3E5C76">PROPORTION ON A TYPICAL SCREEN</text>
+<rect x="64" y="828" width="883" height="56" fill="#F5F7FA" stroke="#D5DBE3"/>
+<text x="80" y="862" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#1D2D44">Neutral 60%</text>
+<rect x="947" y="828" width="442" height="56" fill="#1D2D44"/>
+<text x="963" y="862" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#FFFFFF">Support 30%</text>
+<rect x="1389" y="828" width="103" height="56" fill="#0A84FF"/>
+<text x="1405" y="862" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="700" fill="#121212">Blue</text>
+<rect x="1492" y="828" width="29" height="56" fill="#FF6B35"/>
+<rect x="1521" y="828" width="15" height="56" fill="#32C6B7"/>
+<text x="64" y="930" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="16" fill="#3E5C76">Blue is the action colour. Coral is the single highlight. Teal means up. Never use coral for a call to action: it already means down.</text>
+<text x="64" y="962" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#3E5C76">CMYK values are screen-first conversions. Proof on the actual stock before printing.</text>
+</svg>

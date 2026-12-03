@@ -137,7 +137,7 @@ export default function Composer({ onSend, onStop, busy, deep, onDeep, web, onWe
           className="composer__input"
           rows={2}
           value={text}
-          placeholder={listening ? 'Listening…' : 'Ask anything...'}
+          placeholder={listening ? 'Listening…' : 'Ask about a stock or the market'}
           aria-label="Ask Stxck anything"
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {

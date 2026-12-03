@@ -84,7 +84,7 @@ function PredictionCard({ symbols, onAnalyze, onHide }) {
       </div>
       <div className="prediction__chart">
         {data ? (
-          <Sparkline values={data.series} width={228} height={70} color="var(--gold)" area strokeWidth={1.5} splitAt={data.split} />
+          <Sparkline values={data.series} width={228} height={70} color="var(--action-text)" area strokeWidth={1.5} splitAt={data.split} />
         ) : (
           <span className="sk" style={{ height: 70 }} />
         )}

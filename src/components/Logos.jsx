@@ -1,49 +1,49 @@
-// Stxck mark geometry (200×200 box): a stepped bar chart of stacked blocks with a
-// detached "breakout" block above the tallest column. Shared by the logo and the loader.
-const C = 48
-const G = 10
-const X0 = 18
-const Y0 = 200 - 18 - C
-const RADIUS = 9
+import { avatarHue } from '../lib/avatarHue.js'
+import { SYMBOL, SYMBOL_SMALL, WORDMARK } from '../lib/brandMarks.js'
 
-const at = (col, row, dx = 0, dy = 0) => ({ x: X0 + col * (C + G) + dx, y: Y0 - row * (C + G) - dy, s: C })
+// The crossover x: a rising blue arm over a falling coral one. Geometry comes from
+// brand/source/build_logo.py, so the app, the favicon and the brand kit stay identical.
+// Below 32px the gap closes up, so small sizes use the heavier, gapless cut.
+const FULL_CUT_MIN = 32
 
-// Order matters: the loader lights blocks bottom-left → breakout.
-const BLOCKS = [
-  { ...at(0, 0), tone: 'yellow' },
-  { ...at(1, 0), tone: 'yellow' },
-  { ...at(1, 1), tone: 'yellow' },
-  { ...at(2, 0), tone: 'yellow' },
-  { ...at(2, 1), tone: 'yellow' },
-  { ...at(2, 2, 8, 10), tone: 'sky' },
-]
-
-export function StxckLogo({ size = 32, mono = false }) {
+function Arms({ mark, cls }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 200 200" aria-label="Stxck" role="img" className="stxck-logo">
-      {BLOCKS.map((b, i) => (
-        <rect key={i} x={b.x} y={b.y} width={b.s} height={b.s} rx={RADIUS} fill={mono || b.tone === 'yellow' ? 'var(--yellow)' : 'var(--sky)'} />
+    <>
+      {mark.coral.map((d, i) => (
+        <path key={i} className={cls && `${cls}-coral`} fill="var(--coral)" d={d} />
       ))}
+      <path className={cls && `${cls}-blue`} fill="var(--blue)" d={mark.blue} />
+    </>
+  )
+}
+
+export function StxckLogo({ size = 32 }) {
+  const mark = size >= FULL_CUT_MIN ? SYMBOL : SYMBOL_SMALL
+  return (
+    <svg width={size} height={size} viewBox={mark.viewBox} aria-label="Stxck" role="img" className="stxck-logo">
+      <Arms mark={mark} />
     </svg>
   )
 }
 
+// The wordmark on its own: the x is the symbol, so no separate mark is needed.
+export function Wordmark({ height = 28 }) {
+  const [, , w, h] = WORDMARK.viewBox.split(' ').map(Number)
+  return (
+    <svg width={(height * w) / h} height={height} viewBox={WORDMARK.viewBox} aria-label="Stxck" role="img" className="stxck-wordmark">
+      <path fill="currentColor" d={WORDMARK.ink} />
+      <Arms mark={WORDMARK} />
+    </svg>
+  )
+}
+
+// The loader plays the idea once per loop: the two arms arrive from opposite corners and cross.
 export function LogoLoader({ size = 20, label, still = false }) {
+  const mark = size >= FULL_CUT_MIN ? SYMBOL : SYMBOL_SMALL
   return (
     <span className={`logo-loader ${still ? 'is-still' : ''}`} role={label ? 'status' : undefined} aria-label={label}>
-      <svg width={size} height={size} viewBox="0 0 200 200" aria-hidden="true">
-        {BLOCKS.map((b, i) => (
-          <rect
-            key={i}
-            x={b.x}
-            y={b.y}
-            width={b.s}
-            height={b.s}
-            rx={RADIUS}
-            className={b.tone === 'sky' ? 'is-sky' : ''}
-            style={{ animationDelay: `${i * 110}ms` }}
-          />
-        ))}
+      <svg width={size} height={size} viewBox={mark.viewBox} aria-hidden="true">
+        <Arms mark={mark} cls="logo-loader" />
       </svg>
     </span>
   )
@@ -92,7 +92,7 @@ function Apple() {
 }
 
 function Monogram({ symbol, label }) {
-  const hue = [...symbol].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 7)
+  const hue = avatarHue(symbol)
   return (
     <span className={`logo-mono ${label ? 'logo-mono--long' : ''}`} style={{ '--hue': hue }}>
       {label || symbol.replace('^', '').charAt(0)}

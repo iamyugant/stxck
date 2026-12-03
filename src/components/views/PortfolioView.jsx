@@ -3,13 +3,14 @@ import Icon from '../Icon.jsx'
 import { CompanyLogo } from '../Logos.jsx'
 import { api } from '../../lib/api.js'
 import { STARTING_CASH } from '../../lib/trading.js'
-import { fmt, fmtPct, fmtQty, fmtUsdSigned } from '../../lib/format.js'
+import { fmt, fmtPct, fmtQty, fmtUsdSigned, tone } from '../../lib/format.js'
 import { EmptyState } from '../States.jsx'
 import { Flash } from '../Live.jsx'
 import Sparkline from '../Sparkline.jsx'
 import SymbolSearch from '../SymbolSearch.jsx'
 
-const PALETTE = ['#00d3f3', '#fdc700', '#3ddc97', '#a78bfa', '#f07167', '#60a5fa', '#f59e0b', '#34d399']
+// Largest holding first. Blues lead so coral, which means "down", is the last series to appear.
+const PALETTE = ['#0a84ff', '#54a8ff', '#32c6b7', '#8fbfe8', '#3e5c76', '#7b96af', '#ff6b35', '#c9d2de']
 
 export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, equityHistory = [], onRecordEquity, alerts = [], onRemoveAlert }) {
   const symbols = Object.keys(portfolio.positions)
@@ -90,13 +91,13 @@ export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, e
         <div className="kpi">
           <span className="muted-label">Total equity</span>
           <span className="kpi__value">${fmt(equity)}</span>
-          <span className={totalPnl >= 0 ? 'is-up' : 'is-down'}>
+          <span className={tone(totalPnl)}>
             {fmtUsdSigned(totalPnl)} ({fmtPct((totalPnl / STARTING_CASH) * 100)}) all time
           </span>
         </div>
         <div className="kpi">
           <span className="muted-label">Today</span>
-          <span className={`kpi__value ${dayPnl >= 0 ? 'is-up' : 'is-down'}`}>
+          <span className={`kpi__value ${tone(dayPnl)}`}>
             {fmtUsdSigned(dayPnl)}
           </span>
           <span className="muted">on open positions</span>
@@ -166,7 +167,7 @@ export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, e
                       <CompanyLogo symbol={r.symbol} size={26} />
                       <span>
                         <span className="cell-id__sym">{r.symbol}</span>
-                        <span className={`cell-id__name ${r.dayPct >= 0 ? 'is-up' : 'is-down'}`}>{fmtPct(r.dayPct)} today</span>
+                        <span className={`cell-id__name ${tone(r.dayPct)}`}>{fmtPct(r.dayPct)} today</span>
                       </span>
                     </span>
                   </th>
@@ -176,10 +177,10 @@ export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, e
                     <Flash value={r.price}>${fmt(r.price)}</Flash>
                   </td>
                   <td className="num">${fmt(r.value)}</td>
-                  <td className={`num ${r.dayPnl >= 0 ? 'is-up' : 'is-down'}`}>
+                  <td className={`num ${tone(r.dayPnl)}`}>
                     {fmtUsdSigned(r.dayPnl)}
                   </td>
-                  <td className={`num ${r.pnl >= 0 ? 'is-up' : 'is-down'}`}>
+                  <td className={`num ${tone(r.pnl)}`}>
                     {fmtUsdSigned(r.pnl)}
                     <span className="cell-sub">{fmtPct(r.pnlPct)}</span>
                   </td>
@@ -223,7 +224,7 @@ export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, e
                   </td>
                   <td className="num">${fmt(t.price)}</td>
                   <td className="num">${fmt(t.price * t.quantity)}</td>
-                  <td className={`num ${t.realized == null ? 'muted' : t.realized >= 0 ? 'is-up' : 'is-down'}`}>
+                  <td className={`num ${t.realized == null ? 'muted' : tone(t.realized)}`}>
                     {t.realized == null ? '—' : fmtUsdSigned(t.realized)}
                   </td>
                 </tr>
@@ -264,7 +265,7 @@ function Performance({ history, equity }) {
           <span className="data-card__title">Performance</span>
           <p className="muted-label">Since {since}</p>
         </div>
-        <span className={`perf__delta ${up ? 'is-up' : 'is-down'}`}>
+        <span className={`perf__delta ${tone(change)}`}>
           {fmtUsdSigned(change)} · {fmtPct(pct)}
         </span>
       </div>

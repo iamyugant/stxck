@@ -46,7 +46,7 @@ export default function Welcome() {
       </header>
 
       <main className="welcome__card" aria-live="polite">
-        <div className="welcome__progress" role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step + 1} aria-label="Setup progress">
+        <div className="welcome__progress" role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step + 1} aria-valuetext={`Step ${step + 1} of 3`} aria-label="Setup progress">
           {[0, 1, 2].map((i) => (
             <span key={i} className={i <= step ? 'is-on' : ''} />
           ))}
@@ -54,7 +54,6 @@ export default function Welcome() {
 
         {step === 0 && (
           <section className="reveal" key="s0">
-            <p className="welcome__kicker">Step 1 of 3</p>
             <h1 className="welcome__title">Welcome{first ? `, ${first}` : ''}. How do you invest?</h1>
             <p className="welcome__sub">Stxck tunes its explanations to your style. Pick any that fit.</p>
             <div className="style-grid">
@@ -85,7 +84,6 @@ export default function Welcome() {
 
         {step === 1 && (
           <section className="reveal" key="s1">
-            <p className="welcome__kicker">Step 2 of 3</p>
             <h1 className="welcome__title">Start your watchlist</h1>
             <p className="welcome__sub">These stay pinned in your Insight panel with live prices. You can change them anytime.</p>
             <SymbolSearch compact placeholder="Search any ticker or company" onPick={(s) => setWatch((w) => (w.includes(s) ? w : [...w, s]))} />
@@ -114,7 +112,6 @@ export default function Welcome() {
 
         {step === 2 && (
           <section className="reveal" key="s2">
-            <p className="welcome__kicker">Step 3 of 3</p>
             <h1 className="welcome__title">You're all set</h1>
             <p className="welcome__sub">Here's what's waiting for you:</p>
             <ul className="ready-list">

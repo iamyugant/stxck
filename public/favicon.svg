@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="44" fill="#101828"/><g transform="translate(30 30) scale(.7)"><rect x="18" y="134" width="48" height="48" rx="9" fill="#FDC700"/><rect x="76" y="134" width="48" height="48" rx="9" fill="#FDC700"/><rect x="76" y="76" width="48" height="48" rx="9" fill="#FDC700"/><rect x="134" y="134" width="48" height="48" rx="9" fill="#FDC700"/><rect x="134" y="76" width="48" height="48" rx="9" fill="#FDC700"/><rect x="142" y="8" width="48" height="48" rx="9" fill="#00D3F3"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Stxck</title>
+  <rect width="256" height="256" rx="56" fill="#1D2D44"/>
+  <g id="symbol">
+    <path fill="#FF6B35" d="M80.31 50.89L205.11 175.69A20.8 20.8 0 0 1 175.69 205.11L50.89 80.31A20.8 20.8 0 0 1 80.31 50.89Z"/>
+    <path fill="#0A84FF" d="M50.89 175.69L175.69 50.89A20.8 20.8 0 0 1 205.11 80.31L80.31 205.11A20.8 20.8 0 0 1 50.89 175.69Z"/>
+  </g>
+</svg>

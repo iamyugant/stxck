@@ -2,9 +2,9 @@ import { useEffect, useRef } from 'react'
 import Icon from '../Icon.jsx'
 
 const PROMPTS = [
-  { text: 'Analyze today’s market sentiment', icon: 'bars', tone: 'sky' },
-  { text: 'Suggest a better diversification strategy', icon: 'fileSearch', tone: 'yellow' },
-  { text: 'Break down a company’s financial health', icon: 'landmark', tone: 'green' },
+  { text: 'Analyze today’s market sentiment', icon: 'bars', tone: 'blue' },
+  { text: 'Suggest a better diversification strategy', icon: 'fileSearch', tone: 'neutral' },
+  { text: 'Break down a company’s financial health', icon: 'landmark', tone: 'soft' },
 ]
 
 // Rotating wireframe sphere of points with a loose halo.
@@ -91,11 +91,11 @@ export default function Hero({ onPrompt }) {
     <section className="hero">
       <GlobeField size={250} />
       <h1 className="hero__title">
-        Your stock analyst,
+        Ask about any stock.
         <br />
-        <span className="dim">powered by Stxck.</span>
+        <span className="dim">See every source.</span>
       </h1>
-      <p className="hero__sub">Stxck turns every question into actionable stock insights</p>
+      <p className="hero__sub">Live prices, fundamentals and news, with the data calls shown</p>
       <div className="prompt-cards">
         {PROMPTS.map((p, i) => (
           <button

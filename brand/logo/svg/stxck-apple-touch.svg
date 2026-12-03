@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="title">
+  <title id="title">Stxck</title>
+  <rect width="256" height="256" fill="#1D2D44"/>
+  <g id="symbol">
+    <path fill="#FF6B35" d="M88.65 64.39L191.61 167.35A17.16 17.16 0 0 1 167.35 191.61L64.39 88.65A17.16 17.16 0 0 1 88.65 64.39Z"/>
+    <path fill="#0A84FF" d="M64.39 167.35L167.35 64.39A17.16 17.16 0 0 1 191.61 88.65L88.65 191.61A17.16 17.16 0 0 1 64.39 167.35Z"/>
+  </g>
+</svg>

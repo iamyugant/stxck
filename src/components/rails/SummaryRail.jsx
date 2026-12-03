@@ -108,7 +108,7 @@ export default function SummaryRail({ profile, onClose, onViewMore }) {
             <span className="ret-card__title">Earnings per Share</span>
             <div className="chart-card__legend">
               <span>{latest.quarter}</span>
-              <span className="legend-dot" style={{ '--c': 'var(--gold)' }}>Estimate {fmtSigned(latest.estimate)}</span>
+              <span className="legend-dot" style={{ '--c': 'var(--action-text)' }}>Estimate {fmtSigned(latest.estimate)}</span>
               <span className="legend-dot" style={{ '--c': 'var(--text-2)' }}>Actual {fmtSigned(latest.actual)}</span>
             </div>
             <div className="chart-card__plot">
@@ -117,7 +117,7 @@ export default function SummaryRail({ profile, onClose, onViewMore }) {
                   <XAxis dataKey="quarter" hide />
                   <YAxis hide domain={['dataMin - 0.1', 'dataMax + 0.1']} />
                   <Tooltip content={<EpsTip />} cursor={{ stroke: 'rgba(255,255,255,0.15)' }} />
-                  <Line dataKey="estimate" stroke="var(--gold)" strokeWidth={1.4} dot={{ r: 2 }} />
+                  <Line dataKey="estimate" stroke="var(--action-text)" strokeWidth={1.4} dot={{ r: 2 }} />
                   <Line dataKey="actual" stroke="rgba(255,255,255,0.55)" strokeWidth={1.3} dot={{ r: 2 }} />
                 </LineChart>
               </ResponsiveContainer>
@@ -126,7 +126,7 @@ export default function SummaryRail({ profile, onClose, onViewMore }) {
               {eps.slice(-3).map((q) => (
                 <span key={q.quarter}>
                   <span className="muted-label">{q.quarter}</span>
-                  <span className={`small-num ${q.actual - q.estimate >= 0 ? 'is-up' : 'is-down'}`}>{fmtSigned(q.actual - q.estimate)}</span>
+                  <span className="small-num">{fmtSigned(q.actual - q.estimate)}</span>
                 </span>
               ))}
             </div>
@@ -138,8 +138,8 @@ export default function SummaryRail({ profile, onClose, onViewMore }) {
           <span className="ret-card__title">Revenue vs Earnings</span>
           <div className="chart-card__legend">
             <span>{fin[fin.length - 1].quarter}</span>
-            <span className="legend-dot" style={{ '--c': 'var(--gold)' }}>Revenue</span>
-            <span className="legend-dot" style={{ '--c': 'var(--up)' }}>Earning</span>
+            <span className="legend-dot" style={{ '--c': 'var(--action)' }}>Revenue</span>
+            <span className="legend-dot" style={{ '--c': 'var(--text-2)' }}>Earning</span>
           </div>
           <div className="chart-card__plot">
             <ResponsiveContainer width="100%" height={96}>
@@ -147,8 +147,8 @@ export default function SummaryRail({ profile, onClose, onViewMore }) {
                 <XAxis dataKey="quarter" hide />
                 <YAxis hide />
                 <Tooltip cursor={{ fill: 'rgba(255,255,255,0.03)' }} content={<FinTip />} />
-                <Bar dataKey="revenue" fill="rgba(245,165,36,0.22)" stroke="rgba(245,165,36,0.7)" radius={[3, 3, 0, 0]} />
-                <Bar dataKey="earnings" fill="rgba(61,220,151,0.18)" stroke="rgba(61,220,151,0.6)" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="revenue" fill="rgba(10,132,255,0.25)" stroke="rgba(10,132,255,0.8)" radius={[3, 3, 0, 0]} />
+                <Bar dataKey="earnings" fill="rgba(194,203,217,0.2)" stroke="rgba(194,203,217,0.65)" radius={[3, 3, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           </div>

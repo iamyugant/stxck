@@ -10,6 +10,8 @@ export function fmt(n, digits = 2) {
 
 export const fmtSigned = (n, digits = 2) => (n >= 0 ? '+' : '-') + fmt(Math.abs(n), digits)
 export const fmtPct = (n, digits = 2) => fmtSigned(n, digits) + '%'
+// Colour class for a signed amount; exactly zero is flat, not a gain.
+export const tone = (n) => (n > 0 ? 'is-up' : n < 0 ? 'is-down' : 'is-flat')
 export const fmtUsdSigned = (n) => (n >= 0 ? '+' : '-') + '$' + fmt(Math.abs(n))
 /** Share counts: whole numbers stay whole, fractional ones show up to 4 places without trailing zeros. */
 export const fmtQty = (q) => fmt(q, q % 1 ? 4 : 0).replace(/(\.\d*?)0+$/, '$1').replace(/\.$/, '')

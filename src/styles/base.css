@@ -31,7 +31,7 @@ body {
   overscroll-behavior-y: none;
 }
 ::selection {
-  background: rgba(0, 211, 243, 0.28);
+  background: rgba(10, 132, 255, 0.4);
   color: var(--white);
 }
 h1,
@@ -91,6 +91,9 @@ svg {
 .metric dd,
 .kpi__value {
   font-variant-numeric: tabular-nums;
+}
+.is-flat {
+  color: var(--text-3);
 }
 .is-up {
   color: var(--up);
@@ -206,12 +209,12 @@ code {
   width: 100%;
 }
 .btn--primary {
-  background: var(--yellow);
-  color: var(--yellow-ink);
-  font-weight: 700;
+  background: var(--action);
+  color: var(--action-ink);
+  font-weight: 500;
 }
 .btn--primary:not(:disabled):hover {
-  background: var(--yellow-hover);
+  background: var(--action-hover);
 }
 .btn--ghost {
   background: var(--surface-raised);
@@ -231,7 +234,7 @@ code {
 }
 .btn--danger {
   background: transparent;
-  border-color: rgba(249, 112, 102, 0.35);
+  border-color: rgba(255, 107, 53, 0.35);
   color: var(--down);
 }
 .btn--danger:not(:disabled):hover {
@@ -239,13 +242,13 @@ code {
 }
 .btn--up {
   background: var(--up);
-  color: #04160e;
-  font-weight: 700;
+  color: var(--charcoal-black);
+  font-weight: 500;
 }
 .btn--down {
   background: var(--down);
-  color: #1d0605;
-  font-weight: 700;
+  color: var(--charcoal-black);
+  font-weight: 500;
 }
 .btn-row {
   display: flex;
@@ -339,7 +342,7 @@ code {
 .chip--btn {
   height: 30px;
   padding: 0 12px;
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   border: 1px solid var(--line-2);
   background: transparent;
   font-size: var(--fs-small);
@@ -350,9 +353,9 @@ code {
   border-color: var(--line-3);
 }
 .chip--btn.is-active {
-  background: var(--text-1);
-  border-color: var(--text-1);
-  color: var(--text-inverse);
+  background: var(--action-soft);
+  border-color: rgba(84, 168, 255, 0.45);
+  color: var(--action-text);
   font-weight: 500;
 }
 .chip-row {
@@ -377,7 +380,7 @@ code {
   align-items: center;
   height: 20px;
   padding: 0 7px;
-  border-radius: var(--r-full);
+  border-radius: var(--r-md);
   font-size: var(--fs-micro);
   font-weight: 500;
 }
@@ -414,7 +417,7 @@ code {
 }
 .input:focus {
   outline: none;
-  border-color: var(--sky);
+  border-color: var(--action-text);
   box-shadow: 0 0 0 3px var(--info-soft);
 }
 .input--button {
@@ -425,7 +428,7 @@ code {
 }
 .range {
   width: 100%;
-  accent-color: var(--yellow);
+  accent-color: var(--action-text);
 }
 .form-error {
   margin-top: var(--s-3);
@@ -517,7 +520,7 @@ code {
   transition: transform var(--dur-2) var(--ease);
 }
 .toggle-row input[type='checkbox']:checked {
-  background: var(--yellow);
+  background: var(--action);
 }
 .toggle-row input[type='checkbox']:checked::after {
   transform: translateX(14px);
@@ -623,7 +626,8 @@ code {
   text-align: right;
 }
 .data-table .is-best {
-  font-weight: 700;
+  font-weight: 500;
+  color: var(--text-1);
 }
 .data-table tr.clickable {
   cursor: pointer;
@@ -739,7 +743,7 @@ code {
   color: var(--text-3);
 }
 .popover__item.is-current {
-  color: var(--yellow);
+  color: var(--action-text);
 }
 .popover__title {
   display: block;
@@ -863,13 +867,13 @@ code {
   flex: none;
 }
 .toast--success svg {
-  color: #0e9f6e;
+  color: var(--blue);
 }
 .toast--error svg {
-  color: #d92d20;
+  color: var(--down-strong);
 }
 .toast--info svg {
-  color: #0086a8;
+  color: var(--blue);
 }
 @keyframes toast {
   0% {
@@ -923,8 +927,8 @@ code {
   align-self: center;
 }
 .notice-box--error {
-  background: rgba(249, 112, 102, 0.07);
-  border-color: rgba(249, 112, 102, 0.22);
+  background: rgba(255, 107, 53, 0.07);
+  border-color: rgba(255, 107, 53, 0.22);
 }
 .notice-box--error .notice-box__icon {
   color: var(--down);
@@ -937,18 +941,18 @@ code {
   color: var(--warn);
 }
 .notice-box--info {
-  background: rgba(0, 211, 243, 0.06);
-  border-color: rgba(0, 211, 243, 0.2);
+  background: rgba(84, 168, 255, 0.06);
+  border-color: rgba(84, 168, 255, 0.2);
 }
 .notice-box--info .notice-box__icon {
-  color: var(--sky);
+  color: var(--action-text);
 }
 .notice-box--success {
-  background: rgba(61, 220, 151, 0.07);
-  border-color: rgba(61, 220, 151, 0.22);
+  background: rgba(50, 198, 183, 0.07);
+  border-color: rgba(50, 198, 183, 0.22);
 }
 .notice-box--success .notice-box__icon {
-  color: var(--up);
+  color: var(--action-text);
 }
 
 .empty {
@@ -1038,8 +1042,8 @@ code {
 }
 .spinner--dark,
 .spin--dark {
-  border-color: rgba(26, 20, 0, 0.25);
-  border-top-color: var(--yellow-ink);
+  border-color: rgba(18, 18, 18, 0.25);
+  border-top-color: var(--action-ink);
 }
 @keyframes spin {
   to {
@@ -1052,27 +1056,60 @@ code {
   place-items: center;
   line-height: 0;
 }
-.logo-loader rect {
-  fill: var(--yellow);
-  animation: stack 1.4s var(--ease-in-out) infinite;
+/* The resting state is the finished x, so reduced motion and .is-still show the real mark.
+   Each arm travels along its own axis: --x/--y is where it starts, and where it retreats toward. */
+.logo-loader-blue,
+.logo-loader-coral {
+  --x: -64px;
+  --y: -64px;
+  animation: cross 1.5s linear infinite;
+  /* Without this the arm sits at its resting spot during its delay, then jumps away and re-enters. */
+  animation-fill-mode: backwards;
 }
-.logo-loader rect.is-sky {
-  fill: var(--sky);
+.logo-loader-blue {
+  --y: 64px;
+  animation-delay: 0.12s;
 }
-.logo-loader.is-still rect {
+.logo-loader-coral:nth-of-type(2) {
+  --x: 64px;
+  --y: 64px;
+}
+/* The arms start outside the mark's box; an inline svg would slice them flat at its edge. */
+.logo-loader svg {
+  overflow: visible;
+}
+.logo-loader.is-still path {
   animation: none;
 }
-@keyframes stack {
+@keyframes breathe {
   0%,
-  8% {
-    opacity: 0.18;
+  100% {
+    opacity: 0.6;
   }
-  30%,
-  78% {
+  50% {
     opacity: 1;
   }
+}
+/* Arrive (0-40%, soft in and out so the crossing is readable), hold (40-70%), release (70-100%):
+   the arms back away from each other while fading, and the exit is shorter than the entrance. */
+@keyframes cross {
+  0% {
+    transform: translate(var(--x), var(--y));
+    opacity: 0;
+    animation-timing-function: cubic-bezier(0.45, 0, 0.2, 1);
+  }
+  40% {
+    transform: none;
+    opacity: 1;
+  }
+  70% {
+    transform: none;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.4, 0, 1, 1);
+  }
   100% {
-    opacity: 0.18;
+    transform: translate(calc(var(--x) * 0.3), calc(var(--y) * 0.3));
+    opacity: 0;
   }
 }
 
@@ -1125,6 +1162,10 @@ code {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+  /* A loader that never moves reads as frozen, so it breathes instead: opacity only, no travel. */
+  .logo-loader:not(.is-still) path {
+    animation: breathe 1.8s ease-in-out infinite !important;
+  }
 }
 
 @media (max-width: 760px) {
@@ -1153,4 +1194,15 @@ code {
     transform: translateY(24px);
     opacity: 0;
   }
+}
+
+/* Balanced headings and no single-word last lines in running text. Browsers without support ignore it. */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+p,
+li {
+  text-wrap: pretty;
 }

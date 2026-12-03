@@ -48,7 +48,7 @@ function LastPill({ cx, cy, value }) {
   return (
     <g className="last-pill">
       <rect x={cx + 8} y={cy - 11} width={w} height={22} rx={5} fill="#f5f7fa" />
-      <text x={cx + 8 + w / 2} y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#0b111d" style={{ fontVariantNumeric: 'tabular-nums', fontFamily: 'var(--font)' }}>
+      <text x={cx + 8 + w / 2} y={cy + 4} textAnchor="middle" fontSize="11" fontWeight="700" fill="#121212" style={{ fontVariantNumeric: 'tabular-nums', fontFamily: 'var(--font)' }}>
         {label}
       </text>
     </g>

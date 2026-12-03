@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Icon from '../Icon.jsx'
-import { StxckLogo } from '../Logos.jsx'
+import { Wordmark } from '../Logos.jsx'
+import { avatarHue } from '../../lib/avatarHue.js'
 import { useDismiss } from '../../lib/hooks.js'
 
 const NAV_ITEMS = [
@@ -18,7 +19,7 @@ function initials(name = '') {
 }
 
 export function Avatar({ user, size = 40 }) {
-  const hue = [...(user?.email || 'n')].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 360, 40)
+  const hue = avatarHue(user?.email || 'n', 40)
   return (
     <span className="user-avatar" style={{ width: size, height: size, '--hue': hue, fontSize: size * 0.36 }} aria-hidden="true">
       {initials(user?.name)}
@@ -84,10 +85,7 @@ export function MobileDrawer({ open, onClose, user, active, onNav, chats, onOpen
       <nav className="drawer__panel" ref={panelRef} aria-label="Main menu">
         <div className="drawer__head">
           <span className="brandmark">
-            <StxckLogo size={22} />
-            <span className="brandmark__word">
-              St<span className="brandmark__x">x</span>ck
-            </span>
+            <Wordmark height={24} />
           </span>
           <button className="ghost-btn" aria-label="Close menu" onClick={onClose}>
             <Icon name="x" size={18} />

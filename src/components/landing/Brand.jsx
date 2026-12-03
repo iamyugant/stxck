@@ -1,30 +1,23 @@
 import { useEffect, useState } from 'react'
 import { FALLBACK_TAPE } from '../../lib/tape.js'
-import { CompanyLogo, StxckLogo } from '../Logos.jsx'
+import { CompanyLogo, Wordmark } from '../Logos.jsx'
 import Icon, { Trend } from '../Icon.jsx'
 import Sparkline from '../Sparkline.jsx'
 import { Link } from '../../lib/router.js'
 import { fmt, fmtPct } from '../../lib/format.js'
 import { sparkSeries } from '../../lib/fallback.js'
 
-function Wordmark() {
-  return (
-    <span className="brandmark__word" aria-label="Stxck">
-      St<span className="brandmark__x">x</span>ck
-    </span>
-  )
-}
-
 export function BrandMark({ to = '/', size = 28 }) {
   return (
     <Link to={to} className="brandmark" aria-label="Stxck home">
-      <StxckLogo size={size} />
-      <Wordmark />
+      <Wordmark height={size} />
     </Link>
   )
 }
 
 export function TickerTape({ tape }) {
+  // Moving content that runs past five seconds needs a way to stop it (WCAG 2.2.2). Hover also pauses.
+  const [paused, setPaused] = useState(false)
   const row = tape.map((t) => (
     <span className="tape__item" key={t.symbol}>
       <b>{t.symbol.startsWith('^') ? t.name : t.symbol}</b>
@@ -33,13 +26,18 @@ export function TickerTape({ tape }) {
     </span>
   ))
   return (
-    <div className="tape" aria-label="Live market prices">
-      <div className="tape__track">
-        <div className="tape__row">{row}</div>
-        <div className="tape__row" aria-hidden="true">
-          {row}
+    <div className="tape-wrap">
+      <div className={`tape ${paused ? 'is-paused' : ''}`} aria-label="Live market prices">
+        <div className="tape__track">
+          <div className="tape__row">{row}</div>
+          <div className="tape__row" aria-hidden="true">
+            {row}
+          </div>
         </div>
       </div>
+      <button className="tape__pause" aria-pressed={paused} aria-label={paused ? 'Resume ticker' : 'Pause ticker'} onClick={() => setPaused((p) => !p)}>
+        <Icon name={paused ? 'play' : 'pause'} size={12} weight="fill" />
+      </button>
     </div>
   )
 }
@@ -78,9 +76,6 @@ export function ProductPreview({ tape, compact = false }) {
   return (
     <div className={`preview ${compact ? 'preview--compact' : ''}`} aria-hidden="true">
       <div className="preview__bar">
-        <span />
-        <span />
-        <span />
         <em>stxck.app</em>
       </div>
       <div className="preview__body">

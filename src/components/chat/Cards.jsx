@@ -107,7 +107,7 @@ export function FundamentalsCard({ data: f }) {
                   <YAxis hide />
                   <Tooltip cursor={{ fill: 'rgba(255,255,255,0.03)' }} content={<EpsTip />} />
                   <Bar dataKey="estimate" fill="rgba(255,255,255,0.18)" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="actual" fill="var(--gold)" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="actual" fill="var(--action)" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -120,8 +120,8 @@ export function FundamentalsCard({ data: f }) {
                   <XAxis dataKey="quarter" tick={{ fontSize: 10.5, fill: 'var(--text-3)' }} axisLine={false} tickLine={false} />
                   <YAxis hide />
                   <Tooltip cursor={{ fill: 'rgba(255,255,255,0.03)' }} content={<FinTip />} />
-                  <Bar dataKey="revenue" fill="rgba(245,165,36,0.35)" stroke="rgba(245,165,36,0.8)" radius={[3, 3, 0, 0]} />
-                  <Bar dataKey="earnings" fill="rgba(61,220,151,0.3)" stroke="rgba(61,220,151,0.8)" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="revenue" fill="rgba(10,132,255,0.35)" stroke="rgba(10,132,255,0.85)" radius={[3, 3, 0, 0]} />
+                  <Bar dataKey="earnings" fill="rgba(194,203,217,0.28)" stroke="rgba(194,203,217,0.75)" radius={[3, 3, 0, 0]} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -232,8 +232,8 @@ export function SimulationCard({ data: s }) {
               )
             }}
           />
-          <Area dataKey="band" stroke="none" fill="rgba(0,211,243,0.12)" isAnimationActive={false} connectNulls />
-          <Line dataKey="base" stroke="var(--sky)" strokeDasharray="4 4" dot={false} strokeWidth={1.4} connectNulls />
+          <Area dataKey="band" stroke="none" fill="rgba(10,132,255,0.16)" isAnimationActive={false} connectNulls />
+          <Line dataKey="base" stroke="var(--action-text)" strokeDasharray="4 4" dot={false} strokeWidth={1.4} connectNulls />
           <Line dataKey="value" stroke={up ? 'var(--up)' : 'var(--down)'} dot={false} strokeWidth={1.6} connectNulls />
         </ComposedChart>
       </ResponsiveContainer>

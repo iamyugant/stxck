@@ -1,0 +1,161 @@
+{
+  "brand": "Stxck",
+  "colors": [
+    {
+      "name": "Electric Blue",
+      "token": "electric-blue",
+      "role": "main",
+      "hex": "#0A84FF",
+      "rgb": [
+        10,
+        132,
+        255
+      ],
+      "cmyk": [
+        96,
+        48,
+        0,
+        0
+      ],
+      "usage": "Brand colour. Primary actions, links, focus, the rising arm of the mark."
+    },
+    {
+      "name": "Coral Orange",
+      "token": "coral-orange",
+      "role": "main",
+      "hex": "#FF6B35",
+      "rgb": [
+        255,
+        107,
+        53
+      ],
+      "cmyk": [
+        0,
+        58,
+        79,
+        0
+      ],
+      "usage": "Down. Losses, the falling arm of the mark, and the one highlight on a page. Never a call to action; the only coral button is Sell."
+    },
+    {
+      "name": "Teal",
+      "token": "teal",
+      "role": "main",
+      "hex": "#32C6B7",
+      "rgb": [
+        50,
+        198,
+        183
+      ],
+      "cmyk": [
+        75,
+        0,
+        8,
+        22
+      ],
+      "usage": "Up. Price gains and the Buy side. Not a success or on-state colour: those use blue."
+    },
+    {
+      "name": "Charcoal Blue",
+      "token": "charcoal-blue",
+      "role": "support",
+      "hex": "#1D2D44",
+      "rgb": [
+        29,
+        45,
+        68
+      ],
+      "cmyk": [
+        57,
+        34,
+        0,
+        73
+      ],
+      "usage": "Dark surface and wordmark ink. The default background for the full-colour mark."
+    },
+    {
+      "name": "Slate Gray",
+      "token": "slate-gray",
+      "role": "support",
+      "hex": "#3E5C76",
+      "rgb": [
+        62,
+        92,
+        118
+      ],
+      "cmyk": [
+        47,
+        22,
+        0,
+        54
+      ],
+      "usage": "Secondary text, borders and raised dark surfaces."
+    },
+    {
+      "name": "White",
+      "token": "white",
+      "role": "neutral",
+      "hex": "#FFFFFF",
+      "rgb": [
+        255,
+        255,
+        255
+      ],
+      "cmyk": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "usage": "Text on dark, cards on light."
+    },
+    {
+      "name": "Ivory",
+      "token": "ivory",
+      "role": "neutral",
+      "hex": "#F5F7FA",
+      "rgb": [
+        245,
+        247,
+        250
+      ],
+      "cmyk": [
+        2,
+        1,
+        0,
+        2
+      ],
+      "usage": "Light page background."
+    },
+    {
+      "name": "Charcoal Black",
+      "token": "charcoal-black",
+      "role": "neutral",
+      "hex": "#121212",
+      "rgb": [
+        18,
+        18,
+        18
+      ],
+      "cmyk": [
+        0,
+        0,
+        0,
+        93
+      ],
+      "usage": "Deepest dark background, one-colour black logo."
+    }
+  ],
+  "semantic": {
+    "action": "blue",
+    "accent": "coral",
+    "positive": "teal",
+    "negative": "coral",
+    "surface-dark": "charcoal-blue",
+    "surface-dark-deep": "charcoal-black",
+    "surface-light": "ivory",
+    "text-on-light": "charcoal-blue",
+    "text-secondary-on-light": "slate-gray",
+    "text-on-dark": "white"
+  }
+}

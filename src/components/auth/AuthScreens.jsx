@@ -31,9 +31,8 @@ function AuthLayout({ children }) {
       </div>
       <aside className="auth__panel" aria-hidden="true">
         <div className="auth__panel-inner">
-          <p className="kicker">Stxck</p>
           <h2 className="auth__panel-title">
-            Ask anything.
+            Ask about any stock.
             <br />
             <span className="dim">Get the whole picture.</span>
           </h2>

@@ -1,0 +1,37 @@
+{
+  "brand": "Stxck",
+  "tagline": "Your stock analyst",
+  "brief": "An AI stock analyst for people researching their own money. It should feel clear, trustworthy and sharp, and show both sides of every argument, unlike flashy trading apps that only show the upside.",
+  "adjectives": ["clear", "trustworthy", "sharp", "balanced"],
+  "criteria": "Success: ownable among fintech marks, recognisable at 16 px, works in one colour, and says 'both sides of the trade' in one glance.",
+  "industry": "saas",
+  "mockups": ["app-icon", "website", "favicon-tab", "social", "sticker", "business-card"],
+  "nav": ["Ask", "Screener", "Portfolio", "Pricing"],
+  "brand_color": "#0A84FF",
+  "tile_color": "#1D2D44",
+  "greyscale": false,
+  "final": true,
+  "designer": "Stxck",
+  "concepts": [
+    {
+      "name": "Crossover",
+      "symbol": "../logo/svg/stxck-symbol.svg",
+      "lockup": "../logo/svg/stxck-horizontal.svg",
+      "stacked": "../logo/svg/stxck-stacked.svg",
+      "avatar": "../logo/svg/stxck-app-icon.svg",
+      "symbol_on_tile": "../logo/svg/stxck-symbol-small.svg",
+      "lockup_on_tile": "../logo/svg/stxck-horizontal-dark.svg",
+      "stacked_on_tile": "../logo/svg/stxck-stacked-dark.svg",
+      "symbol_on_dark": "../logo/svg/stxck-symbol.svg",
+      "lockup_on_dark": "../logo/svg/stxck-horizontal-dark.svg",
+      "stacked_on_dark": "../logo/svg/stxck-stacked-dark.svg",
+      "idea": "The x in Stxck drawn as two price lines crossing: blue rising, coral falling. The case for and the case against, meeting at one point.",
+      "rationale": [
+        "Built from the name's own letter instead of the category's usual arrow, shield or globe; nothing similar turned up in a search of 37 fintech marks",
+        "Two arms in two colours carry the product's promise: it shows both sides of an argument",
+        "A gapless cut keeps the x readable at 16 px, and one colour still works"
+      ]
+    }
+  ],
+  "recommendation": "Crossover is final. Use the wordmark with the coloured x as the primary logo, the symbol alone for the app icon, avatar and favicon, and the horizontal or stacked lockups where mark and name must appear together."
+}

@@ -46,7 +46,7 @@ export default function PixelField({ className = '', cell = 9, intensity = 1 }) 
         ctx.clearRect(0, 0, w, h)
         for (const d of cells) {
           const tw = reduce ? 1 : 0.55 + 0.45 * Math.sin(t * 0.0012 * d.s + d.p)
-          ctx.fillStyle = `rgba(0, 211, 243, ${d.a * tw})`
+          ctx.fillStyle = `rgba(84, 168, 255, ${d.a * tw})`
           const size = d.big ? 4 : 2.5
           ctx.fillRect(d.x, d.y, size, size)
         }
