@@ -679,11 +679,25 @@
   border: 1px solid var(--line);
   font-size: var(--fs-small);
 }
+/* The not-yet-typed part of the question holds its width invisibly, so the bubble never resizes. */
+.preview__ghost {
+  visibility: hidden;
+}
+/* Stages that have not played yet keep their space; they only fade in. */
+.preview__stage {
+  visibility: hidden;
+  opacity: 0;
+}
+.preview__stage.is-shown {
+  visibility: visible;
+  opacity: 1;
+  animation: rise var(--dur-3) var(--ease) both;
+}
 .preview__caret {
   display: inline-block;
   width: 2px;
   height: 14px;
-  margin-left: 2px;
+  margin: 0 -2px 0 0; /* takes no width, so typing does not push the text after it */
   vertical-align: -2px;
   background: var(--text-1);
   animation: blink 1s steps(2) infinite;
@@ -809,8 +823,9 @@
 .auth__card {
   width: 100%;
   max-width: 380px;
-  margin: auto;
-  padding: var(--s-10) 0;
+  /* Anchored from the top, not centered: a message, banner or meter appearing below can never move what is above it. */
+  margin: 0 auto auto;
+  padding: clamp(var(--s-6), 9vh, 96px) 0 var(--s-10);
   animation: rise var(--dur-3) var(--ease) both;
 }
 .auth__title {
@@ -930,7 +945,7 @@
   display: flex;
   flex-direction: column;
   gap: 8px;
-  margin-bottom: var(--s-5);
+  margin-bottom: var(--s-1); /* the message line below each field is always present and supplies the rest of the gap */
 }
 .af__row {
   display: flex;
@@ -1012,17 +1027,22 @@
   display: flex;
   align-items: center;
   gap: 6px;
+  margin: 0;
+  /* Reserve the line even when empty, so errors and hints never move the form. The password field reserves two. */
+  min-height: calc(1.4 * var(--fs-caption));
   font-size: var(--fs-caption);
   line-height: 1.4;
+}
+.af--meter .af__error,
+.af--meter .af__hint {
+  min-height: calc(2.8 * var(--fs-caption));
+  align-items: flex-start;
 }
 .af__error {
   color: var(--down);
 }
 .af__hint {
   color: var(--text-3);
-}
-.af__hint:empty {
-  display: none;
 }
 .af__nudge {
   margin: calc(-1 * var(--s-3)) 0 var(--s-4);
@@ -1105,6 +1125,13 @@
 }
 .check.has-error .check__box {
   border-color: var(--down);
+}
+/* A checkbox with a reserved message line under it (the sign-up agreement). */
+.check--msg {
+  margin-bottom: var(--s-1);
+}
+.af__error--check {
+  margin-bottom: var(--s-5);
 }
 
 /* -------------------------------------------------------------- onboarding */

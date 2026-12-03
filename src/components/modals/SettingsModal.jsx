@@ -7,6 +7,7 @@ import { navigate } from '../../lib/router.js'
 import { downloadFile } from '../../lib/exportChat.js'
 import { Avatar } from '../shell/Nav.jsx'
 import { PasswordField, TextField } from '../auth/Fields.jsx'
+import { checkText, LIMITS } from '../../lib/validate.js'
 
 function AccountSection({ user, onLogout, notify }) {
   const { update, changePassword, deleteAccount } = useAuth()
@@ -16,10 +17,19 @@ function AccountSection({ user, onLogout, notify }) {
   const [errors, setErrors] = useState({})
   const [busy, setBusy] = useState(false)
 
+  const [nameError, setNameError] = useState('')
+
   const saveName = async () => {
-    if (!name.trim() || name.trim() === user.name) return setName(user.name)
+    const check = checkText(name, { max: LIMITS.name, label: 'your name' })
+    if (!check.ok) {
+      setNameError(check.error)
+      return
+    }
+    setNameError('')
+    setName(check.value)
+    if (check.value === user.name) return
     try {
-      await update({ name: name.trim() })
+      await update({ name: check.value })
       notify('Name updated')
     } catch (err) {
       notify(err.message)
@@ -63,7 +73,7 @@ function AccountSection({ user, onLogout, notify }) {
       <div className="account-row">
         <Avatar user={user} size={44} />
         <div className="account-row__fields">
-          <TextField label="Name" value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} onBlur={saveName} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
+          <TextField label="Name" value={name} error={nameError} autoComplete="name" onChange={(e) => (setName(e.target.value), setNameError(''))} onBlur={saveName} onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()} />
           <span className="muted-block">{user.email} · member since {new Date(user.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' })}</span>
         </div>
       </div>

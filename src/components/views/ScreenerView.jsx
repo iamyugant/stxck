@@ -89,7 +89,7 @@ export default function ScreenerView({ watchlist, onToggleWatch, onAnalyze, onCh
       <div className="filters">
         <div className="sym-search sym-search--compact">
           <Icon name="search" size={15} />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name or ticker" aria-label="Filter" />
+          <input value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name or ticker" aria-label="Filter" />
         </div>
         <div className="chip-row" role="tablist" aria-label="Sector">
           {sectors.map((s) => (

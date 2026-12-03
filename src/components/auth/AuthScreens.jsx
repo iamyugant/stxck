@@ -6,12 +6,14 @@ import { Notice } from '../States.jsx'
 import { PasswordField, SubmitButton, TextField } from './Fields.jsx'
 import { useAuth } from '../../lib/auth.jsx'
 import { Link, navigate, useQuery } from '../../lib/router.js'
+import { LIMITS } from '../../lib/validate.js'
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 // Mirrors the server's rule: at least 8 characters, letters plus a number or symbol.
 function passwordError(pw) {
   if (pw.length < 8) return 'Use at least 8 characters'
+  if (pw.length > LIMITS.password) return 'That password is too long'
   if (!/^(?=.*[a-zA-Z])(?=.*[^a-zA-Z]).+$/.test(pw)) return 'Mix letters with numbers or symbols'
 }
 
@@ -76,7 +78,6 @@ export function LoginScreen() {
   const next = useQuery().get('next')
   const [form, setForm] = useState({ email: '', password: '', remember: true })
   const [errors, setErrors] = useState({})
-  const [banner, setBanner] = useState('')
   const [loading, setLoading] = useState(false)
   // Set by the auth provider when an API call finds the session gone.
   const [expired] = useState(() => {
@@ -95,15 +96,14 @@ export function LoginScreen() {
     if (!EMAIL_RE.test(form.email.trim())) errs.email = 'Enter a valid email address'
     if (!form.password) errs.password = 'Enter your password'
     setErrors(errs)
-    setBanner('')
     if (Object.keys(errs).length) return focusFirstError(e)
     setLoading(true)
     try {
       const user = await login(form)
       navigate(user.onboarded ? (next && next.startsWith('/app') ? next : '/app') : '/welcome', { replace: true })
     } catch (err) {
-      setBanner(err.message)
-      setErrors(err.fields)
+      // Shown in the password field's reserved line, not as a banner, so the form does not jump down.
+      setErrors({ ...err.fields, password: err.fields?.password || err.message })
       setLoading(false)
     }
   }
@@ -113,14 +113,13 @@ export function LoginScreen() {
       <h1 className="auth__title">Welcome back</h1>
       <p className="auth__sub">Log in to pick up where your research left off.</p>
       <form className="auth__form" onSubmit={submit} noValidate>
-        {expired && !banner && (
+        {expired && (
           <div className="form-banner">
             <Notice tone="info" compact>
               Your session expired. Log in again to continue. Your chats and portfolio are still here.
             </Notice>
           </div>
         )}
-        <FormError message={banner} />
         <TextField
           label="Email"
           type="email"
@@ -137,7 +136,10 @@ export function LoginScreen() {
           autoComplete="current-password"
           value={form.password}
           error={errors.password}
-          onChange={(e) => setForm({ ...form, password: e.target.value })}
+          onChange={(e) => {
+            setForm({ ...form, password: e.target.value })
+            if (errors.password) setErrors({ ...errors, password: undefined })
+          }}
           right={
             <Link to="/forgot" className="af__link">
               Forgot password?
@@ -227,13 +229,20 @@ export function SignupScreen() {
           </p>
         )}
         <PasswordField name="password" autoComplete="new-password" meter value={form.password} error={shown('password')} onChange={set('password')} onBlur={blur('password')} />
-        <label className={`check ${shown('agree') ? 'has-error' : ''}`}>
-          <input type="checkbox" checked={form.agree} onChange={(e) => setForm({ ...form, agree: e.target.checked })} />
+        <label className={`check check--msg ${shown('agree') ? 'has-error' : ''}`}>
+          <input type="checkbox" checked={form.agree} onChange={(e) => setForm({ ...form, agree: e.target.checked })} aria-invalid={Boolean(shown('agree'))} />
           <span className="check__box" aria-hidden="true">
             <Icon name="check" size={12} />
           </span>
           I understand Stxck is for research and education, not financial advice.
         </label>
+        <p className="af__error af__error--check" role={shown('agree') ? 'alert' : undefined}>
+          {shown('agree') && (
+            <>
+              <Icon name="alert" size={13} /> {shown('agree')}
+            </>
+          )}
+        </p>
         <SubmitButton loading={loading}>Create account</SubmitButton>
       </form>
       <p className="auth__switch">

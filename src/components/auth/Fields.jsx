@@ -1,5 +1,6 @@
 import { useId, useState } from 'react'
 import Icon from '../Icon.jsx'
+import { LIMITS } from '../../lib/validate.js'
 
 export function TextField({ label, error, hint, right, className = '', ...input }) {
   const id = useId()
@@ -14,21 +15,21 @@ export function TextField({ label, error, hint, right, className = '', ...input 
       <input
         id={id}
         className="af__input"
+        maxLength={input.type === 'email' ? LIMITS.email : LIMITS.name}
         aria-invalid={Boolean(error)}
         aria-describedby={error || hint ? `${id}-msg` : undefined}
         {...input}
       />
-      {(error || hint) && (
-        <p id={`${id}-msg`} className={error ? 'af__error' : 'af__hint'} role={error ? 'alert' : undefined}>
-          {error ? (
-            <>
-              <Icon name="alert" size={13} /> {error}
-            </>
-          ) : (
-            hint
-          )}
-        </p>
-      )}
+      {/* Always rendered, so a message appearing or clearing never resizes the form around it. */}
+      <p id={`${id}-msg`} className={error ? 'af__error' : 'af__hint'} role={error ? 'alert' : undefined}>
+        {error ? (
+          <>
+            <Icon name="alert" size={13} /> {error}
+          </>
+        ) : (
+          hint
+        )}
+      </p>
     </div>
   )
 }
@@ -50,7 +51,7 @@ export function PasswordField({ label = 'Password', error, meter, right, ...inpu
   const [show, setShow] = useState(false)
   const score = passwordScore(input.value)
   return (
-    <div className={`af ${error ? 'has-error' : ''}`}>
+    <div className={`af ${meter ? 'af--meter' : ''} ${error ? 'has-error' : ''}`}>
       <div className="af__row">
         <label htmlFor={id} className="af__label">
           {label}
@@ -61,6 +62,7 @@ export function PasswordField({ label = 'Password', error, meter, right, ...inpu
         <input
           id={id}
           className="af__input"
+          maxLength={LIMITS.password}
           type={show ? 'text' : 'password'}
           aria-invalid={Boolean(error)}
           aria-describedby={`${id}-msg`}
@@ -70,8 +72,8 @@ export function PasswordField({ label = 'Password', error, meter, right, ...inpu
           {show ? <EyeOff /> : <Eye />}
         </button>
       </div>
-      {meter && input.value && (
-        <div className="pw-meter" aria-hidden="true">
+      {meter && (
+        <div className="pw-meter" aria-hidden="true" style={{ visibility: input.value ? 'visible' : 'hidden' }}>
           {[1, 2, 3, 4].map((i) => (
             <span key={i} className={i <= score ? `is-on s${score}` : ''} />
           ))}

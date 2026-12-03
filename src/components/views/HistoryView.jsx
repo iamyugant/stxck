@@ -46,7 +46,7 @@ export default function HistoryView({ chats, activeId, onOpen, onDelete, onRenam
       </header>
       <div className="sym-search sym-search--compact">
         <Icon name="search" size={15} />
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations" aria-label="Search conversations" />
+        <input value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations" aria-label="Search conversations" />
       </div>
       {list.length === 0 &&
         (chats.length ? (
@@ -86,7 +86,7 @@ export default function HistoryView({ chats, activeId, onOpen, onDelete, onRenam
                       setEditing(null)
                     }}
                   >
-                    <input name="title" defaultValue={c.title} autoFocus className="input" onBlur={(e) => e.currentTarget.form.requestSubmit()} />
+                    <input name="title" defaultValue={c.title} maxLength={80} autoFocus className="input" onBlur={(e) => e.currentTarget.form.requestSubmit()} />
                   </form>
                 ) : (
                   <button className="history-list__open" onClick={() => onOpen(c.id)}>

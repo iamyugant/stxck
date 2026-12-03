@@ -89,55 +89,50 @@ export function ProductPreview({ tape, compact = false }) {
           </div>
         )}
         <div className="preview__chat">
+          {/* Every stage stays mounted and only fades in, so the preview is always its final height and
+              nothing beside it moves while the demo plays. The typed line reserves its full width the same way. */}
           <div className="preview__user">
-            {QUESTION.slice(0, typed)}
+            <span>{QUESTION.slice(0, typed)}</span>
+            <span className="preview__ghost">{QUESTION.slice(typed)}</span>
             {typed < QUESTION.length && <i className="preview__caret" />}
           </div>
-          {step >= 1 && (
-            <ul className="tool-trail preview__tools reveal">
-              <li className={step >= 2 ? 'is-done' : ''}>
-                <span className="tool-trail__dot">
-                  {step >= 2 ? <Icon name="checkCircle" size={15} weight="fill" /> : <span className="spin spinner--xs" />}
-                </span>
-                Pulling NVDA price action and fundamentals
-              </li>
-            </ul>
-          )}
-          {step >= 2 && (
-            <div className="preview__card reveal">
-              <div className="preview__card-head">
-                <CompanyLogo symbol="NVDA" size={26} />
-                <div>
-                  <small>NVDA · NasdaqGS</small>
-                  <b>Nvidia Corporation</b>
-                </div>
-              </div>
-              <div className="preview__price">
-                {fmt(nvda.price)}
-                <span className={up ? 'is-up' : 'is-down'}>
-                  <Trend up={up} /> {fmtPct(Math.abs(nvda.changePct)).replace('+', '')} today
-                </span>
-              </div>
-              <Sparkline values={sparkSeries('NVDA-preview', up, 60)} width={320} height={64} color={up ? 'var(--up)' : 'var(--down)'} strokeWidth={1.6} />
-            </div>
-          )}
-          {step >= 3 && (
-            <p className="preview__text reveal">
-              Nvidia is trading at <b>${fmt(nvda.price)}</b>, {up ? 'up' : 'down'} {fmt(Math.abs(nvda.changePct))}% today. Data-center demand
-              keeps driving revenue growth, while valuation leaves less room for a miss…
-            </p>
-          )}
-          {step >= 4 && (
-            <div className="preview__actions reveal">
-              <span>
-                <Icon name="star" size={12} /> Watchlist
+          <ul className={`tool-trail preview__tools preview__stage ${step >= 1 ? 'is-shown' : ''}`}>
+            <li className={step >= 2 ? 'is-done' : ''}>
+              <span className="tool-trail__dot">
+                {step >= 2 ? <Icon name="checkCircle" size={15} weight="fill" /> : <span className="spin spinner--xs" />}
               </span>
-              <span>
-                <Icon name="bars" size={12} /> Simulate
-              </span>
-              <span className="is-buy">Buy Nvidia</span>
+              Pulling NVDA price action and fundamentals
+            </li>
+          </ul>
+          <div className={`preview__card preview__stage ${step >= 2 ? 'is-shown' : ''}`}>
+            <div className="preview__card-head">
+              <CompanyLogo symbol="NVDA" size={26} />
+              <div>
+                <small>NVDA · NasdaqGS</small>
+                <b>Nvidia Corporation</b>
+              </div>
             </div>
-          )}
+            <div className="preview__price">
+              {fmt(nvda.price)}
+              <span className={up ? 'is-up' : 'is-down'}>
+                <Trend up={up} /> {fmtPct(Math.abs(nvda.changePct)).replace('+', '')} today
+              </span>
+            </div>
+            <Sparkline values={sparkSeries('NVDA-preview', up, 60)} width={320} height={64} color={up ? 'var(--up)' : 'var(--down)'} strokeWidth={1.6} />
+          </div>
+          <p className={`preview__text preview__stage ${step >= 3 ? 'is-shown' : ''}`}>
+            Nvidia is trading at <b>${fmt(nvda.price)}</b>, {up ? 'up' : 'down'} {fmt(Math.abs(nvda.changePct))}% today. Data-center demand
+            keeps driving revenue growth, while valuation leaves less room for a miss…
+          </p>
+          <div className={`preview__actions preview__stage ${step >= 4 ? 'is-shown' : ''}`}>
+            <span>
+              <Icon name="star" size={12} /> Watchlist
+            </span>
+            <span>
+              <Icon name="bars" size={12} /> Simulate
+            </span>
+            <span className="is-buy">Buy Nvidia</span>
+          </div>
         </div>
       </div>
     </div>

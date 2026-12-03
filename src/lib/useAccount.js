@@ -4,6 +4,7 @@ import { api } from './api.js'
 import { uid, usePersistentState } from './storage.js'
 import { fmt } from './format.js'
 import { applyTrade, firedAlerts, freshPortfolio } from './trading.js'
+import { LIMITS } from './validate.js'
 
 export function useAccount({ notify }) {
   const [watchlist, setWatchlist] = usePersistentState('watchlist', ['GOOGL', 'AMZN', 'NVDA'])
@@ -32,6 +33,7 @@ export function useAccount({ notify }) {
       const has = watchlist.includes(symbol)
       const add = force ?? !has
       if (add === has) return
+      if (add && watchlist.length >= LIMITS.maxWatchlist) return notify(`Your watchlist is full (${LIMITS.maxWatchlist}). Remove a ticker to add another`)
       setWatchlist((list) => (add ? [...list.filter((s) => s !== symbol), symbol] : list.filter((s) => s !== symbol)))
       notify(add ? `${symbol} added to watchlist` : `${symbol} removed from watchlist`)
     },
@@ -73,11 +75,13 @@ export function useAccount({ notify }) {
 
   const addAlert = useCallback(
     ({ symbol, direction, price }) => {
+      if (!(Number(price) > 0) || Number(price) > LIMITS.maxPrice) return notify('That alert price is out of range')
+      if (alerts.length >= LIMITS.maxAlerts) return notify(`You can keep ${LIMITS.maxAlerts} alerts. Delete one to add another`)
       setAlerts((all) => [{ id: uid('a'), symbol, direction, price: Number(price), createdAt: Date.now(), triggered: false }, ...all])
       notify(`Alert set: ${symbol} ${direction} $${fmt(price)}`)
       if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission().catch(() => {})
     },
-    [setAlerts, notify],
+    [alerts, setAlerts, notify],
   )
   const removeAlert = useCallback((id) => setAlerts((all) => all.filter((a) => a.id !== id)), [setAlerts])
 

@@ -2,11 +2,13 @@ import { useState } from 'react'
 import Modal from '../Modal.jsx'
 import Icon from '../Icon.jsx'
 import { fmt } from '../../lib/format.js'
+import { checkAlert, cleanDecimal } from '../../lib/validate.js'
 
 export default function AlertModal({ symbol, price, alerts, onAdd, onRemove, onClose }) {
   const [direction, setDirection] = useState('above')
   const [target, setTarget] = useState(price ? (price * 1.05).toFixed(2) : '')
   const mine = alerts.filter((a) => a.symbol === symbol)
+  const check = checkAlert({ raw: target, direction, price, symbol, alerts })
 
   return (
     <Modal
@@ -20,8 +22,9 @@ export default function AlertModal({ symbol, price, alerts, onAdd, onRemove, onC
           </button>
           <button
             className="btn btn--primary"
-            disabled={!(Number(target) > 0)}
+            disabled={!check.ok}
             onClick={() => {
+              if (!check.ok) return
               onAdd({ symbol, direction, price: Number(target) })
               onClose()
             }}
@@ -59,8 +62,19 @@ export default function AlertModal({ symbol, price, alerts, onAdd, onRemove, onC
       </div>
       <label className="field">
         <span className="field__label">Target price (USD)</span>
-        <input className="input" inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value.replace(/[^\d.]/g, ''))} />
+        <input
+          className={`input ${check.error ? 'input--error' : ''}`}
+          inputMode="decimal"
+          autoComplete="off"
+          maxLength={12}
+          aria-invalid={Boolean(check.error)}
+          value={target}
+          onChange={(e) => setTarget(cleanDecimal(e.target.value, { int: 7, dec: 2 }))}
+        />
       </label>
+      <p className="field__error" role={check.error ? 'alert' : undefined}>
+        {check.error}
+      </p>
       {mine.length > 0 && (
         <ul className="alert-list">
           {mine.map((a) => (

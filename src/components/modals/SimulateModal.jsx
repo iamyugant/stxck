@@ -3,6 +3,7 @@ import Modal from '../Modal.jsx'
 import SymbolSearch from '../SymbolSearch.jsx'
 import { SimulationCard } from '../chat/Cards.jsx'
 import { api } from '../../lib/api.js'
+import { checkSimAmount, cleanDecimal } from '../../lib/validate.js'
 import { EmptyState, Notice, Skeleton } from '../States.jsx'
 
 export default function SimulateModal({ initialSymbol, onClose, onAsk }) {
@@ -11,10 +12,11 @@ export default function SimulateModal({ initialSymbol, onClose, onAsk }) {
   const [years, setYears] = useState(5)
   const [result, setResult] = useState(null)
   const [state, setState] = useState('idle')
+  const amountCheck = checkSimAmount(amount)
 
   useEffect(() => {
     const amt = Number(amount)
-    if (!symbol || !(amt > 0)) return
+    if (!symbol || !checkSimAmount(amount).ok) return
     let alive = true
     const t = setTimeout(async () => {
       setState('loading')
@@ -52,13 +54,24 @@ export default function SimulateModal({ initialSymbol, onClose, onAsk }) {
         )}
         <label className="field">
           <span className="field__label">Amount (USD)</span>
-          <input className="input" inputMode="decimal" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^\d.]/g, ''))} />
+          <input
+            className={`input ${amountCheck.error ? 'input--error' : ''}`}
+            inputMode="decimal"
+            autoComplete="off"
+            maxLength={14}
+            aria-invalid={Boolean(amountCheck.error)}
+            value={amount}
+            onChange={(e) => setAmount(cleanDecimal(e.target.value, { int: 10, dec: 2 }))}
+          />
         </label>
         <label className="field">
           <span className="field__label">Years: {years}</span>
           <input type="range" min="1" max="10" value={years} onChange={(e) => setYears(Number(e.target.value))} className="range" />
         </label>
       </div>
+      <p className="field__error" role={amountCheck.error ? 'alert' : undefined}>
+        {amountCheck.error}
+      </p>
       {state === 'loading' && !result && <Skeleton h={300} r={12} />}
       {state !== 'loading' && state !== 'ready' && state !== 'idle' && (
         <Notice tone="error" title="Simulation unavailable">
@@ -67,9 +80,9 @@ export default function SimulateModal({ initialSymbol, onClose, onAsk }) {
       )}
       {!symbol && state === 'idle' && <EmptyState size="sm" icon="chart" title="Pick a ticker" body="Choose a stock or ETF to backtest a lump-sum investment." />}
       {result && (
-        <div className={state === 'loading' ? 'is-dim' : ''}>
+        <div className={state === 'loading' || !amountCheck.ok ? 'is-dim' : ''}>
           <SimulationCard data={result} />
-          <button className="btn btn--ghost btn--block" onClick={() => onAsk(`Simulate investing $${amount} in ${symbol} over ${years} years and explain the risks`)}>
+          <button className="btn btn--ghost btn--block" disabled={!amountCheck.ok} onClick={() => onAsk(`Simulate investing $${amount} in ${symbol} over ${years} years and explain the risks`)}>
             Ask Stxck to explain this
           </button>
         </div>

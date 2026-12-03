@@ -239,6 +239,17 @@ app.get(
   }),
 )
 
+const MAX_MESSAGE = 12000
+
+/** Prior turns from the client: only well-formed user/assistant text, the latest 40, each bounded. */
+function cleanTranscript(transcript) {
+  if (!Array.isArray(transcript)) return []
+  return transcript
+    .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.text === 'string' && m.text.trim())
+    .slice(-40)
+    .map((m) => ({ role: m.role, text: m.text.slice(0, MAX_MESSAGE) }))
+}
+
 const ALLOWED_MEDIA = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf'])
 
 function buildUserContent(text, files = []) {
@@ -266,6 +277,9 @@ app.post('/api/chat', rateLimit(20, 5 * 60e3), async (req, res) => {
   if (!text || typeof text !== 'string' || !/^[\w-]{6,64}$/.test(conversationId || '')) {
     return res.status(400).json({ error: 'Invalid request' })
   }
+  if (!text.trim()) return res.status(400).json({ error: 'Type a question first' })
+  if (text.length > MAX_MESSAGE) return res.status(413).json({ error: `That message is too long. The limit is ${MAX_MESSAGE.toLocaleString('en-US')} characters.` })
+  const history = cleanTranscript(transcript)
 
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
@@ -286,7 +300,7 @@ app.post('/api/chat', rateLimit(20, 5 * 60e3), async (req, res) => {
     await runAgent({
       conversationId: `${req.user.id}:${conversationId}`,
       userContent: buildUserContent(text, files),
-      transcript,
+      transcript: history,
       context,
       settings: {
         model: String(settings?.model || 'Stxck 2o'),

@@ -426,6 +426,39 @@ code {
   justify-content: space-between;
   font-weight: 500;
 }
+.input--error,
+.input--error:hover {
+  border-color: var(--down);
+}
+.input--error:focus {
+  border-color: var(--down);
+  box-shadow: 0 0 0 3px var(--down-soft);
+}
+/* A field with a trailing action, such as the order amount's Max button. */
+.field__input-wrap {
+  position: relative;
+  display: block;
+}
+.field__input-wrap .input {
+  padding-right: 56px;
+  font-variant-numeric: tabular-nums;
+}
+.field__max {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  transform: translateY(-50%);
+  font-size: var(--fs-small);
+}
+/* The error line is always in the layout, two lines tall, so a message appearing never moves what is below it. */
+.field__error {
+  min-height: calc(2 * 1.4 * var(--fs-caption));
+  margin: 6px 0 0;
+  font-size: var(--fs-caption);
+  line-height: 1.4;
+  color: var(--down);
+  overflow-wrap: anywhere;
+}
 .range {
   width: 100%;
   accent-color: var(--action-text);
@@ -836,6 +869,14 @@ code {
   gap: var(--s-2);
   padding: var(--s-4) var(--s-6);
   border-top: 1px solid var(--line);
+}
+/* Footer buttons never grow past the dialog: a long label is clipped with an ellipsis instead. */
+.modal__foot .btn {
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 @keyframes modal-in {
   from {

@@ -1,5 +1,6 @@
 // Pure account rules — paper trading and price alerts — shared by the UI hook and tests.
 import { fmt } from './format.js'
+import { LIMITS } from './validate.js'
 
 export const STARTING_CASH = 100000
 
@@ -21,7 +22,8 @@ export const freshPortfolio = () => ({ cash: STARTING_CASH, positions: {}, trade
  */
 export function applyTrade(p, { symbol, side, quantity, price }, now = Date.now(), id = `t_${now.toString(36)}`) {
   const qty = Number(quantity)
-  if (!symbol || !(qty > 0) || !(price > 0)) return { ok: false, error: 'Enter a valid quantity' }
+  if (!symbol || !(qty > 0) || !(price > 0) || !Number.isFinite(qty) || !Number.isFinite(price)) return { ok: false, error: 'Enter a valid quantity' }
+  if (qty > LIMITS.maxShares) return { ok: false, error: `Orders are limited to ${fmt(LIMITS.maxShares, 0)} shares` }
   const cost = qty * price
   const pos = p.positions[symbol] || { quantity: 0, avgCost: 0 }
   if (side === 'buy') {

@@ -60,6 +60,7 @@ export default function CommandPalette({ onClose, actions, chats, onAsk, onTicke
           <input
             ref={inputRef}
             autoFocus
+            maxLength={500}
             value={q}
             placeholder="Search tickers, pages and chats, or ask Stxck"
             aria-label="Command"

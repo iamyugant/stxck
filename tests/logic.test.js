@@ -4,6 +4,7 @@ import { applyTrade, firedAlerts, freshPortfolio } from '../src/lib/trading.js'
 import { SAMPLES, thin } from '../src/lib/thin.js'
 import { parseIntent } from '../src/lib/analyst.js'
 import { avatarHue } from '../src/lib/avatarHue.js'
+import { checkAlert, checkOrder, checkSimAmount, checkText, cleanDecimal, isTicker, LIMITS } from '../src/lib/validate.js'
 import { returnsFrom, seriesStats } from '../server/yahoo.js'
 import { runTool, shortName, TOOLS } from '../server/tools.js'
 
@@ -162,6 +163,85 @@ test('demo compare: a question about "competitors" for one company expands to it
   assert.deepEqual(parseIntent('How does NVDA compare to its closest competitors?').symbols, ['NVDA', 'AMD', 'AVGO', 'INTC'])
   assert.deepEqual(parseIntent('Compare NVDA vs AMD').symbols, ['NVDA', 'AMD'], 'named companies are never replaced')
   assert.deepEqual(parseIntent('Compare Zzzq to its peers').kind, 'unknown', 'no symbol, no compare')
+})
+
+test('cleanDecimal keeps one well-formed bounded number while typing', () => {
+  assert.equal(cleanDecimal('1.2.'), '1.2', 'typing a second dot changes nothing')
+  assert.equal(cleanDecimal('1.2.3'), '1.23', 'a pasted second dot is dropped and the digits are kept')
+  assert.equal(cleanDecimal('007'), '7', 'leading zeros go')
+  assert.equal(cleanDecimal('.'), '0.', 'a lone dot becomes 0.')
+  assert.equal(cleanDecimal('$1,234.5678'), '1234.56', 'pasted money is cleaned and trimmed to cents')
+  assert.equal(cleanDecimal('abc'), '')
+  assert.equal(cleanDecimal('12345678901234567890', { int: 7 }), '1234567', 'the screenshot case: 40 digits cannot be typed')
+  assert.equal(cleanDecimal('1.23456', { dec: 4 }), '1.2345')
+  assert.equal(cleanDecimal('5.5', { dec: 0 }), '5', 'whole numbers only when dec is 0')
+  assert.equal(cleanDecimal(null), '')
+})
+
+test('checkOrder: bounds, buying power and holdings are checked as the user types', () => {
+  const base = { side: 'buy', mode: 'shares', price: 100, cash: 1000, held: 0, symbol: 'NVDA' }
+  assert.deepEqual(checkOrder({ ...base, amount: '' }), { ok: false, error: '', shares: 0, total: 0 }, 'empty is quiet, not an error')
+  assert.equal(checkOrder({ ...base, amount: '.' }).error, '')
+  for (const typing of ['0', '0.', '0.0', '0.00']) {
+    const r = checkOrder({ ...base, amount: typing })
+    assert.ok(!r.ok && r.error === '', `"${typing}" is mid-typing: not allowed, but no error yet`)
+  }
+  assert.equal(checkOrder({ ...base, amount: '-5' }).error, 'Enter an amount greater than zero')
+  assert.equal(checkOrder({ ...base, amount: '5' }).ok, true)
+  assert.equal(checkOrder({ ...base, amount: '10' }).ok, true, 'exactly all the cash is allowed')
+  assert.match(checkOrder({ ...base, amount: '11' }).error, /Not enough buying power/)
+  assert.match(checkOrder({ ...base, amount: '9999999' }).error, /Orders are limited to 1,000,000 shares/)
+  assert.equal(checkOrder({ ...base, amount: '5', price: undefined }).error, '', 'a loading quote is not the user’s mistake')
+
+  const usd = { ...base, mode: 'dollars' }
+  assert.equal(checkOrder({ ...usd, amount: '0.5' }).error, 'The minimum order is $1')
+  const o = checkOrder({ ...usd, amount: '250' })
+  assert.ok(o.ok && o.shares === 2.5 && o.total === 250)
+  assert.match(checkOrder({ ...usd, amount: '2000' }).error, /Not enough buying power/)
+  // Spending exactly all the cash at an awkward price must be accepted, not rejected by a rounding sliver.
+  for (const px of [151.72, 33.33, 0.37, 1234.567]) {
+    const all = checkOrder({ ...usd, price: px, cash: 100000, amount: '100000.00' })
+    assert.ok(all.ok && all.total <= 100000, `all cash at $${px}: ${all.error}`)
+  }
+
+  const sell = { ...base, side: 'sell', held: 3 }
+  assert.equal(checkOrder({ ...sell, amount: '3' }).ok, true)
+  assert.equal(checkOrder({ ...sell, amount: '4' }).error, 'You hold 3 NVDA')
+  assert.equal(checkOrder({ ...sell, held: 0, amount: '1' }).error, "You don't hold any NVDA")
+})
+
+test('trading refuses non-finite and oversized orders even if the UI is bypassed', () => {
+  const p = freshPortfolio()
+  assert.equal(applyTrade(p, { symbol: 'NVDA', side: 'buy', quantity: Infinity, price: 10 }).ok, false)
+  assert.equal(applyTrade(p, { symbol: 'NVDA', side: 'buy', quantity: 1, price: NaN }).ok, false)
+  assert.match(applyTrade(p, { symbol: 'NVDA', side: 'buy', quantity: 2e6, price: 0.01 }).error, /limited to 1,000,000/)
+})
+
+test('checkAlert: sensible level, right side of the price, no duplicates, capped', () => {
+  const a = { raw: '110', direction: 'above', price: 100, symbol: 'NVDA', alerts: [] }
+  assert.equal(checkAlert(a).ok, true)
+  assert.equal(checkAlert({ ...a, raw: '' }).error, '', 'empty is quiet')
+  assert.deepEqual(checkAlert({ ...a, raw: '0' }), { ok: false, error: '' }, 'zero is mid-typing: blocked, but quiet')
+  assert.equal(checkAlert({ ...a, raw: '-3' }).error, 'Enter a price above zero')
+  assert.match(checkAlert({ ...a, raw: '90' }).error, /above the current price/)
+  assert.match(checkAlert({ ...a, direction: 'below', raw: '110' }).error, /below the current price/)
+  assert.match(checkAlert({ ...a, raw: '99999999' }).error, /Prices go up to/)
+  assert.equal(checkAlert({ ...a, alerts: [{ symbol: 'NVDA', direction: 'above', price: 110 }] }).error, 'You already have this alert')
+  assert.equal(checkAlert({ ...a, alerts: [{ symbol: 'AAPL', direction: 'above', price: 110 }] }).ok, true, 'other tickers do not clash')
+  assert.match(checkAlert({ ...a, alerts: Array.from({ length: LIMITS.maxAlerts }, (_, i) => ({ symbol: 'X', direction: 'above', price: i + 1 })) }).error, /keep 50 alerts/)
+})
+
+test('checkSimAmount and checkText bound what can be submitted', () => {
+  assert.equal(checkSimAmount('').ok, false)
+  assert.equal(checkSimAmount('0.5').error, 'The minimum is $1')
+  assert.equal(checkSimAmount('10000').ok, true)
+  assert.match(checkSimAmount('99999999999').error, /maximum/)
+  assert.deepEqual(checkText('  Ada  '), { ok: true, error: '', value: 'Ada' })
+  assert.equal(checkText('   ', { label: 'your name' }).error, 'Enter your name')
+  assert.equal(checkText('x'.repeat(81)).ok, false)
+  assert.equal(checkText('A\u0000da').value, 'Ada', 'control characters are stripped')
+  assert.equal(isTicker('BRK-B'), true)
+  assert.equal(isTicker('DROP TABLE'), false)
 })
 
 test('avatar hues stay in the blue range: not teal (price up), not purple', () => {

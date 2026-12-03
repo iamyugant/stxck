@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Icon from '../Icon.jsx'
 import { useDismiss } from '../../lib/hooks.js'
+import { LIMITS } from '../../lib/validate.js'
 
 const SpeechRecognition = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
 
@@ -75,9 +76,18 @@ export default function Composer({ onSend, onStop, busy, deep, onDeep, web, onWe
   useEffect(() => () => recRef.current?.abort(), [])
 
   const hasText = text.trim().length > 0
+  const nearLimit = text.length > LIMITS.message * 0.9
+
+  const addFiles = (list) =>
+    setFiles((current) => {
+      const room = LIMITS.files - current.length
+      if (list.length > room) notify(room > 0 ? `You can attach ${LIMITS.files} files at a time. Added the first ${room}` : `You can attach ${LIMITS.files} files at a time`)
+      return [...current, ...list.slice(0, Math.max(room, 0))]
+    })
 
   const submit = () => {
     if (!hasText || busy) return
+    if (text.length > LIMITS.message) return notify(`That message is too long. The limit is ${LIMITS.message.toLocaleString('en-US')} characters`)
     onSend(text.trim(), files)
     setText('')
     setFiles([])
@@ -98,7 +108,7 @@ export default function Composer({ onSend, onStop, busy, deep, onDeep, web, onWe
     const prefix = text ? text.replace(/\s*$/, ' ') : ''
     rec.onresult = (e) => {
       const said = [...e.results].map((r) => r[0].transcript).join('')
-      setText(prefix + said)
+      setText((prefix + said).slice(0, LIMITS.message))
     }
     rec.onend = () => setListening(false)
     rec.onerror = (e) => {
@@ -117,7 +127,7 @@ export default function Composer({ onSend, onStop, busy, deep, onDeep, web, onWe
           open={attachOpen}
           anchorRef={plusRef}
           onClose={closeAttach}
-          onFiles={(list) => setFiles((f) => [...f, ...list])}
+          onFiles={addFiles}
         />
         {files.length > 0 && (
           <div className="composer__files">
@@ -139,6 +149,7 @@ export default function Composer({ onSend, onStop, busy, deep, onDeep, web, onWe
           value={text}
           placeholder={listening ? 'Listening…' : 'Ask about a stock or the market'}
           aria-label="Ask Stxck anything"
+          maxLength={LIMITS.message}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => {
             if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
@@ -147,6 +158,11 @@ export default function Composer({ onSend, onStop, busy, deep, onDeep, web, onWe
             }
           }}
         />
+        {nearLimit && (
+          <span className={`composer__count ${text.length >= LIMITS.message ? 'is-max' : ''}`} aria-live="polite">
+            {text.length.toLocaleString('en-US')} / {LIMITS.message.toLocaleString('en-US')}
+          </span>
+        )}
         <div className="composer__bar">
           <button
             ref={plusRef}

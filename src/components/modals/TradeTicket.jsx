@@ -4,7 +4,7 @@ import { CompanyLogo } from '../Logos.jsx'
 import SymbolSearch from '../SymbolSearch.jsx'
 import { api } from '../../lib/api.js'
 import { fmt, fmtQty } from '../../lib/format.js'
-import { Notice } from '../States.jsx'
+import { checkOrder, cleanDecimal } from '../../lib/validate.js'
 
 export default function TradeTicket({ initial, portfolio, onExecute, onClose }) {
   const [symbol, setSymbol] = useState(initial?.symbol || '')
@@ -32,12 +32,31 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
 
   const price = quote?.price
   const held = portfolio.positions[symbol]?.quantity || 0
-  const shares = mode === 'shares' ? Number(amount) : price ? Number(amount) / price : 0
-  const total = price ? shares * price : 0
-  const valid = symbol && price && shares > 0
+  const check = checkOrder({ side, mode, amount, price, cash: portfolio.cash, held, symbol })
+  const { shares, total } = check
+  const valid = Boolean(symbol && price && check.ok)
+  const problem = check.error || error
+  // Whole share counts read "2", not "2.0000"; dollar amounts keep their cents.
+  const fmtField = (n, dec) => cleanDecimal(mode === 'shares' ? String(+n.toFixed(dec)) : n.toFixed(dec), mode === 'shares' ? { int: 7, dec } : { int: 10, dec })
+
+  // Fill the field with the largest order the account allows: every share on a sell, all the cash on a buy.
+  const fillMax = () => {
+    if (!price) return
+    setError('')
+    const units = side === 'sell' ? held : portfolio.cash / price
+    const floor = (n, dec) => Math.floor(n * 10 ** dec) / 10 ** dec
+    setAmount(mode === 'shares' ? fmtField(floor(units, 4), 4) : fmtField(floor(units * price, 2), 2))
+  }
+
+  const changeMode = (m) => {
+    setMode(m)
+    setAmount('')
+    setError('')
+  }
 
   const submit = () => {
-    const res = onExecute({ symbol, side, quantity: +shares.toFixed(6), price })
+    if (!valid) return
+    const res = onExecute({ symbol, side, quantity: shares, price })
     if (res.ok) onClose()
     else setError(res.error)
   }
@@ -53,7 +72,7 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
             Cancel
           </button>
           <button className={`btn ${side === 'buy' ? 'btn--up' : 'btn--down'}`} disabled={!valid} onClick={submit}>
-            {side === 'buy' ? 'Buy' : 'Sell'} {shares > 0 ? fmtQty(shares) : ''} {symbol}
+            {side === 'buy' ? 'Buy' : 'Sell'} {valid ? fmtQty(shares) : ''} {symbol}
           </button>
         </>
       }
@@ -86,7 +105,7 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
 
       <div className="seg" role="tablist" aria-label="Side">
         {['buy', 'sell'].map((s) => (
-          <button key={s} role="tab" aria-selected={side === s} className={side === s ? `is-active is-${s}` : ''} onClick={() => setSide(s)}>
+          <button key={s} role="tab" aria-selected={side === s} className={side === s ? `is-active is-${s}` : ''} onClick={() => (setSide(s), setError(''))}>
             {s === 'buy' ? 'Buy' : 'Sell'}
           </button>
         ))}
@@ -97,23 +116,34 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
           Amount
           <span className="seg seg--mini">
             {['shares', 'dollars'].map((m) => (
-              <button key={m} type="button" className={mode === m ? 'is-active' : ''} onClick={() => setMode(m)}>
+              <button key={m} type="button" className={mode === m ? 'is-active' : ''} onClick={() => changeMode(m)}>
                 {m === 'shares' ? 'Shares' : 'USD'}
               </button>
             ))}
           </span>
         </span>
-        <input
-          className="input"
-          inputMode="decimal"
-          value={amount}
-          placeholder={mode === 'shares' ? '0' : '$0.00'}
-          onChange={(e) => {
-            setError('')
-            setAmount(e.target.value.replace(/[^\d.]/g, ''))
-          }}
-        />
+        <span className="field__input-wrap">
+          <input
+            className={`input ${problem ? 'input--error' : ''}`}
+            inputMode="decimal"
+            autoComplete="off"
+            maxLength={14}
+            aria-invalid={Boolean(problem)}
+            value={amount}
+            placeholder={mode === 'shares' ? '0' : '$0.00'}
+            onChange={(e) => {
+              setError('')
+              setAmount(cleanDecimal(e.target.value, mode === 'shares' ? { int: 7, dec: 4 } : { int: 10, dec: 2 }))
+            }}
+          />
+          <button type="button" className="link-btn field__max" onClick={fillMax} disabled={!price}>
+            Max
+          </button>
+        </span>
       </label>
+      <p className="field__error" role={problem ? 'alert' : undefined}>
+        {problem}
+      </p>
 
       <dl className="ticket-summary">
         <div>
@@ -122,7 +152,7 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
         </div>
         <div>
           <dt>Est. {mode === 'dollars' ? 'shares' : 'total'}</dt>
-          <dd>{mode === 'dollars' ? fmt(shares, 4) : `$${fmt(total)}`}</dd>
+          <dd>{!shares ? '—' : mode === 'dollars' ? fmt(shares, 4) : `$${fmt(total)}`}</dd>
         </div>
         <div>
           <dt>Buying power</dt>
@@ -135,13 +165,6 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
           </dd>
         </div>
       </dl>
-      {error && (
-        <div style={{ marginTop: 16 }}>
-          <Notice tone="error" compact>
-            {error}
-          </Notice>
-        </div>
-      )}
     </Modal>
   )
 }

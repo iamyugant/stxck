@@ -23,6 +23,7 @@ export default function SymbolSearch({ onPick, placeholder = 'Search ticker or c
       <Icon name="search" size={15} />
       <input
         value={q}
+        maxLength={80}
         autoFocus={autoFocus}
         placeholder={placeholder}
         aria-label={placeholder}
