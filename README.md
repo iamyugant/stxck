@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Stxck — your stock analyst" width="100%" />
+  <img src="docs/banner.svg" alt="Stxck, your stock analyst" width="100%" />
 </p>
 
 <p align="center">
@@ -9,22 +9,22 @@
 </p>
 
 <p align="center">
-  <img alt="Node" src="https://img.shields.io/badge/node-%E2%89%A522.9-3ddc97?style=flat-square&labelColor=101828" />
-  <img alt="React" src="https://img.shields.io/badge/react-19-00d3f3?style=flat-square&labelColor=101828" />
-  <img alt="Vite" src="https://img.shields.io/badge/vite-8-fdc700?style=flat-square&labelColor=101828" />
+  <img alt="Node" src="https://img.shields.io/badge/node-%E2%89%A522.9-32c6b7?style=flat-square&labelColor=0c1522" />
+  <img alt="React" src="https://img.shields.io/badge/react-19-0a84ff?style=flat-square&labelColor=0c1522" />
+  <img alt="Vite" src="https://img.shields.io/badge/vite-8-ff6b35?style=flat-square&labelColor=0c1522" />
   <img alt="Express" src="https://img.shields.io/badge/express-5-f5f7fa?style=flat-square&labelColor=101828" />
-  <img alt="Claude" src="https://img.shields.io/badge/AI-Claude%20Opus%205-fdc700?style=flat-square&labelColor=101828" />
-  <img alt="Tests" src="https://img.shields.io/badge/tests-17%20passing-3ddc97?style=flat-square&labelColor=101828" />
+  <img alt="Claude" src="https://img.shields.io/badge/AI-Claude%20Opus%205-0a84ff?style=flat-square&labelColor=0c1522" />
+  <img alt="Tests" src="https://img.shields.io/badge/tests-18%20passing-32c6b7?style=flat-square&labelColor=0c1522" />
 </p>
 
 <p align="center">
-  <a href="https://stxck.onrender.com"><b>▶ Open the live app — stxck.onrender.com</b></a>
+  <a href="https://stxck.onrender.com"><b>▶ Open the live app at stxck.onrender.com</b></a>
   <br /><sub>Free hosting: the first visit after a quiet spell takes about 30 seconds to wake up.</sub>
   <br /><br />
   <a href="https://render.com/deploy?repo=https://github.com/iamyugant/stxck"><img src="https://render.com/images/deploy-to-render-button.svg" alt="Deploy to Render" /></a>
 </p>
 
-> **Research and education only — not investment advice.** Paper trades use virtual money; no brokerage is connected. Market data may be delayed.
+> **Research and education only, not investment advice.** Paper trades use virtual money; no brokerage is connected. Market data may be delayed.
 
 ---
 
@@ -57,26 +57,26 @@
 
 <table>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/landing.jpg" alt="Landing page with live ticker tape and animated product preview" /><br /><sub><b>Landing page</b> — live ticker tape and a self-playing product preview.</sub></td>
+    <td colspan="2"><img src="docs/screenshots/landing.jpg" alt="Landing page with live ticker tape and animated product preview" /><br /><sub><b>Landing page</b>: live ticker tape and a self-playing product preview.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/app-home.jpg" alt="App home with insight rail" /><br /><sub><b>Home</b> — prompts, composer, live watchlist, trend card and sector performance.</sub></td>
-    <td width="50%"><img src="docs/screenshots/chat-analysis.jpg" alt="Stock analysis card with chart and summary rail" /><br /><sub><b>Analysis</b> — interactive price card, key stats and the Summary rail.</sub></td>
+    <td width="50%"><img src="docs/screenshots/app-home.jpg" alt="App home with insight rail" /><br /><sub><b>Home</b>: prompts, composer, live watchlist, trend card and sector performance.</sub></td>
+    <td width="50%"><img src="docs/screenshots/chat-analysis.jpg" alt="Stock analysis card with chart and summary rail" /><br /><sub><b>Analysis</b>: interactive price card, key stats and the Summary rail.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/chat-answer.jpg" alt="Streamed answer with sources, actions and follow-ups" /><br /><sub><b>Answer</b> — streamed text, sources, one-tap actions and “Ask next”.</sub></td>
-    <td width="50%"><img src="docs/screenshots/command-palette.jpg" alt="Command palette" /><br /><sub><b>⌘K palette</b> — pages, actions, live ticker search and chats.</sub></td>
+    <td width="50%"><img src="docs/screenshots/chat-answer.jpg" alt="Streamed answer with sources, actions and follow-ups" /><br /><sub><b>Answer</b>: streamed text, sources, one-tap actions and “Ask next”.</sub></td>
+    <td width="50%"><img src="docs/screenshots/command-palette.jpg" alt="Command palette" /><br /><sub><b>⌘K palette</b>: pages, actions, live ticker search and chats.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/screener.jpg" alt="Screener with top movers and sector filters" /><br /><sub><b>Screener</b> — 42 large caps, movers, sector filters and sorting.</sub></td>
-    <td width="50%"><img src="docs/screenshots/portfolio.jpg" alt="Paper portfolio" /><br /><sub><b>Paper portfolio</b> — equity, day P&amp;L, performance, positions and alerts.</sub></td>
+    <td width="50%"><img src="docs/screenshots/screener.jpg" alt="Screener with top movers and sector filters" /><br /><sub><b>Screener</b>: 42 large caps, movers, sector filters and sorting.</sub></td>
+    <td width="50%"><img src="docs/screenshots/portfolio.jpg" alt="Paper portfolio" /><br /><sub><b>Paper portfolio</b>: equity, day P&amp;L, performance, positions and alerts.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/signup.jpg" alt="Sign up screen" /><br /><sub><b>Sign up</b> — inline validation, password strength and a live brand panel.</sub></td>
+    <td width="50%"><img src="docs/screenshots/signup.jpg" alt="Sign up screen" /><br /><sub><b>Sign up</b>: inline validation, password strength and a live brand panel.</sub></td>
     <td width="50%">
       <img src="docs/screenshots/mobile-landing.jpg" alt="Mobile landing" width="48%" />
       <img src="docs/screenshots/mobile-home.jpg" alt="Mobile app" width="48%" /><br />
-      <sub><b>Mobile</b> — full-bleed layout, slide-out menu, bottom-sheet modals.</sub>
+      <sub><b>Mobile</b>: full-bleed layout, slide-out menu, bottom-sheet modals.</sub>
     </td>
   </tr>
 </table>
@@ -118,7 +118,7 @@ Create an account, choose your investing style and a starter watchlist, and ask 
 | `npm run build` | Production frontend build into `dist/` |
 | `npm start` | Production server: serves `dist/` and the API |
 | `npm run preview` | Build, then start the production server |
-| `npm test` | Test suite (`node:test`), 17 tests |
+| `npm test` | Test suite (`node:test`), 18 tests |
 | `npm run lint` | oxlint |
 
 ---
@@ -182,7 +182,7 @@ Without an email provider, reset links are printed to the server log. In develop
 | **Paper trading** | Market orders at live quotes, in shares or dollars; average-cost basis; oversell and overdraft guards. |
 | **Portfolio view** | Total equity, today's P&L, buying power, realized P&L, performance chart (daily equity), allocation bar, positions with a Today column, activity log. |
 | **Price alerts** | Above/below targets with ±5/10% shortcuts. Checked every minute while open; in-app, bell and desktop notifications; manage everything in Portfolio. |
-| **Simulator** | Lump-sum backtest (1–10 years): value path, CAGR, max drawdown, volatility, and a 10th–90th percentile projection band. |
+| **Simulator** | Lump-sum backtest (1 to 10 years): value path, CAGR, max drawdown, volatility, and a 10th to 90th percentile projection band. |
 
 ### Accounts
 | | |
@@ -355,7 +355,7 @@ curl -b jar "http://localhost:5173/api/quotes?symbols=NVDA,AAPL"
 
 ## Data model and storage
 
-**Server** — `DATA_DIR/users.json` (atomic writes):
+**Server**: `DATA_DIR/users.json` (atomic writes):
 
 ```jsonc
 { "id": "uuid", "name": "Ada", "email": "ada@example.com",
@@ -379,21 +379,24 @@ curl -b jar "http://localhost:5173/api/quotes?symbols=NVDA,AAPL"
 
 ## Design system
 
-**Brand.** The mark is a stepped bar chart of rounded pixel blocks with a detached Sky "breakout" block: a stack that's going up. The same geometry drives the loading animation (`src/components/Logos.jsx`). The wordmark is **St<span>x</span>ck** with the x in brand yellow.
+The brand kit lives in [`brand/`](brand/GUIDELINES.md): logo, palette, icons and usage rules, with the scripts that generate them.
+
+**Brand.** The mark is the x in the name drawn as two price lines crossing: the blue line rises, the coral line falls, and blue passes over coral. It is the case for a stock and the case against it, meeting at one point, which is what Stxck shows. The loader plays the same idea: the two arms arrive from opposite corners, cross, hold and release. Below 32 px the mark switches to a heavier, gapless cut. The logo geometry is generated by `brand/source/build_logo.py` into `src/lib/brandMarks.js`, so the app and the kit stay identical.
 
 | Token | Value | Use |
 | --- | --- | --- |
-| Sambucus | `#101828` | Background, neutral ramp anchor |
-| Yellow | `#FDC700` | Primary actions, brand, active states |
-| Sky | `#00D3F3` | Focus, info, breakout block |
-| White | `#FFFFFF` / `#F5F7FA` | Primary text, inverted toasts |
-| Up / Down | `#3DDC97` / `#F97066` | Price direction |
+| Electric Blue | `#0A84FF` | Action and selection. Fills carry near-black labels (5.14:1) |
+| Action text | `#54A8FF` | Small blue text and icons on dark surfaces |
+| Coral Orange | `#FF6B35` | Down, and the single highlight. Never a button |
+| Teal | `#32C6B7` | Up |
+| Charcoal Blue | `#1D2D44` | Overlays and elevated surfaces; the neutral ramp is built from its hue in OKLCH |
+| Ivory / Charcoal Black | `#F5F7FA` / `#121212` | Text; labels on coloured fills |
 | Radii | 4 · 6 · 8 · 12 · 16 | Chips → modals |
 | Spacing | 4px grid | 4 … 64 |
 | Type | Satoshi; 11 → 56px scale | Tabular figures for all numbers |
 | Motion | 120 / 200 / 320ms, `cubic-bezier(.2,.8,.2,1)` | `prefers-reduced-motion` respected |
 
-**Principles.** Cards are flat with thin borders; only overlays cast shadows. There's one icon family, and active states switch to the filled weight. Every async surface has a designed loading, empty and error state (`src/components/ui/States.jsx`).
+**Principles.** Cards are flat with thin borders; only overlays cast shadows. There's one icon family, and active states switch to the filled weight. Every async surface has a designed loading, empty and error state (`src/components/States.jsx`).
 
 ---
 
@@ -530,4 +533,4 @@ Built in short increments. Each sprint closed with tests, lint, a production bui
 
 ---
 
-<p align="center"><sub>Stxck · research and education only — not investment advice · © 2026</sub></p>
+<p align="center"><sub>Stxck · research and education only, not investment advice · © 2026</sub></p>

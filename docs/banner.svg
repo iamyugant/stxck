@@ -1,18 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 300" width="1200" height="300" role="img" aria-label="Stxck — your stock analyst">
-  <rect width="1200" height="300" rx="24" fill="#101828"/>
-  <g opacity="0.35" fill="#00D3F3">
-    <rect x="980" y="238" width="4" height="4"/><rect x="1010" y="250" width="3" height="3"/><rect x="1040" y="232" width="4" height="4"/>
-    <rect x="1070" y="256" width="3" height="3"/><rect x="1100" y="242" width="4" height="4"/><rect x="1130" y="262" width="3" height="3"/>
-    <rect x="1160" y="236" width="4" height="4"/><rect x="950" y="262" width="3" height="3"/><rect x="920" y="250" width="3" height="3"/>
+  <rect width="1200" height="300" rx="24" fill="#0C1522"/>
+  <g opacity="0.35"><rect x="980" y="238" width="4" height="4" fill="#54A8FF"/><rect x="1010" y="250" width="3" height="3" fill="#54A8FF"/><rect x="1040" y="232" width="4" height="4" fill="#54A8FF"/><rect x="1070" y="256" width="3" height="3" fill="#54A8FF"/><rect x="1100" y="242" width="4" height="4" fill="#54A8FF"/><rect x="1130" y="262" width="3" height="3" fill="#54A8FF"/><rect x="1160" y="236" width="4" height="4" fill="#54A8FF"/><rect x="950" y="262" width="3" height="3" fill="#54A8FF"/><rect x="920" y="250" width="3" height="3" fill="#54A8FF"/></g>
+  <g transform="translate(80.80 38.80) scale(0.8)">
+<g id="symbol">
+    <path fill="#0A84FF" d="M29.2 161.67L161.67 29.2A17.77 17.77 0 0 1 186.8 54.33L54.33 186.8A17.77 17.77 0 0 1 29.2 161.67Z"/>
+    <path fill="#FF6B35" d="M54.33 29.2L102.86 77.73L77.73 102.86L29.2 54.33A17.77 17.77 0 0 1 54.33 29.2ZM161.67 186.8L113.14 138.27L138.27 113.14L186.8 161.67A17.77 17.77 0 0 1 161.67 186.8Z"/>
   </g>
-  <g transform="translate(80 78) scale(0.72)">
-    <rect x="18" y="134" width="48" height="48" rx="9" fill="#FDC700"/>
-    <rect x="76" y="134" width="48" height="48" rx="9" fill="#FDC700"/>
-    <rect x="76" y="76" width="48" height="48" rx="9" fill="#FDC700"/>
-    <rect x="134" y="134" width="48" height="48" rx="9" fill="#FDC700"/>
-    <rect x="134" y="76" width="48" height="48" rx="9" fill="#FDC700"/>
-    <rect x="142" y="8" width="48" height="48" rx="9" fill="#00D3F3"/>
+  <g id="wordmark">
+    <path fill="#F5F7FA" d="M271 140A39 39 0 1 1 306.35 84.52A12 12 0 0 1 284.59 94.66A15 15 0 1 0 271 116A12 12 0 0 1 271 140ZM271 116A39 39 0 1 1 235.65 171.48A12 12 0 0 1 257.41 161.34A15 15 0 1 0 271 140A12 12 0 0 1 271 116ZM368 60L368 154A12 12 0 0 1 344 154L344 60A12 12 0 0 1 368 60ZM334 64L386 64A12 12 0 0 1 386 88L334 88A12 12 0 0 1 334 64ZM382 192A38 38 0 0 1 344 154A12 12 0 0 1 368 154A14 14 0 0 0 382 168A12 12 0 0 1 382 192ZM382 168L394 168A12 12 0 0 1 394 192L382 192A12 12 0 0 1 382 168ZM423.51 171.51L527.51 67.51A12 12 0 0 1 544.49 84.49L440.49 188.49A12 12 0 0 1 423.51 171.51ZM440.49 67.51L544.49 171.51A12 12 0 0 1 527.51 188.49L423.51 84.49A12 12 0 0 1 440.49 67.51ZM678.79 169.78A65 65 0 1 1 678.79 86.22A12 12 0 0 1 660.41 101.65A41 41 0 1 0 660.41 154.35A12 12 0 0 1 678.79 169.78ZM713.6 36L713.6 180A12 12 0 0 1 689.6 180L689.6 36A12 12 0 0 1 713.6 36ZM693.11 119.51L745.11 67.51A12 12 0 0 1 762.09 84.49L710.09 136.49A12 12 0 0 1 693.11 119.51ZM710.09 119.51L762.09 171.51A12 12 0 0 1 745.11 188.49L693.11 136.49A12 12 0 0 1 710.09 119.51Z"/>
   </g>
-  <text x="252" y="170" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="96" font-weight="700" letter-spacing="-4" fill="#F5F7FA">St<tspan fill="#FDC700">x</tspan>ck</text>
-  <text x="256" y="220" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="28" fill="#7D8799">Your stock analyst — live data, clear answers, paper trading.</text>
+  </g>
+  <text x="100" y="258" font-family="Satoshi, 'Helvetica Neue', Arial, sans-serif" font-size="28" fill="#939FB1">Your stock analyst — live data, clear answers, paper trading.</text>
 </svg>
