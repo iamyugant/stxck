@@ -134,3 +134,12 @@ test('delete account requires the password', async () => {
   assert.equal((await c('/api/auth/me', 'DELETE', { password: 'difference 2' })).status, 200)
   assert.equal((await c('/api/auth/login', 'POST', { email: 'ada@example.com', password: 'difference 2' })).status, 401)
 })
+
+// Last on purpose: it uses up this IP's sign-up allowance.
+test('duplicate-email sign-ups count toward the rate limit', async () => {
+  const body = { name: 'Grace', email: 'grace@example.com', password: 'compilers 1952' }
+  const statuses = []
+  for (let i = 0; i < 11; i++) statuses.push((await client()('/api/auth/signup', 'POST', body)).status)
+  assert.equal(statuses[0], 409)
+  assert.equal(statuses.at(-1), 429)
+})

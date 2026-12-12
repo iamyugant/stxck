@@ -216,10 +216,11 @@ authRouter.post('/signup', async (req, res) => {
   const data = parse(z.object({ name: Name, email: Email, password: Password, remember: z.boolean().optional() }), req.body, res)
   if (!data) return
   if (throttled(`signup:${req.ip}`, 10, 3600e3)) return res.status(429).json({ error: 'Too many sign-ups from this network. Try again later.' })
+  // Counted before the duplicate check, so "already registered" answers cannot be used to probe addresses without limit.
+  fail(`signup:${req.ip}`)
   if (byEmail(data.email) || pendingSignups.has(data.email)) {
     return res.status(409).json({ error: 'An account with this email already exists.', fields: { email: 'Already registered. Log in instead?' } })
   }
-  fail(`signup:${req.ip}`)
   // Hold the email while the ~100ms hash runs, or two concurrent signups both pass the check above.
   pendingSignups.add(data.email)
   let user
