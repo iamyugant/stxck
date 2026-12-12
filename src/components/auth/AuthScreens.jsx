@@ -167,7 +167,6 @@ export function SignupScreen() {
   const [form, setForm] = useState({ name: '', email: '', password: '', agree: false })
   const [errors, setErrors] = useState({})
   const [touched, setTouched] = useState({})
-  const [banner, setBanner] = useState('')
   const [loading, setLoading] = useState(false)
 
   const validate = (f) => {
@@ -187,15 +186,14 @@ export function SignupScreen() {
     const errs = validate(form)
     setTouched({ name: true, email: true, password: true, agree: true })
     setErrors(errs)
-    setBanner('')
     if (Object.keys(errs).length) return focusFirstError(e)
     setLoading(true)
     try {
       await signup({ name: form.name, email: form.email, password: form.password, remember: true })
       navigate('/welcome', { replace: true })
     } catch (err) {
-      setBanner(err.status === 409 ? '' : err.message)
-      setErrors(err.fields)
+      // Errors that belong to no field go in the reserved line above the button, so nothing moves.
+      setErrors(Object.keys(err.fields).length ? err.fields : { form: err.message })
       setLoading(false)
     }
   }
@@ -204,13 +202,14 @@ export function SignupScreen() {
     if (errors[k]) setErrors({ ...errors, [k]: undefined })
   }
   const blur = (k) => () => setTouched((t) => ({ ...t, [k]: true }))
+  const emailTaken = errors.email?.startsWith('Already')
+  const submitError = errors.form || shown('agree')
 
   return (
     <AuthLayout>
       <h1 className="auth__title">Create your account</h1>
       <p className="auth__sub">Free to start, with $100,000 in paper money to practise.</p>
       <form className="auth__form" onSubmit={submit} noValidate>
-        <FormError message={banner} />
         <TextField label="Full name" name="name" autoComplete="name" autoFocus value={form.name} error={shown('name')} onChange={set('name')} onBlur={blur('name')} />
         <TextField
           label="Email"
@@ -219,15 +218,18 @@ export function SignupScreen() {
           autoComplete="email"
           inputMode="email"
           value={form.email}
-          error={shown('email')}
+          error={
+            emailTaken ? (
+              <>
+                Already registered. <Link to="/login">Log in instead →</Link>
+              </>
+            ) : (
+              shown('email')
+            )
+          }
           onChange={set('email')}
           onBlur={blur('email')}
         />
-        {errors.email?.startsWith('Already') && (
-          <p className="af__nudge">
-            <Link to="/login">Log in instead →</Link>
-          </p>
-        )}
         <PasswordField name="password" autoComplete="new-password" meter value={form.password} error={shown('password')} onChange={set('password')} onBlur={blur('password')} />
         <label className={`check check--msg ${shown('agree') ? 'has-error' : ''}`}>
           <input type="checkbox" checked={form.agree} onChange={(e) => setForm({ ...form, agree: e.target.checked })} aria-invalid={Boolean(shown('agree'))} />
@@ -236,10 +238,10 @@ export function SignupScreen() {
           </span>
           I understand Stxck is for research and education, not financial advice.
         </label>
-        <p className="af__error af__error--check" role={shown('agree') ? 'alert' : undefined}>
-          {shown('agree') && (
+        <p className="af__error af__error--check" role={submitError ? 'alert' : undefined}>
+          {submitError && (
             <>
-              <Icon name="alert" size={13} /> {shown('agree')}
+              <Icon name="alert" size={13} /> {submitError}
             </>
           )}
         </p>
@@ -325,7 +327,6 @@ export function ResetScreen() {
   const [pw, setPw] = useState('')
   const [confirm, setConfirm] = useState('')
   const [errors, setErrors] = useState({})
-  const [banner, setBanner] = useState('')
   const [loading, setLoading] = useState(false)
 
   const submit = async (e) => {
@@ -341,8 +342,7 @@ export function ResetScreen() {
       await reset(token, pw)
       navigate('/app', { replace: true })
     } catch (err) {
-      setBanner(err.message)
-      setErrors(err.fields)
+      setErrors({ ...err.fields, confirm: err.fields.password ? undefined : err.message })
       setLoading(false)
     }
   }
@@ -352,7 +352,7 @@ export function ResetScreen() {
       <h1 className="auth__title">Choose a new password</h1>
       <p className="auth__sub">You'll be signed in right after, and other devices will be signed out.</p>
       <form className="auth__form" onSubmit={submit} noValidate>
-        <FormError message={banner || (!token ? 'This reset link is missing its token. Request a new one.' : '')} />
+        <FormError message={token ? '' : 'This reset link is missing its token. Request a new one.'} />
         <PasswordField label="New password" autoComplete="new-password" autoFocus meter value={pw} error={errors.password} onChange={(e) => setPw(e.target.value)} />
         <PasswordField label="Confirm password" autoComplete="new-password" value={confirm} error={errors.confirm} onChange={(e) => setConfirm(e.target.value)} />
         <SubmitButton loading={loading}>Update password</SubmitButton>

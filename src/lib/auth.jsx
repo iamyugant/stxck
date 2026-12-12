@@ -9,6 +9,9 @@ async function call(path, method = 'GET', body) {
     credentials: 'same-origin',
     headers: body ? { 'Content-Type': 'application/json' } : undefined,
     body: body ? JSON.stringify(body) : undefined,
+  }).catch(() => {
+    // Offline or server down. Forms read err.fields, so it must exist here too.
+    throw Object.assign(new Error("Can't reach the server. Check your connection."), { status: 0, fields: {} })
   })
   const data = await res.json().catch(() => ({}))
   if (!res.ok) throw Object.assign(new Error(data.error || 'Something went wrong. Try again.'), { status: res.status, fields: data.fields || {} })

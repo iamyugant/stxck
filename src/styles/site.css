@@ -192,7 +192,7 @@
   align-items: center;
 }
 .hero-x__copy {
-  animation: rise 0.5s var(--ease) both;
+  animation: fade 0.5s var(--ease) both;
 }
 .hero-x__title {
   margin: var(--s-4) 0 var(--s-5);
@@ -220,7 +220,7 @@
 }
 .hero-x__visual {
   position: relative;
-  animation: rise 0.6s 80ms var(--ease) both;
+  animation: fade 0.6s 80ms var(--ease) both;
 }
 
 .section {
@@ -826,7 +826,7 @@
   /* Anchored from the top, not centered: a message, banner or meter appearing below can never move what is above it. */
   margin: 0 auto auto;
   padding: clamp(var(--s-6), 9vh, 96px) 0 var(--s-10);
-  animation: rise var(--dur-3) var(--ease) both;
+  animation: fade var(--dur-3) var(--ease) both;
 }
 .auth__title {
   font-size: 28px;
@@ -1044,11 +1044,7 @@
 .af__hint {
   color: var(--text-3);
 }
-.af__nudge {
-  margin: calc(-1 * var(--s-3)) 0 var(--s-4);
-  font-size: var(--fs-small);
-}
-.af__nudge a {
+.af__error a {
   color: var(--text-1);
   text-underline-offset: 3px;
 }
@@ -1130,8 +1126,11 @@
 .check--msg {
   margin-bottom: var(--s-1);
 }
+/* Two lines reserved: a server message such as the sign-up rate limit wraps on phones. */
 .af__error--check {
-  margin-bottom: var(--s-5);
+  min-height: calc(2.8 * var(--fs-caption));
+  align-items: flex-start;
+  margin-bottom: var(--s-1);
 }
 
 /* -------------------------------------------------------------- onboarding */

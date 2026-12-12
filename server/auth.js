@@ -167,6 +167,9 @@ const Password = z
   .max(200, 'That password is too long')
   .refine((p) => /[a-zA-Z]/.test(p) && /\d|[^a-zA-Z]/.test(p), 'Mix letters with numbers or symbols')
 const Name = z.string().trim().min(1, 'Tell us your name').max(80)
+// Kept short: auth errors are shown in a one-line slot under a field.
+const BAD_LINK = 'This reset link is invalid or has expired.'
+const Token = z.string({ error: BAD_LINK }).min(20, BAD_LINK).max(200, BAD_LINK)
 
 function parse(schema, body, res) {
   const r = schema.safeParse(body ?? {})
@@ -246,7 +249,7 @@ authRouter.post('/login', async (req, res) => {
   const data = parse(z.object({ email: Email, password: z.string().min(1, 'Enter your password').max(200), remember: z.boolean().optional() }), req.body, res)
   if (!data) return
   const key = `login:${req.ip}:${data.email}`
-  if (throttled(key)) return res.status(429).json({ error: 'Too many attempts. Wait 15 minutes or reset your password.' })
+  if (throttled(key)) return res.status(429).json({ error: 'Too many attempts. Try again in 15 minutes.' })
   const user = byEmail(data.email)
   const ok = await verifyPassword(data.password, user?.password || DUMMY_HASH)
   if (!user || !ok) {
@@ -284,11 +287,11 @@ authRouter.post('/forgot', async (req, res) => {
 })
 
 authRouter.post('/reset', async (req, res) => {
-  const data = parse(z.object({ token: z.string().min(20).max(200), password: Password }), req.body, res)
+  const data = parse(z.object({ token: Token, password: Password }), req.body, res)
   if (!data) return
   const hash = crypto.createHash('sha256').update(data.token).digest('hex')
   const user = [...users.values()].find((u) => u.reset?.hash === hash && u.reset.exp > Date.now())
-  if (!user) return res.status(400).json({ error: 'This reset link is invalid or has expired. Request a new one.' })
+  if (!user) return res.status(400).json({ error: BAD_LINK })
   user.password = await hashPassword(data.password)
   user.sessionVersion += 1 // signs out every other device
   delete user.reset
