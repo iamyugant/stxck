@@ -125,7 +125,8 @@ export async function runDemo(text, emit, signal) {
     emit('card', { id: toolId, card })
     if (intent.kind === 'health' && card.fundamentals) emit('card', { id: 'demo-fund', card: { type: 'fundamentals', data: card.fundamentals } })
     await sleep(900)
-    await streamText(emit, stockParagraphs(card, intent.kind, intent.period), signal)
+    const note = card.quote.live ? '' : 'Live data is unavailable, so these are saved example figures, not current prices.\n\n'
+    await streamText(emit, note + stockParagraphs(card, intent.kind, intent.period), signal)
     emit('sources', { items: [{ title: 'Yahoo Finance', url: `https://finance.yahoo.com/quote/${encodeURIComponent(symbol)}` }] })
     return emit('done', {})
   }

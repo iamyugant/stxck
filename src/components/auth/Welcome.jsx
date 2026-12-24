@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from '../Icon.jsx'
 import { CompanyLogo } from '../Logos.jsx'
 import SymbolSearch from '../SymbolSearch.jsx'
@@ -24,6 +24,15 @@ export default function Welcome() {
   const [saving, setSaving] = useState(false)
   const first = (user?.name || '').split(' ')[0]
 
+  const card = useRef(null)
+  const shown = useRef(0)
+  // The button that was pressed leaves with its step, so focus goes to the new heading.
+  useEffect(() => {
+    if (shown.current === step) return
+    shown.current = step
+    card.current?.querySelector('h1')?.focus()
+  }, [step])
+
   const toggle = (set, id) => set((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
 
   const finish = async (skip = false, question) => {
@@ -45,7 +54,7 @@ export default function Welcome() {
         </button>
       </header>
 
-      <main className="welcome__card" aria-live="polite">
+      <main className="welcome__card" ref={card}>
         <div className="welcome__progress" role="progressbar" aria-valuemin={1} aria-valuemax={3} aria-valuenow={step + 1} aria-valuetext={`Step ${step + 1} of 3`} aria-label="Setup progress">
           {[0, 1, 2].map((i) => (
             <span key={i} className={i <= step ? 'is-on' : ''} />
@@ -54,7 +63,7 @@ export default function Welcome() {
 
         {step === 0 && (
           <section className="reveal" key="s0">
-            <h1 className="welcome__title">Welcome{first ? `, ${first}` : ''}. How do you invest?</h1>
+            <h1 className="welcome__title" tabIndex={-1}>Welcome{first ? `, ${first}` : ''}. How do you invest?</h1>
             <p className="welcome__sub">Stxck tunes its explanations to your style. Pick any that fit.</p>
             <div className="style-grid">
               {STYLES.map((s) => {
@@ -84,7 +93,7 @@ export default function Welcome() {
 
         {step === 1 && (
           <section className="reveal" key="s1">
-            <h1 className="welcome__title">Start your watchlist</h1>
+            <h1 className="welcome__title" tabIndex={-1}>Start your watchlist</h1>
             <p className="welcome__sub">These sit on your Home screen with live prices. You can change them anytime.</p>
             <SymbolSearch compact placeholder="Search any ticker or company" onPick={(s) => setWatch((w) => (w.includes(s) ? w : [...w, s]))} />
             <div className="pick-grid">
@@ -112,7 +121,7 @@ export default function Welcome() {
 
         {step === 2 && (
           <section className="reveal" key="s2">
-            <h1 className="welcome__title">Ask your first question</h1>
+            <h1 className="welcome__title" tabIndex={-1}>Ask your first question</h1>
             <p className="welcome__sub">Pick one to see how Stxck answers, with its sources. You also have $100,000 in paper money to try ideas with.</p>
             <div className="welcome__questions">
               {[

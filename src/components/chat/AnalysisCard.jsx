@@ -170,7 +170,7 @@ export default function AnalysisCard({ data, starred, onStar, onAlert, showChart
   const up = quote.changePct >= 0
   const asOf = quote.live
     ? `As of ${fmtTimeET(quote.time, true)} ${tzAbbrET(quote.time)}. Market ${quote.marketState === 'open' ? 'Open' : 'Closed'}`
-    : 'As of 3:09:15 PM EST. Market Open'
+    : 'Live data is unavailable. Saved example figures.'
   const periodPct =
     tf !== '1D' && series.points.length
       ? ((series.points[series.points.length - 1].v - series.base) / series.base) * 100

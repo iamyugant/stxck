@@ -6,6 +6,7 @@ import { STARTING_CASH } from './trading.js'
 export function usePositions(portfolio) {
   const key = Object.keys(portfolio.positions).join(',')
   const [quotes, setQuotes] = useState({})
+  const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     if (!key) return
@@ -13,8 +14,12 @@ export function usePositions(portfolio) {
     const load = () =>
       api
         .quotes(key.split(','))
-        .then((q) => alive && setQuotes(q))
-        .catch(() => {})
+        .then((q) => {
+          if (!alive) return
+          setQuotes(q)
+          setFailed(Object.values(q).some((x) => x.error))
+        })
+        .catch(() => alive && setFailed(true))
     load()
     const id = setInterval(load, 30e3)
     return () => {
@@ -53,6 +58,8 @@ export function usePositions(portfolio) {
       totalPnl: equity - STARTING_CASH,
       dayPnl: rows.reduce((s, r) => s + r.dayPnl, 0),
       allLive: rows.every((r) => r.live),
+      // Holdings with no quote are valued at cost, which looks like a flat day unless said.
+      unpriced: failed && rows.some((r) => !r.live),
     }
-  }, [portfolio, quotes])
+  }, [portfolio, quotes, failed])
 }

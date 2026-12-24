@@ -70,7 +70,7 @@ function GettingStarted({ steps }) {
 export default function HomeView({ user, portfolio, alerts, chats, watchlist, watchItems, onAsk, onOpenChat, onOpen, onSearch, install, refreshKey }) {
   const [market, setMarket] = useState(null)
   const [text, setText] = useState('')
-  const { rows, equity, totalPnl, dayPnl } = usePositions(portfolio)
+  const { rows, equity, totalPnl, dayPnl, unpriced } = usePositions(portfolio)
 
   useEffect(() => {
     let alive = true
@@ -124,6 +124,7 @@ export default function HomeView({ user, portfolio, alerts, chats, watchlist, wa
         ]}
       />
 
+      {market && !market.live && <p className="home__stale">Live market data is unavailable. These are saved example figures.</p>}
       {market && !market.indexes.length && !market.sectors.length && <p className="home__stale">Market indexes and sectors are unavailable right now.</p>}
       {(!market || market.indexes.length > 0) && (
       <section className="indexes" aria-label="Market indexes">
@@ -138,7 +139,6 @@ export default function HomeView({ user, portfolio, alerts, chats, watchlist, wa
         ))}
       </section>
       )}
-      {market && !market.live && <p className="home__stale">Live market data is unavailable. These are saved example figures.</p>}
 
       <div className="home__grid">
         <section className="panel" aria-labelledby="pf-h">
@@ -147,6 +147,7 @@ export default function HomeView({ user, portfolio, alerts, chats, watchlist, wa
             <Link to={pathFor('portfolio')}>Open</Link>
           </div>
           <p className="home__equity">${fmt(equity)}</p>
+          {unpriced && <p className="home__stale">Live prices are unavailable. Holdings are shown at what you paid.</p>}
           <p className="home__pnl">
             <span className={tone(dayPnl)}>{fmtUsdSigned(dayPnl)} today</span>
             <span className={tone(totalPnl)}>{fmtUsdSigned(totalPnl)} all time</span>

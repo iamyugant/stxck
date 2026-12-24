@@ -16,7 +16,7 @@ import SymbolSearch from '../SymbolSearch.jsx'
 const PALETTE = ['#0a84ff', '#54a8ff', '#32c6b7', '#8fbfe8', '#3e5c76', '#7b96af', '#ff6b35', '#c9d2de']
 
 export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, equityHistory = [], onRecordEquity, alerts = [], onRemoveAlert }) {
-  const { rows, equity, totalPnl, dayPnl, allLive } = usePositions(portfolio)
+  const { rows, equity, totalPnl, dayPnl, allLive, unpriced } = usePositions(portfolio)
   const [confirmReset, setConfirmReset] = useState(false)
 
   const realized = portfolio.trades.reduce((s, t) => s + (t.realized || 0), 0)
@@ -38,6 +38,12 @@ export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, e
           <Icon name="plus" size={14} /> New trade
         </button>
       </header>
+
+      {unpriced && (
+        <p className="home__stale" role="status">
+          Live prices are unavailable. Holdings are shown at what you paid.
+        </p>
+      )}
 
       <section className="panel equity" aria-label="Total equity">
         <span className="muted-label">Total equity</span>

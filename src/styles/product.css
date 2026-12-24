@@ -1760,11 +1760,13 @@ body {
     min-height: 44px;
   }
 }
+.site p,
 .site-foot__legal,
 .data-card__note,
+.history-list__preview,
 .md p,
 .md li {
-  max-width: 72ch;
+  max-width: 34em; /* about 75 characters; ch runs wide in this font */
 }
 @media (pointer: coarse) {
   /* The tabs sit right under it and would otherwise take its lower half. */
@@ -1777,4 +1779,32 @@ body {
   opacity: 1;
   color: var(--text-2);
   background: var(--surface-raised);
+}
+
+.welcome__title:focus {
+  outline: none;
+}
+/* Zoomed in or landscape: the whole dialog scrolls, not a sliver in its middle. */
+@media (max-height: 480px) {
+  .modal {
+    overflow-y: auto;
+  }
+  .modal__body {
+    flex: none;
+    overflow: visible;
+  }
+}
+/* The chart takes keyboard focus (arrow keys read values), so it has to show it. */
+.recharts-surface:focus-visible {
+  outline: 2px solid var(--focus) !important;
+  outline-offset: 2px;
+}
+/* 320px wide (or 400% zoom): the logo gives way so the day's change stays on screen. */
+@media (max-width: 359px) {
+  .screener__table .cell-id > :first-child:not(:only-child) {
+    display: none;
+  }
+  .screener__table :is(th, td) {
+    padding-inline: 4px;
+  }
 }
