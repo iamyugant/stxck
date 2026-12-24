@@ -72,7 +72,7 @@
     <td width="50%"><img src="docs/screenshots/portfolio.jpg" alt="Paper portfolio" /><br /><sub><b>Paper portfolio</b>: equity, day P&amp;L, performance, positions and alerts.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/signup.jpg" alt="Sign up screen" /><br /><sub><b>Sign up</b>: inline validation, password strength and a live brand panel.</sub></td>
+    <td width="50%"><img src="docs/screenshots/signup.jpg" alt="Sign up screen" /><br /><sub><b>Sign up</b>: inline validation, password rules that tick off as you type and a live brand panel.</sub></td>
     <td width="50%">
       <img src="docs/screenshots/mobile-landing.jpg" alt="Mobile landing" width="48%" />
       <img src="docs/screenshots/mobile-home.jpg" alt="Mobile app" width="48%" /><br />
@@ -130,7 +130,7 @@ Create an account, choose your investing style and a starter watchlist, and ask 
 3. **Act.** Tap **Add to Watchlist**, **Simulate** (backtest $10k), **Compare**, or **Buy Nvidia** to open a paper-trade ticket.
 4. **Go deeper.** Pick one of the **Ask next** questions, or open the **NVDA Summary** rail for returns vs the S&P 500 and earnings trends.
 5. **Explore.** Press **⌘K**, type "apple" and hit Enter for its stock page: chart, the case for and against, your position, fundamentals and news. Open **Screener** for today's movers, or **Portfolio** to see P&L and set price alerts.
-6. **Pick up later.** **History** keeps every chat, grouped by date and exportable as Markdown.
+6. **Pick up later.** **History** keeps every chat, grouped by date, filterable by company, pinnable and exportable as Markdown.
 
 ---
 
@@ -192,8 +192,8 @@ Without an email provider, reset links are printed to the server log. In develop
 | --- | --- |
 | **Auth** | Sign up, log in (remember me), forgot and reset password, session-expired notice. |
 | **Onboarding** | Investing style → watchlist → summary; skippable. |
-| **Settings** | Name, password, log out, delete account; default web/deep modes; desktop notifications; export all data (JSON); erase local data. |
-| **History** | Grouped by date, full-text search, rename, delete, export to Markdown. |
+| **Settings** | A page of its own: name, password, log out, delete account; default web/deep modes; desktop notifications; export all data (JSON); erase local data. |
+| **History** | Grouped by date, pinned chats, company filters, full-text search, rename, delete, export to Markdown. |
 
 ---
 
