@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useMedia } from '../../lib/useMedia.js'
 import Icon from '../Icon.jsx'
 import { useDismiss } from '../../lib/hooks.js'
 import { LIMITS } from '../../lib/validate.js'
@@ -63,14 +64,17 @@ export default function Composer({ onSend, onStop, busy, deep, onDeep, web, onWe
   const recRef = useRef(null)
   const closeAttach = useCallback(() => setAttachOpen(false), [])
 
+  const phone = useMedia('(max-width: 760px)')
+
   useLayoutEffect(() => {
     const el = areaRef.current
     el.style.height = 'auto'
     el.style.height = Math.min(el.scrollHeight, 180) + 'px'
-  }, [text])
+  }, [text, phone])
 
   useEffect(() => {
-    areaRef.current?.focus()
+    // Focusing on a touch screen throws the keyboard up over the page.
+    if (!window.matchMedia('(pointer: coarse)').matches) areaRef.current?.focus()
   }, [focusKey])
 
   useEffect(() => () => recRef.current?.abort(), [])
@@ -146,7 +150,7 @@ export default function Composer({ onSend, onStop, busy, deep, onDeep, web, onWe
           ref={areaRef}
           className="composer__input"
           enterKeyHint="send"
-          rows={2}
+          rows={phone ? 1 : 2}
           value={text}
           placeholder={listening ? 'Listening…' : 'Ask about a stock or the market'}
           aria-label="Ask Stxck anything"

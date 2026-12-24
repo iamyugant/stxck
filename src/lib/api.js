@@ -16,22 +16,31 @@ async function request(path, { ttl = 0, ...init } = {}) {
   return data
 }
 
+// A reply that is missing its main part counts as a failure, so screens take their offline path
+// instead of crashing on a field that isn't there.
+const need = (promise, fine) =>
+  promise.then((data) => {
+    if (!fine(data)) throw Object.assign(new Error('The data source sent an incomplete reply.'), { status: 502 })
+    return data
+  })
+const list = Array.isArray
+
 export const api = {
   /** Forget saved answers, so a pull-to-refresh asks again. */
   forget: () => cache.clear(),
-  tape: () => request('/api/public/tape', { ttl: 30e3 }),
-  company: (symbol) => request(`/api/public/company/${encodeURIComponent(symbol)}`, { ttl: 60e3 }),
+  tape: () => need(request('/api/public/tape', { ttl: 30e3 }), (d) => list(d.tape)),
+  company: (symbol) => need(request(`/api/public/company/${encodeURIComponent(symbol)}`, { ttl: 60e3 }), (d) => d.price > 0 && list(d.series)),
   health: () => request('/api/health'),
-  stock: (symbol) => request(`/api/stock/${encodeURIComponent(symbol)}`, { ttl: 30e3 }),
-  series: (symbol, tf) => request(`/api/series/${encodeURIComponent(symbol)}?tf=${tf}`, { ttl: 30e3 }),
+  stock: (symbol) => need(request(`/api/stock/${encodeURIComponent(symbol)}`, { ttl: 30e3 }), (d) => d.quote?.price != null && list(d.points)),
+  series: (symbol, tf) => need(request(`/api/series/${encodeURIComponent(symbol)}?tf=${tf}`, { ttl: 30e3 }), (d) => d.points?.length > 0),
   fundamentals: (symbol) => request(`/api/fundamentals/${encodeURIComponent(symbol)}`, { ttl: 600e3 }),
   quotes: (symbols) =>
     symbols.length ? request(`/api/quotes?symbols=${symbols.map(encodeURIComponent).join(',')}`, { ttl: 20e3 }) : Promise.resolve({}),
-  market: () => request('/api/market', { ttl: 60e3 }),
+  market: () => need(request('/api/market', { ttl: 60e3 }), (d) => list(d.indexes) && list(d.sectors)),
   compare: (symbols, benchmark = true) =>
-    request(`/api/compare?symbols=${symbols.map(encodeURIComponent).join(',')}&benchmark=${benchmark ? 1 : 0}`, { ttl: 300e3 }),
-  search: (q) => request(`/api/search?q=${encodeURIComponent(q)}`, { ttl: 300e3 }),
-  screener: () => request('/api/screener', { ttl: 60e3, signal: AbortSignal.timeout(45000) }),
+    need(request(`/api/compare?symbols=${symbols.map(encodeURIComponent).join(',')}&benchmark=${benchmark ? 1 : 0}`, { ttl: 300e3 }), (d) => list(d.rows)),
+  search: (q) => need(request(`/api/search?q=${encodeURIComponent(q)}`, { ttl: 300e3 }), (d) => list(d.quotes)),
+  screener: () => need(request('/api/screener', { ttl: 60e3, signal: AbortSignal.timeout(45000) }), (d) => list(d.rows)),
   simulate: (body) => request('/api/simulate', { method: 'POST', body: JSON.stringify(body) }),
 }
 

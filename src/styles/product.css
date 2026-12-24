@@ -1541,10 +1541,8 @@ button.row,
   }
 }
 @media (max-width: 640px) {
-  /* Low on the screen, clear of the home indicator. */
   .toast {
-    bottom: calc(16px + env(safe-area-inset-bottom));
-    white-space: nowrap;
+    width: max-content;
     max-width: calc(100% - 24px);
   }
 }
@@ -1806,5 +1804,144 @@ body {
   }
   .screener__table :is(th, td) {
     padding-inline: 4px;
+  }
+}
+
+/* ------------------------------------------------------------ an app, not a page */
+/* Fingers scroll; they don't zoom the interface out of shape. */
+html {
+  touch-action: pan-x pan-y;
+}
+.jump-anchor {
+  position: relative;
+  flex: none;
+  height: 0;
+}
+.jump-anchor .jump-latest {
+  bottom: var(--s-2);
+}
+/* --app-height is the space above the keyboard, set only while it is open. */
+.page {
+  height: var(--app-height, 100dvh);
+}
+@media (max-width: 760px) {
+  /* Screens run to the bottom edge; the home indicator's space is inside them. */
+  .main {
+    padding-bottom: 0;
+  }
+  .view,
+  .main__home {
+    padding-bottom: calc(var(--s-12) + env(safe-area-inset-bottom));
+  }
+  .pixel-field--window {
+    display: none;
+  }
+  /* The chat bar is docked to the bottom edge, not floating above it. */
+  .composer-wrap {
+    width: auto;
+    max-width: none;
+    margin: 0 calc(-1 * var(--s-4));
+    padding: 0;
+  }
+  .composer {
+    border-width: 1px 0 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .keyboard-open .composer {
+    padding-bottom: 0;
+  }
+}
+@media (max-width: 640px) {
+  /* Sector and sort sit side by side at one width. */
+  .filters .screener__sort {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--s-1);
+  }
+  .filters .screener__sort select {
+    flex: none;
+    width: 100%;
+    max-width: none;
+  }
+}
+
+/* Unbroken strings (links, hashes, pasted tokens) wrap instead of running off the edge. */
+.thread__inner,
+.history-list,
+.toast,
+.popover,
+.rail__panel,
+.alert-list {
+  overflow-wrap: anywhere;
+}
+.md table {
+  table-layout: auto;
+}
+@media (max-width: 760px) {
+  /* Messages drop in under the header, so they never cover the chat bar or a sheet's buttons. */
+  .toast {
+    top: calc(56px + env(safe-area-inset-top) + var(--s-2));
+    bottom: auto;
+  }
+}
+/* Narrowest phones: the logo is in the drawer, so the header's buttons keep their full width. */
+@media (max-width: 360px) {
+  .topbar__logo {
+    display: none;
+  }
+  .search-trigger {
+    flex: none;
+  }
+}
+.index-card b {
+  overflow-wrap: anywhere;
+}
+.history-list__meta > * {
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  .lp-holding {
+    gap: var(--s-2);
+    font-size: var(--fs-body);
+  }
+}
+@media (max-width: 360px) {
+  .pic--figures span {
+    padding-left: var(--s-2);
+  }
+  .pic--figures b {
+    font-size: var(--fs-h4);
+  }
+}
+
+/* A table wider than its card scrolls inside the card instead of widening the whole chat. */
+.thread .data-card {
+  overflow-x: auto;
+}
+@media (max-width: 360px) {
+  .sector__pill {
+    transform: translate(4px, -50%);
+  }
+}
+/* Below 16px iOS zooms into a field when it takes focus. */
+@media (pointer: coarse) {
+  .composer__input,
+  .view input:not([type='checkbox']),
+  .view select,
+  .auth input:not([type='checkbox']),
+  .modal input:not([type='checkbox']),
+  .modal select {
+    font-size: max(16px, 1em);
+  }
+}
+/* Page headers on a phone: title and description, then the action, the same on every screen. */
+@media (max-width: 640px) {
+  .view__head {
+    flex-direction: column;
+    align-items: flex-start;
   }
 }

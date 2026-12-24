@@ -10,8 +10,10 @@ import Root from './Root.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { AuthProvider } from './lib/auth.jsx'
 import { registerServiceWorker } from './lib/install.js'
+import { lockViewport } from './lib/viewport.js'
 
 registerServiceWorker()
+lockViewport()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

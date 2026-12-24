@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import TopBar from './components/shell/TopBar.jsx'
+import { preloadable } from './lib/preloadable.jsx'
 import Icon from './components/Icon.jsx'
 import PullToRefresh from './components/PullToRefresh.jsx'
 import InstallCard from './components/InstallCard.jsx'
@@ -27,13 +28,14 @@ const HomeView = lazy(() => import('./components/views/HomeView.jsx'))
 const StockView = lazy(() => import('./components/views/StockView.jsx'))
 const PortfolioView = lazy(() => import('./components/views/PortfolioView.jsx'))
 const HistoryView = lazy(() => import('./components/views/HistoryView.jsx'))
-const TradeTicket = lazy(() => import('./components/modals/TradeTicket.jsx'))
-const SimulateModal = lazy(() => import('./components/modals/SimulateModal.jsx'))
-const AlertModal = lazy(() => import('./components/modals/AlertModal.jsx'))
+const TradeTicket = preloadable(() => import('./components/modals/TradeTicket.jsx'))
+const SimulateModal = preloadable(() => import('./components/modals/SimulateModal.jsx'))
+const AlertModal = preloadable(() => import('./components/modals/AlertModal.jsx'))
 const SettingsView = lazy(() => import('./components/views/SettingsView.jsx'))
-const UpgradeModal = lazy(() => import('./components/modals/InfoModals.jsx').then((m) => ({ default: m.UpgradeModal })))
-const CommandPalette = lazy(() => import('./components/shell/CommandPalette.jsx'))
-const CookieModal = lazy(() => import('./components/modals/InfoModals.jsx').then((m) => ({ default: m.CookieModal })))
+const UpgradeModal = preloadable(() => import('./components/modals/InfoModals.jsx').then((m) => ({ default: m.UpgradeModal })))
+const CommandPalette = preloadable(() => import('./components/shell/CommandPalette.jsx'))
+const CookieModal = preloadable(() => import('./components/modals/InfoModals.jsx').then((m) => ({ default: m.CookieModal })))
+const OVERLAYS = [TradeTicket, SimulateModal, AlertModal, UpgradeModal, CommandPalette, CookieModal]
 
 const prefetchScreens = () => {
   import('./components/views/ScreenerView.jsx')
@@ -83,6 +85,12 @@ export default function App() {
     api.forget()
     setRefreshKey((n) => n + 1)
   }, [])
+  // Fetched once the first screen is up, so a sheet opens the moment it is asked for.
+  useEffect(() => {
+    const t = setTimeout(() => OVERLAYS.forEach((o) => o.preload()), 600)
+    return () => clearTimeout(t)
+  }, [])
+
   useEffect(() => {
     const t = setTimeout(prefetchScreens, 1500)
     return () => clearTimeout(t)
@@ -426,9 +434,11 @@ export default function App() {
               </div>
             ))}
           {view === 'chat' && messages.length > 0 && !atBottom && (
-            <button className="jump-latest" onClick={jumpToLatest}>
-              <Icon name="chevronDown" size={14} /> {busy ? 'Streaming' : 'Latest'}
-            </button>
+            <div className="jump-anchor">
+              <button className="jump-latest" onClick={jumpToLatest}>
+                <Icon name="chevronDown" size={14} /> {busy ? 'Streaming' : 'Latest'}
+              </button>
+            </div>
           )}
           {view === 'chat' && (
             <Composer

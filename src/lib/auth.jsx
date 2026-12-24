@@ -50,8 +50,8 @@ export function AuthProvider({ children }) {
     call('/me')
       .then((d) => apply(d.user))
       .catch((err) => {
-        // No answer is not the same as signed out.
-        const last = err.status === 0 || !navigator.onLine ? remembered() : null
+        // No answer, a busy server or a rate limit is not the same as signed out.
+        const last = err.status === 0 || err.status === 429 || err.status >= 500 || !navigator.onLine ? remembered() : null
         if (last) setStorageScope(last.id)
         setUser(last)
       })

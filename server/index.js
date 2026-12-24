@@ -68,7 +68,7 @@ const hits = new Map()
 function rateLimit(limit, windowMs) {
   return (req, res, next) => {
     // Keyed on the route pattern, not the typed URL: /api/Chat and /api/chat/ are the same route.
-    const key = `${req.user?.id || req.ip}:${req.route?.path ?? req.baseUrl.toLowerCase()}`
+    const key = `${req.user?.id || req.ip}:${limit}:${req.route?.path ?? req.baseUrl.toLowerCase()}`
     const now = Date.now()
     const arr = (hits.get(key) || []).filter((t) => now - t < windowMs)
     if (arr.length >= limit) {
@@ -87,7 +87,10 @@ setInterval(() => {
 
 app.use('/api', attachUser, sameOrigin)
 app.get('/api/health', (req, res) => res.json({ ok: true, ai: aiEnabled(), model: aiEnabled() ? MODEL : null }))
-app.use('/api/auth', rateLimit(60, 60e3), authRouter)
+// Every page load asks who is signed in, so that question has its own, looser limit than sign-in attempts.
+const sessionLimit = rateLimit(600, 60e3)
+const authLimit = rateLimit(60, 60e3)
+app.use('/api/auth', (req, res, next) => (req.method === 'GET' && req.path === '/me' ? sessionLimit : authLimit)(req, res, next), authRouter)
 
 // Public ticker tape for the landing page (fixed symbol list, cached upstream).
 const TAPE = ['^GSPC', '^IXIC', '^DJI', 'NVDA', 'AAPL', 'MSFT', 'GOOGL', 'AMZN', 'META', 'TSLA', 'AVGO', 'JPM']
@@ -383,6 +386,11 @@ if (isProd) {
     }),
   )
   app.get('/{*splat}', (req, res) => res.sendFile(path.join(dist, 'index.html'), { maxAge: 0 }))
+  // A half-typed or truncated link ("%E0%A4%A") can't be decoded. Open the app rather than a bare error page.
+  app.use((err, req, res, next) => {
+    if (err instanceof URIError && req.method === 'GET' && !req.url.startsWith('/api')) return res.sendFile(path.join(dist, 'index.html'), { maxAge: 0 })
+    next(err)
+  })
 } else {
   const { createServer } = await import('vite')
   const vite = await createServer({ root, server: { middlewareMode: true }, appType: 'spa' })

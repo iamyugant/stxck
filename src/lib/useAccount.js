@@ -77,7 +77,12 @@ export function useAccount({ notify }) {
     ({ symbol, direction, price }) => {
       if (!(Number(price) > 0) || Number(price) > LIMITS.maxPrice) return notify('That alert price is out of range')
       if (alerts.length >= LIMITS.maxAlerts) return notify(`You can keep ${LIMITS.maxAlerts} alerts. Delete one to add another`)
-      setAlerts((all) => [{ id: uid('a'), symbol, direction, price: Number(price), createdAt: Date.now(), triggered: false }, ...all])
+      // Checked against the latest list, so a double tap can't save the same alert twice.
+      setAlerts((all) =>
+        all.some((a) => !a.triggered && a.symbol === symbol && a.direction === direction && a.price === Number(price))
+          ? all
+          : [{ id: uid('a'), symbol, direction, price: Number(price), createdAt: Date.now(), triggered: false }, ...all],
+      )
       notify(`Alert set: ${symbol} ${direction} $${fmt(price)}`)
       if (typeof Notification !== 'undefined' && Notification.permission === 'default') Notification.requestPermission().catch(() => {})
     },
