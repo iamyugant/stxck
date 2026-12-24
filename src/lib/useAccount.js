@@ -47,10 +47,9 @@ export function useAccount({ notify }) {
       const qty = Number(quantity)
       setPortfolio(res.portfolio)
       push(`Paper ${side === 'buy' ? 'bought' : 'sold'} ${qty} ${symbol}`, `Filled at $${fmt(price)} · $${fmt(qty * price)}`)
-      notify(`${side === 'buy' ? 'Bought' : 'Sold'} ${qty} ${symbol} at $${fmt(price)}`)
       return { ok: true }
     },
-    [portfolio, setPortfolio, push, notify],
+    [portfolio, setPortfolio, push],
   )
 
   // One point per calendar day; the latest reading wins.

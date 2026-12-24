@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import Icon from '../Icon.jsx'
 import { CompanyLogo } from '../Logos.jsx'
 import { api } from '../../lib/api.js'
 import { STARTING_CASH } from '../../lib/trading.js'
+import { usePositions } from '../../lib/usePositions.js'
 import { fmt, fmtPct, fmtQty, fmtUsdSigned, tone } from '../../lib/format.js'
 import { EmptyState } from '../States.jsx'
 import { Flash } from '../Live.jsx'
@@ -13,64 +14,13 @@ import SymbolSearch from '../SymbolSearch.jsx'
 const PALETTE = ['#0a84ff', '#54a8ff', '#32c6b7', '#8fbfe8', '#3e5c76', '#7b96af', '#ff6b35', '#c9d2de']
 
 export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, equityHistory = [], onRecordEquity, alerts = [], onRemoveAlert }) {
-  const symbols = Object.keys(portfolio.positions)
-  const [quotes, setQuotes] = useState({})
+  const { rows, equity, totalPnl, dayPnl, allLive } = usePositions(portfolio)
   const [confirmReset, setConfirmReset] = useState(false)
-  const key = symbols.join(',')
 
-  useEffect(() => {
-    if (!key) return
-    let alive = true
-    const load = () =>
-      api
-        .quotes(key.split(','))
-        .then((q) => alive && setQuotes(q))
-        .catch(() => {})
-    load()
-    const id = setInterval(load, 30e3)
-    return () => {
-      alive = false
-      clearInterval(id)
-    }
-  }, [key])
-
-  const rows = useMemo(
-    () =>
-      symbols.map((s) => {
-        const pos = portfolio.positions[s]
-        const q = quotes[s]
-        const price = q?.price ?? pos.avgCost
-        const value = pos.quantity * price
-        // Older positions predate openedAt; fall back to the earliest buy on record.
-        const opened = pos.openedAt || Math.min(...portfolio.trades.filter((t) => t.symbol === s && t.side === 'buy').map((t) => t.time), Infinity)
-        const openedToday = Number.isFinite(opened) && new Date(opened).toDateString() === new Date().toDateString()
-        const pnl = value - pos.quantity * pos.avgCost
-        return {
-          symbol: s,
-          name: q?.name || s,
-          ...pos,
-          price,
-          value,
-          pnl,
-          pnlPct: ((price - pos.avgCost) / pos.avgCost) * 100,
-          // Positions opened today only count moves since the fill.
-          dayPnl: openedToday ? pnl : q ? pos.quantity * q.change : 0,
-          dayPct: q?.changePct ?? 0,
-          live: Boolean(q),
-        }
-      }),
-    [symbols, portfolio.positions, portfolio.trades, quotes],
-  )
-
-  const invested = rows.reduce((s, r) => s + r.value, 0)
-  const equity = portfolio.cash + invested
-  const totalPnl = equity - STARTING_CASH
-  const dayPnl = rows.reduce((s, r) => s + r.dayPnl, 0)
   const realized = portfolio.trades.reduce((s, t) => s + (t.realized || 0), 0)
   const alloc = [...[...rows].sort((a, b) => b.value - a.value), { symbol: 'Cash', value: portfolio.cash }].filter((r) => r.value > 0)
 
   // Record today's equity once every position is priced live.
-  const allLive = rows.every((r) => r.live)
   useEffect(() => {
     if (allLive) onRecordEquity?.(equity)
   }, [allLive, equity, onRecordEquity])

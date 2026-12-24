@@ -6,12 +6,25 @@ import { useDismiss } from '../../lib/hooks.js'
 
 const NAV_ITEMS = [
   { id: 'new', icon: 'pencil', label: 'New chat' },
-  { id: 'chat', icon: 'home', label: 'Home' },
+  { id: 'home', icon: 'home', label: 'Home' },
+  { id: 'chat', icon: 'chat', label: 'Ask' },
   { id: 'screener', icon: 'grid', label: 'Screener' },
-  { id: 'charts', icon: 'bars', label: 'Charts' },
-  { id: 'portfolio', icon: 'briefcase', label: 'Paper portfolio' },
-  { id: 'history', icon: 'clock', label: 'Chat history' },
+  { id: 'portfolio', icon: 'briefcase', label: 'Portfolio' },
+  { id: 'history', icon: 'clock', label: 'History' },
 ]
+
+export function TabBar({ active, onSelect }) {
+  return (
+    <nav className="tabbar" aria-label="Primary">
+      {NAV_ITEMS.filter((it) => it.id !== 'new').map((it) => (
+        <button key={it.id} type="button" className={active === it.id ? 'is-active' : ''} aria-current={active === it.id ? 'page' : undefined} onClick={() => onSelect(it.id)}>
+          <Icon name={it.icon} size={22} weight={active === it.id ? 'fill' : 'regular'} />
+          {it.label}
+        </button>
+      ))}
+    </nav>
+  )
+}
 
 function initials(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean)
@@ -149,12 +162,14 @@ export function IconRail({ active, onSelect, account }) {
             data-tip={it.label}
           >
             <Icon name={it.icon} size={20} weight={active === it.id ? 'fill' : 'regular'} />
+            <span className="rail-btn__label">{it.label}</span>
           </button>
         ))}
       </div>
       <div className="icon-rail__group">
         <button className="rail-btn" aria-label="Settings" data-tip="Settings" onClick={() => onSelect('settings')}>
           <Icon name="settings" size={20} />
+          <span className="rail-btn__label">Settings</span>
         </button>
         {account}
       </div>

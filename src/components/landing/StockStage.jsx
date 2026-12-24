@@ -3,24 +3,9 @@ import Icon, { Trend } from '../Icon.jsx'
 import { CompanyLogo } from '../Logos.jsx'
 import Sparkline from '../Sparkline.jsx'
 import { fmt } from '../../lib/format.js'
+import { caseFor } from '../../lib/cases.js'
 import { COMPANIES, STOCKS, priceOf } from './stocks.js'
 import { useCompany } from './useCompany.js'
-
-// Each line is written only from a figure that was actually fetched.
-function sides(c) {
-  const pro = []
-  const con = []
-  for (const [key, span] of [['y1', 'in a year'], ['y5', 'in five years']]) {
-    const own = c.returns[key]
-    const spx = c.benchmark[key]
-    if (own != null && spx != null) (own >= spx ? pro : con).push(`${fmt(own)}% ${span}, against ${fmt(spx)}% for the S&P 500.`)
-  }
-  if (c.eps != null) (c.eps > 0 ? pro : con).push(c.eps > 0 ? `Earnings of $${fmt(c.eps)} a share.` : `Lost $${fmt(-c.eps)} a share.`)
-  if (c.pe != null) con.push(`Priced at ${Math.round(c.pe)} times earnings.`)
-  const off = c.high52 ? (1 - c.price / c.high52) * 100 : 0
-  if (off > 1) con.push(`${off.toFixed(1)}% below its 52-week high.`)
-  return { pro, con }
-}
 
 function Case({ tone, title, lines, loading }) {
   return (
@@ -43,7 +28,7 @@ export default function StockStage({ tape }) {
   const company = useCompany(symbol)
   const loading = company === undefined
   const up = company ? company.changePct >= 0 : true
-  const { pro, con } = company ? sides(company) : { pro: [], con: [] }
+  const { pro, con } = company ? caseFor(company) : { pro: [], con: [] }
 
   return (
     <div className="stage">

@@ -26,7 +26,12 @@ export default function ScreenerView({ watchlist, onToggleWatch, onAnalyze, onCh
     let alive = true
     api
       .screener()
-      .then((r) => alive && (setRows(r.rows), setError('')))
+      .then((r) => {
+        if (!alive) return
+        // Every quote failing comes back as an empty list, which is not the same as no matches.
+        setRows(r.rows.length ? r.rows : null)
+        setError(r.rows.length ? '' : 'The market data source did not respond.')
+      })
       .catch((e) => alive && setError(e.message))
     return () => {
       alive = false
@@ -58,7 +63,7 @@ export default function ScreenerView({ watchlist, onToggleWatch, onAnalyze, onCh
       <header className="view__head">
         <div>
           <h1 className="view__title">Screener</h1>
-          <p className="view__sub">{rows ? `${rows.length} large-cap US stocks · live` : 'Loading live quotes…'}</p>
+          <p className="view__sub">{rows ? `${rows.length} large-cap US stocks` : error ? 'Quotes are unavailable right now.' : 'Loading live quotes…'}</p>
         </div>
         <button className="btn btn--ghost btn--sm" onClick={() => (setRows(null), setReload((n) => n + 1))} aria-label="Refresh">
           <Icon name="refresh" size={14} /> Refresh
@@ -114,6 +119,7 @@ export default function ScreenerView({ watchlist, onToggleWatch, onAnalyze, onCh
         </Notice>
       )}
 
+      {!(error && !rows) && (
       <div className="data-card table-wrap">
         <table className="data-table data-table--screener">
           <thead>
@@ -195,6 +201,7 @@ export default function ScreenerView({ watchlist, onToggleWatch, onAnalyze, onCh
           </tbody>
         </table>
       </div>
+      )}
     </div>
   )
 }

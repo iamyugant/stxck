@@ -1,17 +1,20 @@
 import { useEffect, useState } from 'react'
 import Modal from '../Modal.jsx'
+import Icon from '../Icon.jsx'
 import { CompanyLogo } from '../Logos.jsx'
 import SymbolSearch from '../SymbolSearch.jsx'
 import { api } from '../../lib/api.js'
 import { fmt, fmtQty } from '../../lib/format.js'
 import { checkOrder, cleanDecimal } from '../../lib/validate.js'
 
-export default function TradeTicket({ initial, portfolio, onExecute, onClose }) {
+export default function TradeTicket({ initial, portfolio, onExecute, onClose, onViewPortfolio }) {
+  const [filled, setFilled] = useState(null)
   const [symbol, setSymbol] = useState(initial?.symbol || '')
   const [side, setSide] = useState(initial?.side || 'buy')
   const [mode, setMode] = useState('shares')
   const [amount, setAmount] = useState(initial?.quantity ? String(initial.quantity) : '')
   const [quote, setQuote] = useState(null)
+  const [noQuote, setNoQuote] = useState('')
   const [error, setError] = useState('')
 
   useEffect(() => {
@@ -20,8 +23,13 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
     const load = () =>
       api
         .quotes([symbol])
-        .then((q) => alive && setQuote(q[symbol]?.error ? null : q[symbol]))
-        .catch(() => alive && setQuote(null))
+        .then((q) => {
+          if (!alive) return
+          const found = q[symbol] && !q[symbol].error ? q[symbol] : null
+          setQuote(found)
+          setNoQuote(found ? '' : symbol)
+        })
+        .catch(() => alive && (setQuote(null), setNoQuote(symbol)))
     load()
     const id = setInterval(load, 15e3)
     return () => {
@@ -35,7 +43,8 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
   const check = checkOrder({ side, mode, amount, price, cash: portfolio.cash, held, symbol })
   const { shares, total } = check
   const valid = Boolean(symbol && price && check.ok)
-  const problem = check.error || error
+  const unpriced = !price && noQuote === symbol
+  const problem = unpriced ? `There is no live price for ${symbol} right now, so the order can’t be filled. Try again shortly.` : check.error || error
   // Whole share counts read "2", not "2.0000"; dollar amounts keep their cents.
   const fmtField = (n, dec) => cleanDecimal(mode === 'shares' ? String(+n.toFixed(dec)) : n.toFixed(dec), mode === 'shares' ? { int: 7, dec } : { int: 10, dec })
 
@@ -54,12 +63,46 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
     setError('')
   }
 
-  const submit = (e, close) => {
+  const submit = () => {
     if (!valid) return
     const res = onExecute({ symbol, side, quantity: shares, price })
-    if (res.ok) close(e)
+    if (res.ok) setFilled({ side, shares, price, total })
     else setError(res.error)
   }
+
+  if (filled)
+    return (
+      <Modal
+        title="Order filled"
+        onClose={onClose}
+        footer={(close) => (
+          <>
+            <button className="btn btn--ghost" onClick={close}>
+              Done
+            </button>
+            <button
+              className="btn btn--primary"
+              onClick={(e) => {
+                close(e)
+                onViewPortfolio?.()
+              }}
+            >
+              View portfolio
+            </button>
+          </>
+        )}
+      >
+        <div className="filled" role="status">
+          <Icon name="checkCircle" size={56} weight="fill" className="filled__mark" />
+          <b>
+            {filled.side === 'buy' ? 'Bought' : 'Sold'} {fmtQty(filled.shares)} {symbol}
+          </b>
+          <p>
+            At ${fmt(filled.price)} a share, ${fmt(filled.total)} in total. Virtual money only.
+          </p>
+        </div>
+      </Modal>
+    )
 
   return (
     <Modal
@@ -71,7 +114,7 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
           <button className="btn btn--ghost" onClick={close}>
             Cancel
           </button>
-          <button className={`btn ${side === 'buy' ? 'btn--up' : 'btn--down'}`} disabled={!valid} onClick={(e) => submit(e, close)}>
+          <button className={`btn ${side === 'buy' ? 'btn--up' : 'btn--down'}`} disabled={!valid} onClick={submit}>
             {side === 'buy' ? 'Buy' : 'Sell'} {valid ? fmtQty(shares) : ''} {symbol}
           </button>
         </>
@@ -84,7 +127,7 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
           <CompanyLogo symbol={symbol} size={36} />
           <div>
             <div className="ticket-head__sym">{symbol}</div>
-            <div className="ticket-head__name">{quote?.fullName || quote?.name || 'Loading…'}</div>
+            <div className="ticket-head__name">{quote?.fullName || quote?.name || (unpriced ? 'Price unavailable' : 'Loading…')}</div>
           </div>
           <div className="ticket-head__price">
             {price ? `$${fmt(price)}` : '—'}

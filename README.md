@@ -125,11 +125,11 @@ Create an account, choose your investing style and a starter watchlist, and ask 
 
 ## A two-minute tour
 
-1. **Sign up** at `/signup`. Onboarding asks how you invest (long-term, active, income or learning) and seeds your watchlist.
+1. **Sign up** at `/signup`. Onboarding asks how you invest (long-term, active, income or learning) and seeds your watchlist, then offers a first question. Or skip to **Home**: portfolio, watchlist, indexes, sectors, alerts and recent chats, with a three-step getting-started list.
 2. **Ask** "How did Nvidia do this week?" A step appears ("Pulling NVDA price action…"), then a price card with chart and stats, a streamed explanation, its sources and action buttons.
 3. **Act.** Tap **Add to Watchlist**, **Simulate** (backtest $10k), **Compare**, or **Buy Nvidia** to open a paper-trade ticket.
 4. **Go deeper.** Pick one of the **Ask next** questions, or open the **NVDA Summary** rail for returns vs the S&P 500 and earnings trends.
-5. **Explore.** Press **⌘K**, type "apple" and hit Enter for the Charts view. Open **Screener** for today's movers, or **Portfolio** to see P&L and set price alerts.
+5. **Explore.** Press **⌘K**, type "apple" and hit Enter for its stock page: chart, the case for and against, your position, fundamentals and news. Open **Screener** for today's movers, or **Portfolio** to see P&L and set price alerts.
 6. **Pick up later.** **History** keeps every chat, grouped by date and exportable as Markdown.
 
 ---
@@ -176,7 +176,7 @@ Without an email provider, reset links are printed to the server log. In develop
 | **Insight rail** | Live watchlist with price-tick flashes, a 7-day trend card (least-squares fit, labelled as not a forecast), sector ETF YTD bars. |
 | **Summary rail** | Appears after an analysis: YTD / 1Y / 5Y vs S&P 500, EPS actual vs estimate, revenue vs earnings. |
 | **Screener** | 42 large caps: price, day %, YTD %, distance from the 52-week high, volume. Sector chips, sort, text filter, top movers. |
-| **Charts** | Any ticker, key stats, a fundamentals card, and quick actions (ask, simulate, trade). |
+| **Stock page** | `/app/stock/:symbol`. Chart, key stats, the case for and against (from fetched figures only), your position, fundamentals, news, and quick actions (ask, simulate, trade). |
 | **Market status** | Pre-market / open / after hours / closed / holiday, with a countdown. |
 
 ### Portfolio and alerts
@@ -229,7 +229,7 @@ Without an email provider, reset links are printed to the server log. In develop
 ```
 ┌────────────────────────── Browser (React SPA) ───────────────────────────┐
 │ Root router: / · /login · /signup · /forgot · /reset · /welcome · /app    │
-│ App shell: TopBar · Nav rail · Chat | Screener | Charts | Portfolio |     │
+│ App shell: TopBar · Nav rail · Home | Chat | Screener | Stock | Portfolio |     │
 │            History · Insight/Summary rail · Modals · ⌘K palette           │
 │ State: useChat (SSE, per-frame batching) · useAccount (portfolio, alerts, │
 │        watchlist, equity history) → localStorage, scoped per user          │
@@ -258,10 +258,10 @@ src/
   components/
                 Icon · Logos (mark, loader, company logos) · States (Notice, EmptyState, Skeleton, Spinner)
                 Live (Flash, MarketStatus, OfflineBanner) · Modal · Sparkline · SymbolSearch · ErrorBoundary
-    shell/      TopBar · Nav (icon rail, account menu, mobile drawer) · Composer · CommandPalette · PixelField
+    shell/      TopBar · Nav (sidebar, phone tab bar, account menu, drawer) · Composer · CommandPalette · PixelField
     chat/       Hero · Messages · AnalysisCard (with price chart) · Cards (compare, fundamentals, sim, market)
     rails/      InsightRail (with AI trend card) · SummaryRail · WatchlistCard · SectorList
-    views/      Screener · Charts · Portfolio · History
+    views/      Home · Stock · Screener · Portfolio · History
     modals/     TradeTicket · Simulate · Alert · Settings · Upgrade/Cookies
     landing/    Landing · Brand (wordmark, tape, product preview)
     auth/       AuthScreens · Fields · Welcome (onboarding)
@@ -376,7 +376,7 @@ curl -b jar "http://localhost:5173/api/quotes?symbols=NVDA,AAPL"
 | `portfolio` | `{ cash, positions: { SYM: { quantity, avgCost, openedAt } }, trades[] }` |
 | `alerts` | `{ symbol, direction, price, triggered, triggeredAt }[]` |
 | `equityHistory` | One `{ d: YYYY-MM-DD, v }` point per day |
-| `notifications`, `prefs`, `chartSymbol` | UI state |
+| `notifications`, `prefs` | UI state |
 
 ---
 

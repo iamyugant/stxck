@@ -215,10 +215,11 @@ export function useChat({ getContext, onAction, settings }) {
   )
 
   const send = useCallback(
-    (text, files = []) => {
+    // fresh: start a new conversation even though another one is open.
+    (text, files = [], { fresh = false } = {}) => {
       if (busy || !text.trim()) return
-      let chatId = activeId
-      const transcript = messages.map((m) => ({ role: m.role, text: textOf(m) }))
+      let chatId = fresh ? null : activeId
+      const transcript = (fresh ? [] : messages).map((m) => ({ role: m.role, text: textOf(m) }))
       const user = { id: uid('m'), role: 'user', text, files: files.map((f) => f.name) }
       const asst = { id: uid('m'), role: 'assistant', status: 'streaming', parts: [], tools: [], sources: [], statusText: 'Thinking', createdAt: Date.now() }
       if (!chatId) {

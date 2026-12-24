@@ -48,7 +48,8 @@ export default function Root() {
   const { user, loading } = useAuth()
 
   useEffect(() => {
-    document.title = TITLES[path] || (path.startsWith('/app') ? 'Stxck' : 'Stxck · AI Stock Analyst')
+    // Screens inside the app name their own tab.
+    if (!path.startsWith('/app')) document.title = TITLES[path] || 'Stxck · AI Stock Analyst'
   }, [path])
 
   if (loading) return <Splash />
