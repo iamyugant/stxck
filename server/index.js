@@ -234,6 +234,10 @@ async function buildScreener() {
     const { quote: q } = await quote(u.symbol)
     const ytd = await chart(u.symbol, 'YTD').catch(() => null)
     const first = ytd?.points?.[0]?.v
+    // About 30 points is enough for a row-sized trend line; the last one is always kept.
+    const points = ytd?.points || []
+    const step = Math.ceil(points.length / 30) || 1
+    const spark = points.filter((_, i) => i % step === 0 || i === points.length - 1).map((p) => p.v)
     return {
       ...u,
       price: q.price,
@@ -241,6 +245,7 @@ async function buildScreener() {
       volume: q.volume,
       high52: q.high52,
       low52: q.low52,
+      spark,
       ytdPct: first ? ((q.price - first) / first) * 100 : null,
       offHighPct: q.high52 ? ((q.price - q.high52) / q.high52) * 100 : null,
     }

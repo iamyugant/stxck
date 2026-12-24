@@ -30,7 +30,7 @@ function renderMarkdown(text) {
 
 export function UserBubble({ msg }) {
   return (
-    <div className="msg-user">
+    <div className={`msg-user ${msg.text.length > 140 ? 'is-long' : ''}`}>
       <div className="bubble">
         {msg.files?.length > 0 && (
           <div className="bubble__files">
@@ -138,11 +138,48 @@ function CardPart({ card, ctx }) {
   return body ? <div className="reveal">{body()}</div> : null
 }
 
-function Feedback({ text, sources, notify }) {
-  const [vote, setVote] = useState(null)
-  const [refs, setRefs] = useState(false)
+const SOURCES_SHOWN = 3
+
+function hostOf(url) {
+  try {
+    const u = new URL(url)
+    return /^https?:$/.test(u.protocol) ? u.hostname.replace(/^www\./, '') : null
+  } catch {
+    return null
+  }
+}
+
+function Sources({ sources }) {
+  const [all, setAll] = useState(false)
+  const list = (sources || []).map((s) => ({ ...s, host: hostOf(s.url) })).filter((s) => s.host)
+  if (!list.length) return null
+  const shown = all ? list : list.slice(0, SOURCES_SHOWN)
   return (
-    <>
+    <section className="sources" aria-label="Sources">
+      <ol>
+        {shown.map((s, i) => (
+          <li key={s.url}>
+            <a href={s.url} target="_blank" rel="noopener noreferrer">
+              <span className="sources__title">{s.title || s.host}</span>
+              <span className="sources__host">
+                <b>{i + 1}</b> {s.publisher || s.host}
+              </span>
+            </a>
+          </li>
+        ))}
+      </ol>
+      {list.length > SOURCES_SHOWN && (
+        <button type="button" className="link-btn" aria-expanded={all} onClick={() => setAll((v) => !v)}>
+          {all ? 'Show fewer' : `All ${list.length} sources`}
+        </button>
+      )}
+    </section>
+  )
+}
+
+function Feedback({ text, notify }) {
+  const [vote, setVote] = useState(null)
+  return (
       <div className="feedback reveal">
         <div className="feedback__group">
           <button
@@ -180,28 +217,7 @@ function Feedback({ text, sources, notify }) {
             <Icon name="thumbDown" size={16} />
           </button>
         </div>
-        {sources?.length > 0 && (
-          <button className={`refs-pill ${refs ? 'is-on' : ''}`} aria-expanded={refs} onClick={() => setRefs((r) => !r)}>
-            <Icon name="link" size={13} />
-            {sources.length} {sources.length === 1 ? 'source' : 'sources'}
-            <Icon name="chevronDown" size={11} style={{ transform: refs ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }} />
-          </button>
-        )}
       </div>
-      {refs && (
-        <ol className="refs-list reveal">
-          {sources.map((s, i) => (
-            <li key={s.url}>
-              <span className="refs-list__n">{i + 1}</span>
-              <a href={s.url} target="_blank" rel="noopener noreferrer">
-                {s.title || s.url}
-              </a>
-              {s.publisher && <span className="muted">· {s.publisher}</span>}
-            </li>
-          ))}
-        </ol>
-      )}
-    </>
   )
 }
 
@@ -211,6 +227,10 @@ function StockActions({ card, ctx }) {
   const starred = ctx.watchlist.includes(sym)
   return (
     <div className="action-row reveal" style={{ animationDelay: '80ms' }}>
+      <button className="action-btn action-btn--buy" onClick={() => ctx.onOpen('trade', { symbol: sym, side: 'buy' })}>
+        <Icon name="briefcase" size={16} />
+        Buy {short}
+      </button>
       <Link className="action-btn" to={stockPath(sym)}>
         <Icon name="chart" size={16} />
         Open {sym}
@@ -226,10 +246,6 @@ function StockActions({ card, ctx }) {
       <button className="action-btn" onClick={() => ctx.onSend(`Compare ${sym} with its closest competitors and the S&P 500`)} disabled={ctx.busy}>
         <Icon name="compare" size={16} />
         Compare
-      </button>
-      <button className="action-btn action-btn--buy" onClick={() => ctx.onOpen('trade', { symbol: sym, side: 'buy' })}>
-        <Icon name="briefcase" size={16} />
-        Buy {short}
       </button>
     </div>
   )
@@ -250,6 +266,7 @@ export function AssistantMessage({ msg, ctx, isLast }) {
 
   return (
     <div className="msg-ai">
+      <Sources sources={msg.sources} />
       <ToolTrail tools={msg.tools} streaming={streaming} />
       {!hasContent && streaming && <Thinking line={msg.statusText || 'Thinking'} thinking={msg.thinking} hasTools={msg.tools?.length > 0} />}
 
@@ -293,8 +310,8 @@ export function AssistantMessage({ msg, ctx, isLast }) {
 
       {(msg.status === 'done' || msg.status === 'stopped') && hasContent && (
         <>
-          <Feedback text={textOf(msg)} sources={msg.sources} notify={ctx.notify} />
           {stockCard && <StockActions card={stockCard} ctx={ctx} />}
+          <Feedback text={textOf(msg)} notify={ctx.notify} />
         </>
       )}
       {msg.status === 'done' && isLast && (msg.chips?.length > 0 || stockCard) && (

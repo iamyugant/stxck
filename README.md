@@ -175,7 +175,7 @@ Without an email provider, reset links are printed to the server log. In develop
 | --- | --- |
 | **Insight rail** | Live watchlist with price-tick flashes, a 7-day trend card (least-squares fit, labelled as not a forecast), sector ETF YTD bars. |
 | **Summary rail** | Appears after an analysis: YTD / 1Y / 5Y vs S&P 500, EPS actual vs estimate, revenue vs earnings. |
-| **Screener** | 42 large caps: price, day %, YTD %, distance from the 52-week high, volume. Sector chips, sort, text filter, top movers. |
+| **Screener** | Large US stocks with preset views (gainers, losers, near the 52-week high, watchlist), sector filters, year-to-date trend lines, a 52-week range bar and side-by-side comparison of up to four. |
 | **Stock page** | `/app/stock/:symbol`. Chart, key stats, the case for and against (from fetched figures only), your position, fundamentals, news, and quick actions (ask, simulate, trade). |
 | **Market status** | Pre-market / open / after hours / closed / holiday, with a countdown. |
 

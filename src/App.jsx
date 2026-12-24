@@ -293,7 +293,7 @@ export default function App() {
                   watchlist={watchlist}
                   onToggleWatch={toggleWatch}
                   onAnalyze={analyze}
-                  onChart={openChart}
+                  onCompare={(symbols) => ask(`Compare ${symbols.join(', ')} with the S&P 500`, { fresh: true })}
                 />
               </div>
             )}
