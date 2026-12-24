@@ -1,11 +1,11 @@
 import Icon, { Trend } from '../Icon.jsx'
 import Sparkline from '../Sparkline.jsx'
-import { PROFILES, sparkSeries } from '../../lib/fallback.js'
 import { fmt } from '../../lib/format.js'
 import { priceOf } from './stocks.js'
+import { useCompany } from './useCompany.js'
 
 // One small working picture of each capability. They are illustrations, so screen readers skip them.
-function Picture({ kind, tape }) {
+function Picture({ kind, tape, apple }) {
   const nvda = priceOf(tape, 'NVDA')
   if (kind === 'chat')
     return (
@@ -18,10 +18,10 @@ function Picture({ kind, tape }) {
   if (kind === 'chart')
     return (
       <div className="pic">
-        <Sparkline values={sparkSeries('bento-chart', true, 70)} width={480} height={120} color="var(--up)" strokeWidth={2} area />
+        {apple?.series && <Sparkline values={apple.series} width={480} height={120} color={apple.series.at(-1) >= apple.series[0] ? 'var(--up)' : 'var(--down)'} strokeWidth={2} area />}
         <div className="pic__frames">
           {['1D', '5D', '1M', '6M', 'YTD', '1Y', '5Y', 'All'].map((f) => (
-            <span key={f} className={f === '1M' ? 'is-on' : ''}>
+            <span key={f} className={f === '1Y' ? 'is-on' : ''}>
               {f}
             </span>
           ))}
@@ -32,12 +32,12 @@ function Picture({ kind, tape }) {
     return (
       <div className="pic pic--figures">
         {[
-          ['EPS', `$${fmt(PROFILES.AAPL.stats.eps)}`],
-          ['P/E', fmt(PROFILES.AAPL.stats.pe)],
-          ['Yield', `${fmt(PROFILES.AAPL.stats.divYield)}%`],
+          ['AAPL EPS', apple?.eps != null && `$${fmt(apple.eps)}`],
+          ['AAPL P/E', apple?.pe != null && fmt(apple.pe)],
+          ['AAPL yield', apple?.divYield != null && `${fmt(apple.divYield)}%`],
         ].map(([k, v]) => (
           <span key={k}>
-            <b>{v}</b>
+            <b>{v || (apple === undefined ? '…' : 'n/a')}</b>
             {k}
           </span>
         ))}
@@ -57,7 +57,7 @@ function Picture({ kind, tape }) {
           ))}
       </div>
     )
-  if (kind === 'briefcase')
+  if (kind === 'briefcase' && nvda)
     return (
       <div className="pic pic--order">
         <span>
@@ -70,6 +70,7 @@ function Picture({ kind, tape }) {
         </span>
       </div>
     )
+  if (kind !== 'bell' || !nvda) return null
   return (
     <div className="pic pic--alert">
       <Icon name="bell" size={20} weight="fill" />
@@ -82,12 +83,13 @@ function Picture({ kind, tape }) {
 }
 
 export default function Bento({ items, tape }) {
+  const apple = useCompany('AAPL')
   return (
     <div className="bento">
       {items.map(([icon, title, body]) => (
         <article key={title} className={`bento__card bento__card--${icon}`}>
           <div aria-hidden="true" className="bento__art">
-            <Picture kind={icon} tape={tape} />
+            <Picture kind={icon} tape={tape} apple={apple} />
           </div>
           <h3>{title}</h3>
           <p>{body}</p>

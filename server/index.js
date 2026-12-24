@@ -4,6 +4,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import fs from 'node:fs'
 import { aiEnabled, MODEL, resetClient, runAgent } from './agent.js'
+import { PUBLIC_SYMBOLS, publicCompany } from './company.js'
 import { chart, fundamentals, mapLimit, quote, RANGES, search } from './yahoo.js'
 import { compareRows, marketOverview, shortName, spark, stockCard } from './tools.js'
 import { simulate } from './simulate.js'
@@ -99,6 +100,18 @@ app.get(
     })
     res.setHeader('Cache-Control', 'public, max-age=30')
     res.json(out.filter((o) => !o.error))
+  }),
+)
+
+app.get(
+  '/api/public/company/:symbol',
+  rateLimit(60, 60e3),
+  wrap(async (req, res) => {
+    const s = sym(req.params.symbol)
+    if (!PUBLIC_SYMBOLS.includes(s)) return res.status(404).json({ error: 'Not found' })
+    const card = await publicCompany(s)
+    res.setHeader('Cache-Control', 'public, max-age=60')
+    res.json(card)
   }),
 )
 

@@ -99,3 +99,7 @@ test('chat budget caps each user, the server and parallel replies', () => {
   time += 86400e3
   assert.ok(budget.take('a').release)
 })
+
+test('the public company route serves only its fixed symbols', async () => {
+  for (const s of ['MSFT', 'aapl%2F..', '%5EGSPC']) assert.equal((await fetch(`${BASE}/api/public/company/${s}`)).status, 404)
+})

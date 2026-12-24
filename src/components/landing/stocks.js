@@ -1,9 +1,7 @@
-import { PROFILES } from '../../lib/fallback.js'
-
-// The price is the live feed's. Everything else comes from the bundled sample data and says so.
-export const STOCKS = ['NVDA', 'AAPL', 'GOOG', 'AMZN']
+// The four companies the landing page can preview. The server serves figures for these only.
+export const COMPANIES = { NVDA: 'Nvidia', AAPL: 'Apple', GOOG: 'Alphabet', AMZN: 'Amazon' }
+export const STOCKS = Object.keys(COMPANIES)
 
 export function priceOf(tape, symbol) {
-  const live = tape.find((t) => t.symbol === symbol || (symbol === 'GOOG' && t.symbol === 'GOOGL'))
-  return live || { price: PROFILES[symbol].watch.price, changePct: PROFILES[symbol].watch.changePct }
+  return tape.find((t) => t.symbol === symbol || (symbol === 'GOOG' && t.symbol === 'GOOGL'))
 }
