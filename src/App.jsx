@@ -477,6 +477,7 @@ export default function App() {
             chats={chat.chats}
             onAsk={ask}
             onTicker={openChart}
+            onTrade={(symbol) => openModal('trade', { symbol })}
             onOpenChat={openChat}
           />
         )}

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import Modal from '../Modal.jsx'
 import SymbolSearch from '../SymbolSearch.jsx'
+import { CompanyLogo } from '../Logos.jsx'
+import { fmt } from '../../lib/format.js'
 import { SimulationCard } from '../chat/Cards.jsx'
 import { api } from '../../lib/api.js'
 import { checkSimAmount, cleanDecimal } from '../../lib/validate.js'
@@ -40,21 +42,20 @@ export default function SimulateModal({ initialSymbol, onClose, onAsk }) {
     <Modal title="Investment simulator" subtitle="Backtest a lump sum, then see a volatility-based range ahead." onClose={onClose} width={560}>
       <div className="sim-form">
         {symbol ? (
-          <label className="field">
-            <span className="field__label">Ticker</span>
-            <button className="input input--button" onClick={() => setSymbol('')}>
-              {symbol} <span className="muted">Change</span>
+          <div className="ticket-head">
+            <CompanyLogo symbol={symbol} size={32} />
+            <div className="ticket-head__sym">{symbol}</div>
+            <button className="link-btn" onClick={() => setSymbol('')}>
+              Change
             </button>
-          </label>
+          </div>
         ) : (
-          <label className="field">
-            <span className="field__label">Ticker</span>
-            <SymbolSearch autoFocus onPick={setSymbol} compact />
-          </label>
+          <SymbolSearch autoFocus onPick={setSymbol} />
         )}
-        <label className="field">
-          <span className="field__label">Amount (USD)</span>
+        <div className="sim-form__row">
+          <label htmlFor="sim-amount">Invest</label>
           <input
+            id="sim-amount"
             className={`input ${amountCheck.error ? 'input--error' : ''}`}
             inputMode="decimal"
             autoComplete="off"
@@ -63,11 +64,24 @@ export default function SimulateModal({ initialSymbol, onClose, onAsk }) {
             value={amount}
             onChange={(e) => setAmount(cleanDecimal(e.target.value, { int: 10, dec: 2 }))}
           />
-        </label>
-        <label className="field">
-          <span className="field__label">Years: {years}</span>
-          <input type="range" min="1" max="10" value={years} onChange={(e) => setYears(Number(e.target.value))} className="range" />
-        </label>
+          <div className="quick-row">
+            {['1000', '10000', '50000'].map((n) => (
+              <button key={n} type="button" className={`chip chip--btn ${amount === n ? 'is-active' : ''}`} aria-pressed={amount === n} onClick={() => setAmount(n)}>
+                ${fmt(Number(n), 0)}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="sim-form__row">
+          <span id="sim-years">Years</span>
+          <div className="seg seg--block" role="group" aria-labelledby="sim-years">
+            {[1, 2, 3, 5, 7, 10].map((n) => (
+              <button key={n} type="button" className={years === n ? 'is-active' : ''} aria-pressed={years === n} onClick={() => setYears(n)}>
+                {n}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       <p className="field__error" role={amountCheck.error ? 'alert' : undefined}>
         {amountCheck.error}

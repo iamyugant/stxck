@@ -6,7 +6,7 @@ import { Spinner } from '../States.jsx'
 import { useTickerSearch } from '../../lib/hooks.js'
 
 // Actions are static commands, tickers come from live search, and any free text can go straight to the analyst.
-export default function CommandPalette({ onClose, actions, chats, onAsk, onTicker, onOpenChat }) {
+export default function CommandPalette({ onClose, actions, chats, onAsk, onTicker, onTrade, onOpenChat }) {
   const [q, setQ] = useState('')
   const [active, setActive] = useState(0)
   const { results: tickers, loading } = useTickerSearch(q, 5, 160)
@@ -18,17 +18,24 @@ export default function CommandPalette({ onClose, actions, chats, onAsk, onTicke
     const out = []
     if (needle) out.push({ group: 'Ask', id: 'ask', icon: 'sparkles', label: `Ask Stxck “${q.trim()}”`, run: () => onAsk(q.trim()) })
     const acts = actions.filter((a) => !needle || a.label.toLowerCase().includes(needle) || a.keywords?.includes(needle))
+    // With nothing typed, the latest conversations are one keypress away.
+    if (!needle) {
+      const recent = [...chats].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 3)
+      out.push(...recent.map((c) => ({ group: 'Recent', id: `c-${c.id}`, icon: 'chat', label: c.title, run: () => onOpenChat(c.id) })))
+    }
     out.push(...acts.map((a) => ({ group: 'Go to', ...a })))
     if (needle) {
       out.push(
-        ...tickers.map((t) => ({
-          group: 'Tickers',
-          id: `t-${t.symbol}`,
-          symbol: t.symbol,
-          label: t.symbol,
-          meta: t.name,
-          run: () => onTicker(t.symbol),
-        })),
+        ...tickers.flatMap((t, i) => {
+          const open = { group: 'Stocks', id: `t-${t.symbol}`, symbol: t.symbol, label: t.symbol, meta: t.name, run: () => onTicker(t.symbol) }
+          // The best match also offers what you would do next with it.
+          if (i > 0) return [open]
+          return [
+            open,
+            { group: 'Stocks', id: `a-${t.symbol}`, icon: 'sparkles', label: `Analyze ${t.symbol}`, sub: true, run: () => onAsk(`Could you please help me share analysis for ${t.symbol} this week?`) },
+            { group: 'Stocks', id: `b-${t.symbol}`, icon: 'briefcase', label: `Paper trade ${t.symbol}`, sub: true, run: () => onTrade(t.symbol) },
+          ]
+        }),
       )
       out.push(
         ...chats
@@ -38,7 +45,7 @@ export default function CommandPalette({ onClose, actions, chats, onAsk, onTicke
       )
     }
     return out
-  }, [q, actions, tickers, chats, onAsk, onTicker, onOpenChat])
+  }, [q, actions, tickers, chats, onAsk, onTicker, onTrade, onOpenChat])
 
   // Keep the highlighted row in range and in view.
   const current = Math.min(active, Math.max(0, items.length - 1))
@@ -100,11 +107,11 @@ export default function CommandPalette({ onClose, actions, chats, onAsk, onTicke
                   role="option"
                   aria-selected={i === current}
                   data-idx={i}
-                  className={`cmdk__item ${i === current ? 'is-active' : ''}`}
+                  className={`cmdk__item ${i === current ? 'is-active' : ''} ${it.sub ? 'is-sub' : ''}`}
                   onMouseMove={() => active !== i && setActive(i)}
                   onClick={() => run(it)}
                 >
-                  {it.symbol ? <CompanyLogo symbol={it.symbol} size={22} /> : <Icon name={it.icon} size={17} />}
+                  {it.symbol ? <CompanyLogo symbol={it.symbol} size={28} /> : <Icon name={it.icon} size={17} />}
                   <span className="cmdk__label">{it.label}</span>
                   {it.meta && <span className="cmdk__meta">{it.meta}</span>}
                   {it.hint && <kbd>{it.hint}</kbd>}

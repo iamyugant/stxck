@@ -48,14 +48,31 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose, on
   // Whole share counts read "2", not "2.0000"; dollar amounts keep their cents.
   const fmtField = (n, dec) => cleanDecimal(mode === 'shares' ? String(+n.toFixed(dec)) : n.toFixed(dec), mode === 'shares' ? { int: 7, dec } : { int: 10, dec })
 
-  // Fill the field with the largest order the account allows: every share on a sell, all the cash on a buy.
-  const fillMax = () => {
-    if (!price) return
+  // A preset fills the field: a share of the holding on a sell, a fixed size or all the cash on a buy.
+  const floor = (n, dec) => Math.floor(n * 10 ** dec) / 10 ** dec
+  const fillUnits = (units) => {
     setError('')
-    const units = side === 'sell' ? held : portfolio.cash / price
-    const floor = (n, dec) => Math.floor(n * 10 ** dec) / 10 ** dec
     setAmount(mode === 'shares' ? fmtField(floor(units, 4), 4) : fmtField(floor(units * price, 2), 2))
   }
+  const fill = (value) => {
+    setError('')
+    setAmount(fmtField(value, mode === 'shares' ? 4 : 2))
+  }
+  // Selling everything goes by shares at full precision, so no fraction is left behind.
+  const sellAll = () => {
+    setError('')
+    setMode('shares')
+    setAmount(String(+held.toFixed(6)))
+  }
+  const max = { label: 'Max', off: !price, run: () => fillUnits(portfolio.cash / price) }
+  const presets =
+    side === 'sell'
+      ? [
+          ['25%', 0.25],
+          ['50%', 0.5],
+          ['All', 1],
+        ].map(([label, part]) => ({ label, off: !price || !held, run: () => (part === 1 ? sellAll() : fillUnits(held * part)) }))
+      : [...(mode === 'shares' ? [1, 5, 10] : [500, 1000, 5000]).map((n) => ({ label: mode === 'shares' ? String(n) : `$${fmt(n, 0)}`, off: false, run: () => fill(n) })), max]
 
   const changeMode = (m) => {
     setMode(m)
@@ -146,45 +163,48 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose, on
         </div>
       )}
 
-      <div className="seg" role="tablist" aria-label="Side">
+      <div className="seg seg--block" role="group" aria-label="Side">
         {['buy', 'sell'].map((s) => (
-          <button key={s} role="tab" aria-selected={side === s} className={side === s ? `is-active is-${s}` : ''} onClick={() => (setSide(s), setError(''))}>
+          <button key={s} aria-pressed={side === s} className={side === s ? `is-active is-${s}` : ''} onClick={() => (setSide(s), setError(''))}>
             {s === 'buy' ? 'Buy' : 'Sell'}
           </button>
         ))}
       </div>
 
-      <label className="field">
-        <span className="field__label">
-          Amount
-          <span className="seg seg--mini">
-            {['shares', 'dollars'].map((m) => (
-              <button key={m} type="button" className={mode === m ? 'is-active' : ''} onClick={() => changeMode(m)}>
-                {m === 'shares' ? 'Shares' : 'USD'}
-              </button>
-            ))}
-          </span>
-        </span>
-        <span className="field__input-wrap">
+      <div className={`amount ${problem ? 'has-error' : ''}`}>
+        <div className="amount__value">
+          {mode === 'dollars' && <span aria-hidden="true">$</span>}
           <input
-            className={`input ${problem ? 'input--error' : ''}`}
+            aria-label={mode === 'shares' ? 'Number of shares' : 'Amount in US dollars'}
             inputMode="decimal"
             autoComplete="off"
             maxLength={14}
             aria-invalid={Boolean(problem)}
             value={amount}
-            placeholder={mode === 'shares' ? '0' : '$0.00'}
+            placeholder="0"
+            style={{ width: `${Math.max(1, amount.length)}ch` }}
             onChange={(e) => {
               setError('')
               setAmount(cleanDecimal(e.target.value, mode === 'shares' ? { int: 7, dec: 4 } : { int: 10, dec: 2 }))
             }}
           />
-          <button type="button" className="link-btn field__max" onClick={fillMax} disabled={!price}>
-            Max
-          </button>
-        </span>
-      </label>
-      <p className="field__error" role={problem ? 'alert' : undefined}>
+        </div>
+        <div className="seg seg--mini" role="group" aria-label="Unit">
+          {['shares', 'dollars'].map((m) => (
+            <button key={m} type="button" aria-pressed={mode === m} className={mode === m ? 'is-active' : ''} onClick={() => changeMode(m)}>
+              {m === 'shares' ? 'Shares' : 'USD'}
+            </button>
+          ))}
+        </div>
+        <div className="quick-row">
+          {presets.map((p) => (
+            <button key={p.label} type="button" className="chip chip--btn" disabled={p.off} onClick={p.run}>
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="field__error center" role={problem ? 'alert' : undefined}>
         {problem}
       </p>
 

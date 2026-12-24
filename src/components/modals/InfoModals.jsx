@@ -3,44 +3,59 @@ import Modal from '../Modal.jsx'
 import Icon from '../Icon.jsx'
 import { load, save } from '../../lib/storage.js'
 
-const PLANS = [
-  {
-    id: 'free',
-    name: 'Free',
-    price: '$0',
-    features: ['Live quotes and charts', 'AI analyst chat', 'Paper portfolio with $100k', 'Price alerts while open'],
-  },
-  {
-    id: 'pro',
-    name: 'Pro',
-    price: '$19/mo',
-    highlight: true,
-    features: ['Everything in Free', 'Unlimited Deep Research', 'Stxck Reasoning model', 'Background alerts by email', 'Export reports'],
-  },
+// What each plan includes: [feature, on Free, on Pro].
+const FEATURES = [
+  ['Live quotes and charts', true, true],
+  ['AI analyst chat', true, true],
+  ['Paper portfolio with $100k', true, true],
+  ['Price alerts while open', true, true],
+  ['Unlimited Deep Research', false, true],
+  ['Stxck Reasoning model', false, true],
+  ['Background alerts by email', false, true],
+  ['Export reports', false, true],
 ]
+
+const Mark = ({ on }) => (
+  <>
+    {on ? <Icon name="check" size={15} weight="bold" /> : <span aria-hidden="true">—</span>}
+    <span className="sr-only">{on ? 'Included' : 'Not included'}</span>
+  </>
+)
 
 export function UpgradeModal({ onClose, notify }) {
   const [joined, setJoined] = useState(() => load('waitlist', false))
   return (
     <Modal title="Upgrade to Stxck Pro" subtitle="Deeper research and faster answers." onClose={onClose} width={560}>
-      <div className="plans">
-        {PLANS.map((p) => (
-          <div key={p.id} className={`plan ${p.highlight ? 'plan--pro' : ''}`}>
-            <div className="plan__name">
-              {p.name}
-              {p.id === 'free' && <span className="chip">Current</span>}
-            </div>
-            <div className="plan__price">{p.price}</div>
-            <ul>
-              {p.features.map((f) => (
-                <li key={f}>
-                  <Icon name="check" size={14} weight="bold" /> {f}
-                </li>
-              ))}
-            </ul>
-          </div>
-        ))}
-      </div>
+      <table className="plans">
+        <thead>
+          <tr>
+            <th scope="col">
+              <span className="sr-only">Feature</span>
+            </th>
+            <th scope="col">
+              Free<b>$0</b>
+              <span>Your plan</span>
+            </th>
+            <th scope="col" className="plans__pro">
+              Pro<b>$19</b>
+              <span>a month</span>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {FEATURES.map(([name, free, pro]) => (
+            <tr key={name}>
+              <th scope="row">{name}</th>
+              <td>
+                <Mark on={free} />
+              </td>
+              <td className="plans__pro">
+                <Mark on={pro} />
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       <button
         className="btn btn--primary btn--block"
         disabled={joined}
@@ -76,20 +91,22 @@ export function CookieModal({ onClose, notify }) {
         </button>
       )}
     >
-      <label className="toggle-row">
-        <span>
+      <div className="set__group">
+      <label className="toggle-row set__row">
+        <span className="set__text">
           <strong>Essential storage</strong>
-          <span className="muted-block">Keeps your chats, watchlist, alerts and paper portfolio on this device. Always on.</span>
+          <span>Keeps your chats, watchlist, alerts and paper portfolio on this device. Always on.</span>
         </span>
         <input type="checkbox" checked disabled />
       </label>
-      <label className="toggle-row">
-        <span>
+      <label className="toggle-row set__row">
+        <span className="set__text">
           <strong>Product analytics</strong>
-          <span className="muted-block">Anonymous usage stats to improve Stxck. Stxck currently collects none.</span>
+          <span>Anonymous usage stats to improve Stxck. Stxck currently collects none.</span>
         </span>
         <input type="checkbox" checked={prefs.analytics} onChange={(e) => setPrefs({ ...prefs, analytics: e.target.checked })} />
       </label>
+      </div>
     </Modal>
   )
 }

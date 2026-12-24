@@ -2201,54 +2201,6 @@
   gap: 6px;
   margin-top: var(--s-3);
 }
-.plans {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-3);
-  margin: var(--s-2) 0 var(--s-4);
-}
-.plan {
-  padding: var(--s-5);
-  border-radius: var(--r-lg);
-  border: 1px solid var(--line-2);
-  background: var(--surface);
-}
-.plan--pro {
-  border-color: rgba(84, 168, 255, 0.45);
-}
-.plan__name {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: 500;
-}
-.plan__price {
-  margin: var(--s-2) 0 var(--s-4);
-  font-size: var(--fs-h2);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-.plan ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: var(--fs-small);
-  color: var(--text-2);
-}
-.plan li {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.plan li svg {
-  color: var(--text-3);
-}
-.plan--pro li svg {
-  color: var(--action-text);
-}
 .status-dot {
   width: 7px;
   height: 7px;
@@ -2399,7 +2351,6 @@
   .index-strip,
   .fund-card__charts,
   .movers,
-  .plans,
   .sim-form,
   .kpis {
     grid-template-columns: 1fr;

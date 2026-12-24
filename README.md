@@ -65,7 +65,7 @@
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/chat-answer.jpg" alt="Streamed answer with sources, actions and follow-ups" /><br /><sub><b>Answer</b>: streamed text, sources, one-tap actions and “Ask next”.</sub></td>
-    <td width="50%"><img src="docs/screenshots/command-palette.jpg" alt="Command palette" /><br /><sub><b>⌘K palette</b>: pages, actions, live ticker search and chats.</sub></td>
+    <td width="50%"><img src="docs/screenshots/command-palette.jpg" alt="Command palette" /><br /><sub><b>⌘K palette</b>: recent chats, pages, actions and live ticker search with analyze and trade shortcuts.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/screener.jpg" alt="Screener with top movers and sector filters" /><br /><sub><b>Screener</b>: 42 large caps, movers, sector filters and sorting.</sub></td>
@@ -129,7 +129,7 @@ Create an account, choose your investing style and a starter watchlist, and ask 
 2. **Ask** "How did Nvidia do this week?" A step appears ("Pulling NVDA price action…"), then a price card with chart and stats, a streamed explanation, its sources and action buttons.
 3. **Act.** Tap **Add to Watchlist**, **Simulate** (backtest $10k), **Compare**, or **Buy Nvidia** to open a paper-trade ticket.
 4. **Go deeper.** Pick one of the **Ask next** questions, or open the **NVDA Summary** rail for returns vs the S&P 500 and earnings trends.
-5. **Explore.** Press **⌘K**, type "apple" and hit Enter for its stock page: chart, the case for and against, your position, fundamentals and news. Open **Screener** for today's movers, or **Portfolio** to see P&L and set price alerts.
+5. **Explore.** Press **⌘K**, type "apple" and hit Enter for its stock page: chart, the case for and against, your position, fundamentals and news. Open **Screener** and pick the Gainers view, or **Portfolio** to see P&L and set price alerts.
 6. **Pick up later.** **History** keeps every chat, grouped by date, filterable by company, pinnable and exportable as Markdown.
 
 ---
