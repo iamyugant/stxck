@@ -44,7 +44,7 @@ export function TickerTape({ tape }) {
 
 const QUESTION = 'How did Nvidia do this week?'
 
-export function ProductPreview({ tape, compact = false, bar = true }) {
+export function ProductPreview({ tape, compact = false }) {
   const nvda = tape.find((t) => t.symbol === 'NVDA') || FALLBACK_TAPE.find((t) => t.symbol === 'NVDA')
   const [reduce] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const [step, setStep] = useState(reduce ? 4 : 0)
@@ -75,11 +75,9 @@ export function ProductPreview({ tape, compact = false, bar = true }) {
   const up = nvda.changePct >= 0
   return (
     <div className={`preview ${compact ? 'preview--compact' : ''}`} aria-hidden="true">
-      {bar && (
-        <div className="preview__bar">
-          <em>stxck.app</em>
-        </div>
-      )}
+      <div className="preview__bar">
+        <em>stxck.app</em>
+      </div>
       <div className="preview__body">
         {!compact && (
           <div className="preview__rail">

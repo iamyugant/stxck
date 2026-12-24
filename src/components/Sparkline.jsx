@@ -1,7 +1,7 @@
 import { useId } from 'react'
 
 // Values from `splitAt` onward are drawn dashed, as a projection.
-export default function Sparkline({ values, width = 76, height = 34, color, area = false, strokeWidth = 1.2, splitAt }) {
+export default function Sparkline({ values, width = 76, height = 34, color, area = false, strokeWidth = 1.2, splitAt, stretch = false }) {
   const id = useId()
   if (!values?.length) return <svg width={width} height={height} />
   const min = Math.min(...values)
@@ -14,7 +14,7 @@ export default function Sparkline({ values, width = 76, height = 34, color, area
   const solid = toPath(pts.slice(0, cut))
   const dashed = cut < pts.length ? toPath(pts.slice(cut - 1)) : null
   return (
-    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="sparkline" aria-hidden="true">
+    <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} className="sparkline" preserveAspectRatio={stretch ? 'none' : undefined} aria-hidden="true">
       {area && (
         <>
           <defs>

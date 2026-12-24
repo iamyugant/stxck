@@ -3,7 +3,9 @@ import Icon, { Trend } from '../Icon.jsx'
 import PixelField from '../shell/PixelField.jsx'
 import { CompanyLogo } from '../Logos.jsx'
 import Sparkline from '../Sparkline.jsx'
-import { BrandMark, ProductPreview, TickerTape } from './Brand.jsx'
+import { BrandMark, TickerTape } from './Brand.jsx'
+import StockStage from './StockStage.jsx'
+import Bento from './Bento.jsx'
 import { useTape } from '../../lib/tape.js'
 import { Link } from '../../lib/router.js'
 import { useAuth } from '../../lib/auth.jsx'
@@ -135,12 +137,13 @@ export default function Landing() {
       <Nav />
       <TickerTape tape={tape} />
       <main className="lp">
-        <section className="lp-wrap lp-hero">
-          <div>
+        <section className="lp-hero">
+          <PixelField className="lp-hero__dust" cell={12} intensity={0.5} />
+          <div className="lp-wrap lp-hero__inner">
             <h1>
               Ask about any stock.
               <br />
-              See every source.
+              <span>See every source.</span>
             </h1>
             <p className="lp-lead">Live prices, fundamentals and news, with the case for and against.</p>
             <div className="lp-actions">
@@ -154,8 +157,8 @@ export default function Landing() {
               )}
             </div>
             <p className="lp-fine">Free to start. No card required.</p>
+            <StockStage tape={tape} />
           </div>
-          <ProductPreview tape={tape} bar={false} />
         </section>
 
         <section className="lp-band">
@@ -188,17 +191,7 @@ export default function Landing() {
 
         <section id="product" className="lp-wrap lp-section">
           <h2>Research, charts and practice trading in one place.</h2>
-          <div className="lp-rows">
-            {CAPABILITIES.map(([icon, title, body]) => (
-              <article key={title} className="lp-row">
-                <h3>
-                  <Icon name={icon} size={24} />
-                  {title}
-                </h3>
-                <p>{body}</p>
-              </article>
-            ))}
-          </div>
+          <Bento items={CAPABILITIES} tape={tape} />
         </section>
 
         <section className="lp-band">
