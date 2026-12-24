@@ -74,7 +74,7 @@ export default function SimulateModal({ initialSymbol, onClose, onAsk }) {
         </div>
         <div className="sim-form__row">
           <span id="sim-years">Years</span>
-          <div className="seg seg--block" role="group" aria-labelledby="sim-years">
+          <div className="seg seg--block seg--slide" role="group" aria-labelledby="sim-years" style={{ '--n': 6, '--i': [1, 2, 3, 5, 7, 10].indexOf(years) }}>
             {[1, 2, 3, 5, 7, 10].map((n) => (
               <button key={n} type="button" className={years === n ? 'is-active' : ''} aria-pressed={years === n} onClick={() => setYears(n)}>
                 {n}

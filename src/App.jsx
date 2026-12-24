@@ -1,11 +1,15 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import TopBar from './components/shell/TopBar.jsx'
 import Icon from './components/Icon.jsx'
+import PullToRefresh from './components/PullToRefresh.jsx'
+import InstallCard from './components/InstallCard.jsx'
+import { api } from './lib/api.js'
+import { haptic } from './lib/motion.js'
 import { AccountButton, IconRail, MobileDrawer, TabBar } from './components/shell/Nav.jsx'
 import { useAuth } from './lib/auth.jsx'
 import { LogoLoader } from './components/Logos.jsx'
 import { OfflineBanner } from './components/Live.jsx'
-import { navigate, usePath } from './lib/router.js'
+import { navigate, goBack, usePath } from './lib/router.js'
 import { parseRoute, pathFor, stockPath } from './lib/appRoutes.js'
 import Composer from './components/shell/Composer.jsx'
 import PixelField from './components/shell/PixelField.jsx'
@@ -31,6 +35,15 @@ const UpgradeModal = lazy(() => import('./components/modals/InfoModals.jsx').the
 const CommandPalette = lazy(() => import('./components/shell/CommandPalette.jsx'))
 const CookieModal = lazy(() => import('./components/modals/InfoModals.jsx').then((m) => ({ default: m.CookieModal })))
 
+const prefetchScreens = () => {
+  import('./components/views/ScreenerView.jsx')
+  import('./components/views/PortfolioView.jsx')
+  import('./components/views/HistoryView.jsx')
+  import('./components/views/StockView.jsx')
+  import('./components/views/SettingsView.jsx')
+  import('./components/modals/TradeTicket.jsx')
+}
+
 const WIDE = '(min-width: 1200px)'
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl'
 const isTyping = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))
@@ -54,15 +67,25 @@ export default function App() {
   const [focusKey, setFocusKey] = useState(0)
   const toastTimer = useRef(0)
 
-  const notify = useCallback((text) => {
+  const notify = useCallback((text, action) => {
     clearTimeout(toastTimer.current)
     const tone = /fail|couldn|error|not enough|unavailable|isn.t|blocked|denied/i.test(text)
       ? 'error'
       : /added|saved|bought|sold|set|copied|enabled|updated|changed|deleted|removed|reset|on the|thanks/i.test(text)
         ? 'success'
         : 'info'
-    setToast({ text, tone, id: Date.now() })
-    toastTimer.current = setTimeout(() => setToast(null), 2800)
+    setToast({ text, tone, action, id: Date.now() })
+    toastTimer.current = setTimeout(() => setToast(null), action ? 6000 : 2800)
+  }, [])
+
+  const [refreshKey, setRefreshKey] = useState(0)
+  const refresh = useCallback(() => {
+    api.forget()
+    setRefreshKey((n) => n + 1)
+  }, [])
+  useEffect(() => {
+    const t = setTimeout(prefetchScreens, 1500)
+    return () => clearTimeout(t)
   }, [])
 
   const account = useAccount({ notify })
@@ -287,14 +310,15 @@ export default function App() {
         <main className="main" id="main">
           <Suspense fallback={<div className="view-loading"><LogoLoader size={24} label="Loading" /></div>}>
             {view === 'screener' && (
-              <div className="view-scroll">
+              <PullToRefresh onRefresh={refresh}>
                 <ScreenerView
+                  refreshKey={refreshKey}
                   watchlist={watchlist}
                   onToggleWatch={toggleWatch}
                   onAnalyze={analyze}
                   onCompare={(symbols) => ask(`Compare ${symbols.join(', ')} with the S&P 500`, { fresh: true })}
                 />
-              </div>
+              </PullToRefresh>
             )}
             {view === 'settings' && (
               <div className="view-scroll">
@@ -315,8 +339,10 @@ export default function App() {
               </div>
             )}
             {view === 'home' && (
-              <div className="view-scroll">
+              <PullToRefresh onRefresh={refresh}>
                 <HomeView
+                  install={<InstallCard />}
+                  refreshKey={refreshKey}
                   user={user}
                   portfolio={portfolio}
                   alerts={account.alerts}
@@ -328,7 +354,7 @@ export default function App() {
                   onOpen={openModal}
                   onSearch={() => setPalette(true)}
                 />
-              </div>
+              </PullToRefresh>
             )}
             {view === 'stock' && (
               <div className="view-scroll">
@@ -342,7 +368,8 @@ export default function App() {
                   onToggleWatch={toggleWatch}
                   onOpen={openModal}
                   onAnalyze={analyze}
-                  onBack={() => (history.length > 1 ? history.back() : setView('home'))}
+                  onBack={() => (history.length > 1 ? goBack() : setView('home'))}
+                  notify={notify}
                 />
               </div>
             )}
@@ -367,8 +394,10 @@ export default function App() {
                   activeId={chat.active?.id}
                   onOpen={openChat}
                   onDelete={(id) => {
+                    const gone = chat.chats.find((c) => c.id === id)
                     chat.deleteChat(id)
-                    notify('Conversation deleted')
+                    haptic()
+                    notify('Conversation deleted', gone && { label: 'Undo', run: () => chat.setChats((all) => [gone, ...all.filter((c) => c.id !== id)]) })
                   }}
                   onRename={chat.renameChat}
                   onPin={chat.togglePin}
@@ -509,9 +538,20 @@ export default function App() {
       </Suspense>
 
       {toast && (
-        <div className={`toast toast--${toast.tone}`} role="status" key={toast.id}>
+        <div className={`toast toast--${toast.tone} ${toast.action ? 'toast--action' : ''}`} role="status" key={toast.id}>
           <Icon name={toast.tone === 'error' ? 'xCircle' : toast.tone === 'success' ? 'checkCircle' : 'info'} size={17} weight="fill" />
           {toast.text}
+          {toast.action && (
+            <button
+              type="button"
+              onClick={() => {
+                toast.action.run()
+                setToast(null)
+              }}
+            >
+              {toast.action.label}
+            </button>
+          )}
         </div>
       )}
     </div>

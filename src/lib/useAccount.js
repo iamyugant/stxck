@@ -5,6 +5,7 @@ import { uid, usePersistentState } from './storage.js'
 import { fmt } from './format.js'
 import { applyTrade, firedAlerts, freshPortfolio } from './trading.js'
 import { LIMITS } from './validate.js'
+import { showSystemNotification } from './install.js'
 
 export function useAccount({ notify }) {
   const [watchlist, setWatchlist] = usePersistentState('watchlist', ['GOOGL', 'AMZN', 'NVDA'])
@@ -88,6 +89,14 @@ export function useAccount({ notify }) {
   useEffect(() => {
     alertsRef.current = alerts
   }, [alerts])
+  // The icon's badge clears once the app is looked at.
+  useEffect(() => {
+    const clear = () => !document.hidden && navigator.clearAppBadge?.().catch(() => {})
+    clear()
+    document.addEventListener('visibilitychange', clear)
+    return () => document.removeEventListener('visibilitychange', clear)
+  }, [])
+
   useEffect(() => {
     const check = async () => {
       const active = alertsRef.current.filter((a) => !a.triggered)
@@ -108,11 +117,8 @@ export function useAccount({ notify }) {
         push(title, `Now $${fmt(p)}`)
         notify(title)
         if (typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) {
-          try {
-            new Notification(`Stxck: ${title}`, { body: `Now $${fmt(p)}` })
-          } catch {
-            /* notifications unsupported */
-          }
+          showSystemNotification(title, `Now $${fmt(p)}`, a.id)
+          navigator.setAppBadge?.(fired.length).catch(() => {})
         }
       }
     }

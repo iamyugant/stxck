@@ -1,3 +1,4 @@
+import { share } from '../../lib/share.js'
 import { Link } from '../../lib/router.js'
 import { stockPath } from '../../lib/appRoutes.js'
 import { memo, useMemo, useState } from 'react'
@@ -193,6 +194,9 @@ function Feedback({ text, notify }) {
             }
           >
             <Icon name="copy" size={16} />
+          </button>
+          <button className="ghost-btn" aria-label="Share answer" onClick={() => share({ title: 'Stxck', text: text.replace(/\*\*/g, '') }, notify)}>
+            <Icon name="share" size={16} />
           </button>
           <button
             className={`ghost-btn ${vote === 'up' ? 'is-on' : ''}`}

@@ -34,22 +34,23 @@
 2. [Highlights](#highlights)
 3. [Quick start](#quick-start)
 4. [A two-minute tour](#a-two-minute-tour)
-5. [Configuration](#configuration)
-6. [Feature reference](#feature-reference)
-7. [Keyboard shortcuts](#keyboard-shortcuts)
-8. [Tech stack](#tech-stack)
-9. [Architecture](#architecture)
-10. [The AI analyst](#the-ai-analyst)
-11. [API reference](#api-reference)
-12. [Data model and storage](#data-model-and-storage)
-13. [Design system](#design-system)
-14. [Security](#security)
-15. [Testing](#testing)
-16. [Deployment](#deployment)
-17. [Troubleshooting](#troubleshooting)
-18. [Project history (agile log)](#project-history-agile-log)
-19. [Limitations and roadmap](#limitations-and-roadmap)
-20. [Contributing](#contributing)
+5. [Install on your phone](#install-on-your-phone)
+6. [Configuration](#configuration)
+7. [Feature reference](#feature-reference)
+8. [Keyboard shortcuts](#keyboard-shortcuts)
+9. [Tech stack](#tech-stack)
+10. [Architecture](#architecture)
+11. [The AI analyst](#the-ai-analyst)
+12. [API reference](#api-reference)
+13. [Data model and storage](#data-model-and-storage)
+14. [Design system](#design-system)
+15. [Security](#security)
+16. [Testing](#testing)
+17. [Deployment](#deployment)
+18. [Troubleshooting](#troubleshooting)
+19. [Project history (agile log)](#project-history-agile-log)
+20. [Limitations and roadmap](#limitations-and-roadmap)
+21. [Contributing](#contributing)
 
 ---
 
@@ -135,6 +136,26 @@ Create an account, choose your investing style and a starter watchlist, and ask 
 6. **Pick up later.** **History** keeps every chat, grouped by date, filterable by company, pinnable and exportable as Markdown.
 
 ---
+
+## Install on your phone
+
+Stxck is a progressive web app, so it installs from the browser with no app store. It needs an HTTPS address (the Render deployment below, or your own).
+
+- **iPhone or iPad:** open it in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android:** open it in Chrome and tap **Install** on the Home screen card, or in Settings.
+- **Desktop:** use the install button in Chrome's or Edge's address bar.
+
+Installed, it opens full screen and you can:
+
+| Gesture | Does |
+| --- | --- |
+| Drag a sheet down by its header | Close it |
+| Slide the button on an order | Place the paper trade |
+| Swipe a conversation left | Delete it, with Undo |
+| Pull down on Home or Screener | Reload market data |
+| Swipe the side menu left | Close it |
+
+Without a connection the app still opens. Prices and answers come back when you reconnect; nothing from `/api` is cached.
 
 ## Configuration
 

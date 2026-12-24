@@ -6,6 +6,8 @@ import SymbolSearch from '../SymbolSearch.jsx'
 import { api } from '../../lib/api.js'
 import { fmt, fmtQty } from '../../lib/format.js'
 import { checkOrder, cleanDecimal } from '../../lib/validate.js'
+import SlideToConfirm from '../SlideToConfirm.jsx'
+import { useMedia } from '../../lib/useMedia.js'
 
 export default function TradeTicket({ initial, portfolio, onExecute, onClose, onViewPortfolio }) {
   const [filled, setFilled] = useState(null)
@@ -16,6 +18,8 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose, on
   const [quote, setQuote] = useState(null)
   const [noQuote, setNoQuote] = useState('')
   const [error, setError] = useState('')
+  const [tries, setTries] = useState(0)
+  const touch = useMedia('(pointer: coarse)')
 
   useEffect(() => {
     if (!symbol) return
@@ -84,7 +88,10 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose, on
     if (!valid) return
     const res = onExecute({ symbol, side, quantity: shares, price })
     if (res.ok) setFilled({ side, shares, price, total })
-    else setError(res.error)
+    else {
+      setError(res.error)
+      setTries((n) => n + 1) // a fresh slider for the next attempt
+    }
   }
 
   if (filled)
@@ -126,16 +133,26 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose, on
       title="Paper trade"
       subtitle="Simulated order with virtual money. Nothing is sent to a broker."
       onClose={onClose}
-      footer={(close) => (
-        <>
-          <button className="btn btn--ghost" onClick={close}>
-            Cancel
-          </button>
-          <button className={`btn ${side === 'buy' ? 'btn--up' : 'btn--down'}`} disabled={!valid} onClick={submit}>
-            {side === 'buy' ? 'Buy' : 'Sell'} {valid ? fmtQty(shares) : ''} {symbol}
-          </button>
-        </>
-      )}
+      footer={(close) =>
+        touch ? (
+          <SlideToConfirm
+            key={`${side}-${tries}`}
+            tone={side === 'buy' ? 'up' : 'down'}
+            label={`${side === 'buy' ? 'buy' : 'sell'} ${valid ? fmtQty(shares) : ''} ${symbol}`.replace(/ +/g, ' ').trim()}
+            disabled={!valid}
+            onConfirm={submit}
+          />
+        ) : (
+          <>
+            <button className="btn btn--ghost" onClick={close}>
+              Cancel
+            </button>
+            <button className={`btn ${side === 'buy' ? 'btn--up' : 'btn--down'}`} disabled={!valid} onClick={submit}>
+              {side === 'buy' ? 'Buy' : 'Sell'} {valid ? fmtQty(shares) : ''} {symbol}
+            </button>
+          </>
+        )
+      }
     >
       {!symbol ? (
         <SymbolSearch autoFocus onPick={(s) => setSymbol(s)} />
@@ -163,7 +180,7 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose, on
         </div>
       )}
 
-      <div className="seg seg--block" role="group" aria-label="Side">
+      <div className="seg seg--block seg--slide" role="group" aria-label="Side" style={{ '--n': 2, '--i': side === 'buy' ? 0 : 1 }} data-side={side}>
         {['buy', 'sell'].map((s) => (
           <button key={s} aria-pressed={side === s} className={side === s ? `is-active is-${s}` : ''} onClick={() => (setSide(s), setError(''))}>
             {s === 'buy' ? 'Buy' : 'Sell'}

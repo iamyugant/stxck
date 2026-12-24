@@ -36,6 +36,8 @@ app.use((req, res, next) => {
         "font-src 'self' https://api.fontshare.com https://cdn.fontshare.com data:",
         "img-src 'self' data: blob:",
         "connect-src 'self'",
+        "worker-src 'self'",
+        "manifest-src 'self'",
         "frame-ancestors 'self'",
         "base-uri 'self'",
         "form-action 'self'",
@@ -372,7 +374,14 @@ app.use('/api', (err, req, res, next) => {
 
 if (isProd) {
   const dist = path.join(root, 'dist')
-  app.use(express.static(dist, { index: false, maxAge: '1y', immutable: true }))
+  // Only the built files are named by their contents. The rest, the service worker above all, must be rechecked.
+  app.use(
+    express.static(dist, {
+      index: false,
+      setHeaders: (res, file) =>
+        res.setHeader('Cache-Control', file.startsWith(path.join(dist, 'assets') + path.sep) ? 'public, max-age=31536000, immutable' : 'no-cache'),
+    }),
+  )
   app.get('/{*splat}', (req, res) => res.sendFile(path.join(dist, 'index.html'), { maxAge: 0 }))
 } else {
   const { createServer } = await import('vite')

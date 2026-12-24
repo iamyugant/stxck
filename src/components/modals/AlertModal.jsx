@@ -35,7 +35,7 @@ export default function AlertModal({ symbol, price, alerts, onAdd, onRemove, onC
         </>
       )}
     >
-      <div className="seg seg--block" role="group" aria-label="Condition">
+      <div className="seg seg--block seg--slide" role="group" aria-label="Condition" style={{ '--n': 2, '--i': direction === 'above' ? 0 : 1 }}>
         {[
           ['above', 'Rises above'],
           ['below', 'Falls below'],

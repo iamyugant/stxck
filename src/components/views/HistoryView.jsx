@@ -4,6 +4,7 @@ import { textOf } from '../../lib/useChat.js'
 import { downloadChat } from '../../lib/exportChat.js'
 import { EmptyState } from '../States.jsx'
 import { CompanyLogo } from '../Logos.jsx'
+import SwipeRow from '../SwipeRow.jsx'
 
 // The companies a conversation actually showed figures for, taken from its cards.
 function symbolsOf(chat) {
@@ -75,7 +76,7 @@ export default function HistoryView({ chats, activeId, onOpen, onDelete, onRenam
       </header>
       <div className="sym-search sym-search--compact">
         <Icon name="search" size={15} />
-        <input value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} placeholder="Search conversations" aria-label="Search conversations" />
+        <input value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} type="search" enterKeyHint="search" placeholder="Search conversations" aria-label="Search conversations" />
       </div>
       {tickers.length > 1 && (
         <div className="history__filters" role="group" aria-label="Filter by company">
@@ -114,7 +115,7 @@ export default function HistoryView({ chats, activeId, onOpen, onDelete, onRenam
                   {group}
                 </li>
               )}
-              <li className={`${c.id === activeId ? 'is-active' : ''} ${leaving.includes(c.id) ? 'is-leaving' : ''}`}>
+              <SwipeRow className={`${c.id === activeId ? 'is-active' : ''} ${leaving.includes(c.id) ? 'is-leaving' : ''}`} onDelete={() => onDelete(c.id)}>
                 {editing === c.id ? (
                   <form
                     className="history-list__edit"
@@ -151,7 +152,7 @@ export default function HistoryView({ chats, activeId, onOpen, onDelete, onRenam
                     <Icon name="trash" size={15} />
                   </button>
                 </span>
-              </li>
+              </SwipeRow>
             </Fragment>
           )
         })}

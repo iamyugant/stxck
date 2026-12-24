@@ -3,6 +3,8 @@ import Icon from '../Icon.jsx'
 import { Wordmark } from '../Logos.jsx'
 import { avatarHue } from '../../lib/avatarHue.js'
 import { useDismiss } from '../../lib/hooks.js'
+import { useDrag } from '../../lib/useDrag.js'
+import { haptic, project, rubberband, spring } from '../../lib/motion.js'
 
 const NAV_ITEMS = [
   { id: 'new', icon: 'pencil', label: 'New chat' },
@@ -17,7 +19,7 @@ export function TabBar({ active, onSelect }) {
   return (
     <nav className="tabbar" aria-label="Primary">
       {NAV_ITEMS.filter((it) => it.id !== 'new').map((it) => (
-        <button key={it.id} type="button" className={active === it.id ? 'is-active' : ''} aria-current={active === it.id ? 'page' : undefined} onClick={() => onSelect(it.id)}>
+        <button key={it.id} type="button" className={active === it.id ? 'is-active' : ''} aria-current={active === it.id ? 'page' : undefined} onClick={() => (haptic(8), onSelect(it.id))}>
           <Icon name={it.icon} size={22} weight={active === it.id ? 'fill' : 'regular'} />
           {it.label}
         </button>
@@ -83,6 +85,41 @@ export function AccountButton({ user, onSettings, onLogout, onUpgrade }) {
 
 export function MobileDrawer({ open, onClose, user, active, onNav, chats, onOpenChat, onSettings, onLogout }) {
   const panelRef = useRef(null)
+  const x = useRef(0)
+  const stop = useRef(null)
+  const place = (value) => {
+    x.current = value
+    const panel = panelRef.current
+    panel.style.transition = 'none'
+    panel.style.transform = `translateX(${value}px)`
+  }
+  // Put the styles back, so the stylesheet's own open and close take over again.
+  const release = () => {
+    panelRef.current.style.transition = ''
+    panelRef.current.style.transform = ''
+    x.current = 0
+  }
+  useDrag(panelRef, {
+    axis: 'x',
+    enabled: open,
+    onStart: () => stop.current?.(),
+    onMove: (d) => place(d > 0 ? rubberband(d, 120) : d),
+    onEnd: (_, velocity) => {
+      const width = panelRef.current.offsetWidth
+      const away = x.current + project(velocity, 0.99) < -width * 0.5
+      stop.current = spring({
+        from: x.current,
+        to: away ? -width : 0,
+        velocity,
+        response: 0.3,
+        onUpdate: place,
+        onDone: () => {
+          if (away) onClose()
+          requestAnimationFrame(release)
+        },
+      })
+    },
+  })
   useEffect(() => {
     if (!open) return
     const onKey = (e) => e.key === 'Escape' && onClose()

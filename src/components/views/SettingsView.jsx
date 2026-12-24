@@ -6,6 +6,7 @@ import { navigate } from '../../lib/router.js'
 import { downloadFile } from '../../lib/exportChat.js'
 import { Avatar } from '../shell/Nav.jsx'
 import { PasswordField, TextField } from '../auth/Fields.jsx'
+import { useInstall } from '../../lib/install.js'
 import { checkText, LIMITS } from '../../lib/validate.js'
 
 function Section({ id, title, children }) {
@@ -184,9 +185,36 @@ function DeleteAccount() {
   )
 }
 
+function InstallSection() {
+  const { standalone, ios, canPrompt, install } = useInstall()
+  return (
+    <Section id="app" title="App">
+      <Row
+        title={standalone ? 'Installed' : 'Install on this device'}
+        note={
+          standalone
+            ? 'You are using the installed app.'
+            : canPrompt
+              ? 'Opens full screen from your home screen.'
+              : ios
+                ? 'In Safari, tap Share, then Add to Home Screen.'
+                : 'Use your browser’s menu and choose Install or Add to Home Screen.'
+        }
+      >
+        {!standalone && canPrompt && (
+          <button className="btn btn--primary btn--sm" onClick={install}>
+            Install
+          </button>
+        )}
+      </Row>
+    </Section>
+  )
+}
+
 const SECTIONS = [
   ['profile', 'Profile'],
   ['security', 'Security'],
+  ['app', 'App'],
   ['analyst', 'AI analyst'],
   ['notifications', 'Notifications'],
   ['data', 'Your data'],
@@ -256,6 +284,7 @@ export default function SettingsView({ user, onLogout, ai, prefs, setPrefs, onCl
         <div className="set__body">
           {user && <Profile user={user} onLogout={onLogout} notify={notify} />}
           {user && <Security notify={notify} />}
+          <InstallSection />
 
           <Section id="analyst" title="AI analyst">
             <Row

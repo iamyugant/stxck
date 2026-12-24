@@ -1,3 +1,4 @@
+import { share } from '../../lib/share.js'
 import { useEffect, useState } from 'react'
 import Icon from '../Icon.jsx'
 import AnalysisCard, { StatsGrid } from '../chat/AnalysisCard.jsx'
@@ -106,7 +107,7 @@ function Alerts({ alerts, onRemove }) {
   )
 }
 
-export default function StockView({ symbol, alerts, onRemoveAlert, portfolio, watchlist, onToggleWatch, onOpen, onAnalyze, onBack }) {
+export default function StockView({ symbol, alerts, onRemoveAlert, portfolio, watchlist, onToggleWatch, onOpen, onAnalyze, onBack, notify }) {
   // Keyed by symbol in the parent, so every piece of state starts fresh for a new stock.
   const [card, setCard] = useState(undefined)
   const [fund, setFund] = useState(null)
@@ -156,6 +157,13 @@ export default function StockView({ symbol, alerts, onRemoveAlert, portfolio, wa
             </button>
             <button type="button" className="btn btn--ghost btn--lg" onClick={() => onOpen('simulate', { symbol })}>
               <Icon name="bars" size={16} /> Simulate
+            </button>
+            <button
+              type="button"
+              className="btn btn--ghost btn--lg"
+              onClick={() => share({ title: `${symbol} on Stxck`, url: location.href }, notify)}
+            >
+              <Icon name="share" size={16} /> Share
             </button>
           </div>
           <Position portfolio={portfolio} symbol={symbol} onOpen={onOpen} />

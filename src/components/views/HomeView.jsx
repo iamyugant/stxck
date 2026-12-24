@@ -67,7 +67,7 @@ function GettingStarted({ steps }) {
   )
 }
 
-export default function HomeView({ user, portfolio, alerts, chats, watchlist, watchItems, onAsk, onOpenChat, onOpen, onSearch }) {
+export default function HomeView({ user, portfolio, alerts, chats, watchlist, watchItems, onAsk, onOpenChat, onOpen, onSearch, install, refreshKey }) {
   const [market, setMarket] = useState(null)
   const [text, setText] = useState('')
   const { rows, equity, totalPnl, dayPnl } = usePositions(portfolio)
@@ -81,7 +81,7 @@ export default function HomeView({ user, portfolio, alerts, chats, watchlist, wa
       alive = false
       clearInterval(id)
     }
-  }, [])
+  }, [refreshKey])
 
   const first = (user?.name || '').split(' ')[0]
   const active = alerts.filter((a) => !a.triggered)
@@ -115,6 +115,7 @@ export default function HomeView({ user, portfolio, alerts, chats, watchlist, wa
         </div>
       </header>
 
+      {install}
       <GettingStarted
         steps={[
           { label: 'Ask a question', note: 'See the sources behind an answer', icon: 'chat', done: chats.length > 0, run: () => onAsk(`How is ${top} doing this week?`) },

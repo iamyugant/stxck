@@ -43,7 +43,7 @@ function Range({ row }) {
   )
 }
 
-export default function ScreenerView({ watchlist, onToggleWatch, onAnalyze, onCompare }) {
+export default function ScreenerView({ watchlist, onToggleWatch, onAnalyze, onCompare, refreshKey }) {
   const [rows, setRows] = useState(null)
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
@@ -80,7 +80,7 @@ export default function ScreenerView({ watchlist, onToggleWatch, onAnalyze, onCo
     return () => {
       alive = false
     }
-  }, [reload])
+  }, [reload, refreshKey])
 
   const sectors = ['All', ...new Set((rows || []).map((r) => r.sector))]
   const needle = q.trim().toLowerCase()
@@ -118,9 +118,21 @@ export default function ScreenerView({ watchlist, onToggleWatch, onAnalyze, onCo
       </div>
 
       <div className="filters">
+        <label className="screener__sort">
+          <span>Sort by</span>
+          <select value={sort.key} onChange={(e) => setUserSort({ key: e.target.value, dir: ['symbol'].includes(e.target.value) ? 1 : -1 })}>
+            <option value="symbol">Company</option>
+            <option value="price">Price</option>
+            <option value="changePct">Day change</option>
+            <option value="ytdPct">Year to date</option>
+            <option value="volume">Volume</option>
+          </select>
+        </label>
         <div className="sym-search sym-search--compact">
           <Icon name="search" size={15} />
-          <input value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name or ticker" aria-label="Filter" />
+          <input
+              type="search"
+              enterKeyHint="search" value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} placeholder="Filter by name or ticker" aria-label="Filter" />
         </div>
         <div className="chip-row" role="group" aria-label="Sector">
           {sectors.map((s) => (

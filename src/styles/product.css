@@ -1241,3 +1241,434 @@ button.row,
     display: none;
   }
 }
+
+/* -------------------------------------------------------------- touch feel */
+.modal__grab {
+  display: none;
+}
+:where(button, a, summary, label, [role='option']) {
+  touch-action: manipulation;
+}
+/* The finger sees the press the moment it lands. */
+:where(button, .btn, [role='button']):not(:disabled):active {
+  scale: 0.97;
+}
+@media (pointer: coarse) {
+  :where(button, .btn, summary) {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  /* Smaller text in a field makes iOS zoom the page on focus. */
+  input:not([type='checkbox'], [type='radio'], [type='range']),
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+  .ghost-btn {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .chip--btn {
+    min-height: 40px;
+  }
+  .seg button {
+    min-height: 40px;
+  }
+}
+
+/* The selected segment is a thumb that slides to where you tapped. */
+.seg--slide {
+  position: relative;
+  gap: 0;
+}
+.seg--slide::before {
+  content: '';
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  width: calc((100% - 6px) / var(--n));
+  border-radius: var(--r-sm);
+  background: var(--surface-active);
+  transform: translateX(calc(var(--i) * 100%));
+  transition:
+    transform var(--dur-2) cubic-bezier(0.32, 0.72, 0, 1),
+    background-color var(--dur-2);
+}
+.seg--slide[data-side='buy']::before {
+  background: var(--up-soft);
+}
+.seg--slide[data-side='sell']::before {
+  background: var(--down-soft);
+}
+.seg--slide button {
+  position: relative;
+}
+.seg--slide button.is-active,
+.seg--slide button.is-active.is-buy,
+.seg--slide button.is-active.is-sell {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Slide to confirm */
+.slide {
+  position: relative;
+  flex: 1;
+  height: 56px;
+  overflow: hidden;
+  border-radius: var(--r-full);
+  border: 1px solid var(--line-2);
+  touch-action: none;
+  --x: 0px;
+  --p: 0;
+}
+.slide:active {
+  scale: 1;
+}
+.slide--up {
+  background: var(--up-soft);
+  color: var(--up);
+}
+.slide--down {
+  background: var(--down-soft);
+  color: var(--down);
+}
+.slide:disabled {
+  opacity: 0.5;
+}
+.slide__label {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 56px;
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: calc(1 - var(--p));
+}
+.slide__knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: currentColor;
+  transform: translateX(var(--x));
+}
+.slide__knob svg {
+  color: var(--bg);
+}
+
+/* Swipe to delete */
+.history-list li.swipe {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.swipe > :not(.swipe__under) {
+  transform: translateX(var(--swipe, 0px));
+}
+.swipe__under {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  visibility: hidden;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  padding-right: var(--s-4);
+  background: var(--down-soft);
+  color: var(--down);
+  font-size: var(--fs-small);
+  font-weight: 500;
+  clip-path: inset(0 0 0 calc(100% + var(--swipe, 0px)));
+}
+.swipe.is-swiping .swipe__under {
+  visibility: visible;
+}
+
+.toast--action {
+  animation: toast-stay 6s var(--ease) both;
+}
+.toast--action button {
+  margin: -8px -8px -8px var(--s-2);
+  padding: 8px;
+  color: var(--blue-700, #0b63c4);
+  font-weight: 700;
+}
+@keyframes toast-stay {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  3%,
+  95% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+/* Pull to refresh */
+.ptr {
+  position: relative;
+  overscroll-behavior-y: contain;
+}
+.ptr__mark {
+  position: absolute;
+  top: -36px;
+  left: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--overlay);
+  box-shadow: var(--shadow-overlay);
+  opacity: 0;
+  transform: translate(-50%, 0);
+  pointer-events: none;
+}
+.ptr__mark > * {
+  animation-play-state: paused;
+}
+.ptr__mark.is-loading > * {
+  animation-play-state: running;
+}
+
+/* Install offer */
+.install {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  padding: var(--s-3);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  background: var(--surface);
+}
+.install img {
+  border-radius: var(--r-md);
+}
+.install div {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.install span {
+  font-size: var(--fs-caption);
+  color: var(--text-3);
+}
+@media (min-width: 901px) {
+  .install {
+    display: none;
+  }
+}
+
+/* The system's own picker stands in for the column headings that don't fit a phone. */
+.screener__sort {
+  display: none;
+}
+@media (max-width: 900px) {
+  .screener__sort {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+    font-size: var(--fs-small);
+    color: var(--text-3);
+  }
+  .screener__sort select {
+    flex: 1;
+    max-width: 220px;
+    min-height: 40px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--line-2);
+    border-radius: var(--r-md);
+    background: var(--bg-sunken);
+    color: var(--text-1);
+  }
+}
+
+/* -------------------------------------------------------- screen transitions */
+/* The bars stay put while the screen between them changes. */
+.tabbar {
+  view-transition-name: tabbar;
+}
+.topbar {
+  view-transition-name: topbar;
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 160ms;
+}
+[data-nav='push']::view-transition-old(root) {
+  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both nav-under;
+}
+[data-nav='push']::view-transition-new(root) {
+  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both nav-over;
+  mix-blend-mode: normal;
+}
+[data-nav='pop']::view-transition-old(root) {
+  z-index: 2;
+  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both nav-over reverse;
+  mix-blend-mode: normal;
+}
+[data-nav='pop']::view-transition-new(root) {
+  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both nav-under reverse;
+}
+@keyframes nav-over {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes nav-under {
+  to {
+    transform: translateX(-24%);
+    opacity: 0.5;
+  }
+}
+
+/* Things that arrive, arrive: added alerts, new holdings, an empty screen. */
+.alert-list li,
+.alert-rows li,
+.empty-state {
+  transition:
+    opacity var(--dur-3) var(--ease),
+    transform var(--dur-3) var(--ease);
+}
+@starting-style {
+  .alert-list li,
+  .alert-rows li,
+  .empty-state {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (max-width: 640px) {
+  .modal__head {
+    position: relative;
+    padding-top: var(--s-6);
+    touch-action: none;
+    cursor: grab;
+  }
+  .modal__grab {
+    display: block;
+    position: absolute;
+    top: 8px;
+    left: 50%;
+    width: 36px;
+    height: 5px;
+    margin-left: -18px;
+    border-radius: var(--r-full);
+    background: var(--line-3);
+  }
+  /* A sheet comes up from the edge it is dismissed to. */
+  .modal {
+    animation: sheet-in 380ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .modal-scrim.is-closing .modal {
+    transform: translateY(100%);
+  }
+}
+@keyframes sheet-in {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .seg--slide::before {
+    transition: none;
+  }
+  .modal {
+    animation-name: fade;
+  }
+  .alert-list li,
+  .alert-rows li,
+  .empty-state {
+    transition-property: opacity;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .modal-scrim,
+  .cmdk-scrim {
+    backdrop-filter: none;
+  }
+}
+
+/* Sideways drags belong to the drawer; up and down still scrolls. */
+.drawer__panel,
+.drawer__panel * {
+  touch-action: pan-y;
+}
+
+/* ------------------------------------------------- notches and tight screens */
+.app-window {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+.auth,
+.splash {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.offline {
+  margin-top: env(safe-area-inset-top);
+}
+.model-switch,
+.tool-btn {
+  white-space: nowrap;
+}
+/* A phone on its side: the rail scrolls rather than losing its last buttons. */
+@media (max-height: 500px) {
+  .icon-rail {
+    justify-content: flex-start;
+    gap: var(--s-3);
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 640px) {
+  .screener .chip-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-inline: calc(var(--s-4) * -1);
+    padding-inline: var(--s-4);
+  }
+  .screener .chip-row > * {
+    flex: none;
+  }
+  /* Clear of the tab bar, where the thumb is. */
+  .toast {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+    white-space: nowrap;
+    max-width: calc(100% - 24px);
+  }
+}
+.comp-btn {
+  white-space: nowrap;
+}
+.topbar > .icon-btn {
+  flex: none;
+}
+@media (max-width: 360px) {
+  .topbar {
+    gap: var(--s-2);
+    padding-inline: var(--s-3);
+  }
+  .topbar__logo {
+    width: 32px;
+  }
+}
