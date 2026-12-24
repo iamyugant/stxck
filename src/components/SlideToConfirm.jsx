@@ -11,6 +11,7 @@ export default function SlideToConfirm({ label, tone = 'up', disabled, onConfirm
   const [done, setDone] = useState(false)
   const travel = () => track.current.clientWidth - 56
   const place = (value) => {
+    if (!track.current) return
     x.current = value
     track.current.style.setProperty('--x', `${value}px`)
     track.current.style.setProperty('--p', Math.min(1, Math.max(0, value / travel())))

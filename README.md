@@ -151,7 +151,6 @@ Installed, it opens full screen and you can:
 | --- | --- |
 | Drag a sheet down by its header | Close it |
 | Slide the button on an order | Place the paper trade |
-| Swipe a conversation left | Delete it, with Undo |
 | Pull down on Home or Screener | Reload market data |
 | Swipe the side menu left | Close it |
 
@@ -281,7 +280,7 @@ src/
   components/
                 Icon · Logos (mark, loader, company logos) · States (Notice, EmptyState, Skeleton, Spinner)
                 Live (Flash, MarketStatus, OfflineBanner) · Modal · Sparkline · SymbolSearch · ErrorBoundary
-    shell/      TopBar · Nav (sidebar, phone tab bar, account menu, drawer) · Composer · CommandPalette · PixelField
+    shell/      TopBar · Nav (sidebar, account menu, drawer) · Composer · CommandPalette · PixelField
     chat/       Hero · Messages · AnalysisCard (with price chart) · Cards (compare, fundamentals, sim, market)
     rails/      InsightRail (with AI trend card) · SummaryRail · WatchlistCard · SectorList
     views/      Home · Stock · Screener · Portfolio · History

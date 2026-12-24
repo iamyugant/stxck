@@ -4,7 +4,7 @@ import { Wordmark } from '../Logos.jsx'
 import { avatarHue } from '../../lib/avatarHue.js'
 import { useDismiss } from '../../lib/hooks.js'
 import { useDrag } from '../../lib/useDrag.js'
-import { haptic, project, rubberband, spring } from '../../lib/motion.js'
+import { project, rubberband, spring } from '../../lib/motion.js'
 
 const NAV_ITEMS = [
   { id: 'new', icon: 'pencil', label: 'New chat' },
@@ -14,19 +14,6 @@ const NAV_ITEMS = [
   { id: 'portfolio', icon: 'briefcase', label: 'Portfolio' },
   { id: 'history', icon: 'clock', label: 'History' },
 ]
-
-export function TabBar({ active, onSelect }) {
-  return (
-    <nav className="tabbar" aria-label="Primary">
-      {NAV_ITEMS.filter((it) => it.id !== 'new').map((it) => (
-        <button key={it.id} type="button" className={active === it.id ? 'is-active' : ''} aria-current={active === it.id ? 'page' : undefined} onClick={() => (haptic(8), onSelect(it.id))}>
-          <Icon name={it.icon} size={22} weight={active === it.id ? 'fill' : 'regular'} />
-          {it.label}
-        </button>
-      ))}
-    </nav>
-  )
-}
 
 function initials(name = '') {
   const parts = name.trim().split(/\s+/).filter(Boolean)

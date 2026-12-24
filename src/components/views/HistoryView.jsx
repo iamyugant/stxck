@@ -4,7 +4,6 @@ import { textOf } from '../../lib/useChat.js'
 import { downloadChat } from '../../lib/exportChat.js'
 import { EmptyState } from '../States.jsx'
 import { CompanyLogo } from '../Logos.jsx'
-import SwipeRow from '../SwipeRow.jsx'
 
 // The companies a conversation actually showed figures for, taken from its cards.
 function symbolsOf(chat) {
@@ -115,7 +114,7 @@ export default function HistoryView({ chats, activeId, onOpen, onDelete, onRenam
                   {group}
                 </li>
               )}
-              <SwipeRow className={`${c.id === activeId ? 'is-active' : ''} ${leaving.includes(c.id) ? 'is-leaving' : ''}`} onDelete={() => onDelete(c.id)}>
+              <li className={`${c.id === activeId ? 'is-active' : ''} ${leaving.includes(c.id) ? 'is-leaving' : ''}`}>
                 {editing === c.id ? (
                   <form
                     className="history-list__edit"
@@ -152,7 +151,7 @@ export default function HistoryView({ chats, activeId, onOpen, onDelete, onRenam
                     <Icon name="trash" size={15} />
                   </button>
                 </span>
-              </SwipeRow>
+              </li>
             </Fragment>
           )
         })}

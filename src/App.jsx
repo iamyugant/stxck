@@ -5,11 +5,11 @@ import PullToRefresh from './components/PullToRefresh.jsx'
 import InstallCard from './components/InstallCard.jsx'
 import { api } from './lib/api.js'
 import { haptic } from './lib/motion.js'
-import { AccountButton, IconRail, MobileDrawer, TabBar } from './components/shell/Nav.jsx'
+import { AccountButton, IconRail, MobileDrawer } from './components/shell/Nav.jsx'
 import { useAuth } from './lib/auth.jsx'
 import { LogoLoader } from './components/Logos.jsx'
 import { OfflineBanner } from './components/Live.jsx'
-import { navigate, goBack, usePath } from './lib/router.js'
+import { navigate, usePath } from './lib/router.js'
 import { parseRoute, pathFor, stockPath } from './lib/appRoutes.js'
 import Composer from './components/shell/Composer.jsx'
 import PixelField from './components/shell/PixelField.jsx'
@@ -368,7 +368,7 @@ export default function App() {
                   onToggleWatch={toggleWatch}
                   onOpen={openModal}
                   onAnalyze={analyze}
-                  onBack={() => (history.length > 1 ? goBack() : setView('home'))}
+                  onBack={() => (history.length > 1 ? history.back() : setView('home'))}
                   notify={notify}
                 />
               </div>
@@ -482,7 +482,6 @@ export default function App() {
             )}
           </div>
         </aside>
-        <TabBar active={navActive} onSelect={onNav} />
         {railShown && <button className="rail-scrim" aria-label="Close panel" onClick={() => setRailOpen(false)} />}
       </div>
 

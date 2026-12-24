@@ -42,46 +42,6 @@
   }
 }
 
-/* ---------------------------------------------------------- phone tab bar */
-.tabbar {
-  display: none;
-}
-@media (max-width: 760px) {
-  .app-window,
-  .app-window.rail-closed {
-    grid-template-rows: 56px minmax(0, 1fr) auto;
-    grid-template-areas:
-      'top top top'
-      'nav main rail'
-      'tabs tabs tabs';
-  }
-  .tabbar {
-    grid-area: tabs;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    padding: var(--s-1) var(--s-2) calc(var(--s-1) + env(safe-area-inset-bottom));
-    border-top: 1px solid var(--line);
-    background: var(--bg);
-  }
-  .tabbar button {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--s-1);
-    min-height: 52px;
-    padding-top: var(--s-2);
-    font-size: var(--fs-micro);
-    color: var(--text-3);
-    transition: color var(--dur-1), transform var(--dur-1) var(--ease);
-  }
-  .tabbar button.is-active {
-    color: var(--action-text);
-  }
-  .tabbar button:active {
-    transform: scale(0.94);
-  }
-}
-
 /* ----------------------------------------------------------------- panels */
 .panel {
   min-width: 0;
@@ -1372,34 +1332,6 @@ button.row,
   color: var(--bg);
 }
 
-/* Swipe to delete */
-.history-list li.swipe {
-  position: relative;
-  overflow: hidden;
-  touch-action: pan-y;
-}
-.swipe > :not(.swipe__under) {
-  transform: translateX(var(--swipe, 0px));
-}
-.swipe__under {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  visibility: hidden;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 6px;
-  padding-right: var(--s-4);
-  background: var(--down-soft);
-  color: var(--down);
-  font-size: var(--fs-small);
-  font-weight: 500;
-  clip-path: inset(0 0 0 calc(100% + var(--swipe, 0px)));
-}
-.swipe.is-swiping .swipe__under {
-  visibility: visible;
-}
-
 .toast--action {
   animation: toast-stay 6s var(--ease) both;
 }
@@ -1507,45 +1439,6 @@ button.row,
   }
 }
 
-/* -------------------------------------------------------- screen transitions */
-/* The bars stay put while the screen between them changes. */
-.tabbar {
-  view-transition-name: tabbar;
-}
-.topbar {
-  view-transition-name: topbar;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 160ms;
-}
-[data-nav='push']::view-transition-old(root) {
-  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both nav-under;
-}
-[data-nav='push']::view-transition-new(root) {
-  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both nav-over;
-  mix-blend-mode: normal;
-}
-[data-nav='pop']::view-transition-old(root) {
-  z-index: 2;
-  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both nav-over reverse;
-  mix-blend-mode: normal;
-}
-[data-nav='pop']::view-transition-new(root) {
-  animation: 320ms cubic-bezier(0.32, 0.72, 0, 1) both nav-under reverse;
-}
-@keyframes nav-over {
-  from {
-    transform: translateX(100%);
-  }
-}
-@keyframes nav-under {
-  to {
-    transform: translateX(-24%);
-    opacity: 0.5;
-  }
-}
-
 /* Things that arrive, arrive: added alerts, new holdings, an empty screen. */
 .alert-list li,
 .alert-rows li,
@@ -1648,19 +1541,9 @@ button.row,
   }
 }
 @media (max-width: 640px) {
-  .screener .chip-row {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin-inline: calc(var(--s-4) * -1);
-    padding-inline: var(--s-4);
-  }
-  .screener .chip-row > * {
-    flex: none;
-  }
-  /* Clear of the tab bar, where the thumb is. */
+  /* Low on the screen, clear of the home indicator. */
   .toast {
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    bottom: calc(16px + env(safe-area-inset-bottom));
     white-space: nowrap;
     max-width: calc(100% - 24px);
   }
@@ -1688,4 +1571,171 @@ button.row,
 .drawer__recent,
 .rail__panel {
   overscroll-behavior: contain;
+}
+
+/* ----------------------------------------------- the phone screen stays put */
+/* The header is taller by the height of the notch or Dynamic Island, not squeezed by it. */
+.app-window,
+.app-window.rail-closed {
+  grid-template-rows: calc(56px + env(safe-area-inset-top)) minmax(0, 1fr);
+}
+/* Screens scroll up and down only. */
+html,
+body {
+  overflow-x: clip;
+}
+.view-scroll,
+.thread,
+.modal__body,
+.welcome,
+.auth {
+  overflow-x: hidden;
+}
+@media (max-width: 760px) {
+  .main {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+@media (max-width: 640px) {
+  .set__nav {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  .screener__views {
+    flex-wrap: wrap;
+    column-gap: var(--s-4);
+    overflow: visible;
+  }
+  .screener .chip-row {
+    display: none; /* the sector picker next to Sort by does this on a phone */
+  }
+  .screener__table :is(th, td) {
+    padding-inline: var(--s-1);
+  }
+  .screener__table .cell-id__name {
+    max-width: 84px;
+  }
+  .screener__table .pill {
+    min-width: 0;
+  }
+  .table-wrap {
+    overflow-x: hidden;
+  }
+  .tf-chips {
+    gap: 0;
+    min-width: 0;
+  }
+  .tf-chip {
+    min-width: 0;
+    padding-inline: 5px;
+  }
+
+  /* Onboarding and sign-up fit on one screen. */
+  .welcome {
+    height: 100dvh;
+    overflow-y: auto;
+    padding-bottom: calc(var(--s-4) + env(safe-area-inset-bottom));
+  }
+  .welcome__card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: var(--s-5) 0 0;
+  }
+  .welcome__card > section {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .welcome__progress {
+    margin-bottom: var(--s-4);
+  }
+  .welcome__title {
+    font-size: 24px;
+  }
+  .welcome__sub {
+    margin: var(--s-2) 0 var(--s-4);
+    font-size: var(--fs-body);
+  }
+  .welcome__actions {
+    margin-top: auto;
+    padding-top: var(--s-4);
+  }
+  .style-grid {
+    gap: var(--s-2);
+  }
+  .style-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--s-3);
+    row-gap: 0;
+    padding: var(--s-3) 44px var(--s-3) var(--s-3);
+  }
+  .style-card__icon {
+    grid-row: span 2;
+    margin: 0;
+  }
+  .style-card__check {
+    top: calc(50% - 10px);
+  }
+  .auth__main {
+    padding-top: calc(var(--s-3) + env(safe-area-inset-top));
+    padding-bottom: calc(var(--s-3) + env(safe-area-inset-bottom));
+  }
+  .auth__card {
+    padding: var(--s-5) 0 0;
+  }
+  .auth__title {
+    font-size: 24px;
+  }
+  .auth__sub {
+    margin: var(--s-1) 0 var(--s-4);
+    font-size: var(--fs-body);
+  }
+  .auth__switch {
+    margin-top: var(--s-3);
+  }
+}
+@media (min-width: 641px) {
+  .screener__sector {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  /* The agreement above the button already says this. */
+  .auth__legal {
+    display: none;
+  }
+}
+@media (max-width: 640px) and (max-height: 740px) {
+  .auth__sub {
+    display: none;
+  }
+  .auth__title {
+    margin-bottom: var(--s-3);
+  }
+  .auth .af__input {
+    height: 44px;
+  }
+  .auth .seg,
+  .auth__card > nav {
+    margin-bottom: var(--s-3);
+  }
+}
+@media (max-width: 640px) {
+  .auth__card {
+    padding-top: var(--s-2);
+  }
+}
+@media (max-width: 640px) {
+  .auth__main {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  /* A tall sheet stops below the Dynamic Island. */
+  .modal {
+    max-height: calc(100dvh - env(safe-area-inset-top) - var(--s-2));
+  }
 }

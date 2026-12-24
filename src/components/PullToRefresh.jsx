@@ -15,11 +15,13 @@ export default function PullToRefresh({ onRefresh, children }) {
   useEffect(() => {
     const el = scroller.current
     let from = null
+    let side = 0
     let pulled = 0
     let armed = false
     let stop = () => {}
     let timer = 0
     const place = (y) => {
+      if (!mark.current) return
       pulled = y
       mark.current.style.transform = `translate(-50%, ${y}px)`
       mark.current.style.opacity = Math.min(1, y / TRIGGER)
@@ -27,12 +29,14 @@ export default function PullToRefresh({ onRefresh, children }) {
     const start = (e) => {
       stop()
       from = el.scrollTop <= 0 && e.touches.length === 1 ? e.touches[0].clientY : null
+      side = e.touches[0].clientX
       armed = false
     }
     const move = (e) => {
       if (from == null) return
       const d = e.touches[0].clientY - from
       if (d <= 0 || el.scrollTop > 0) return place(0)
+      if (!pulled && (d < 8 || Math.abs(e.touches[0].clientX - side) > d)) return
       e.preventDefault()
       place(rubberband(d, 220))
       if (pulled >= TRIGGER !== armed) {
@@ -43,6 +47,7 @@ export default function PullToRefresh({ onRefresh, children }) {
     const end = () => {
       if (from == null) return
       from = null
+      if (!pulled) return // a tap, not a pull
       const back = () => (stop = spring({ from: pulled, to: 0, onUpdate: place }))
       if (!armed) return back()
       mark.current.classList.add('is-loading')

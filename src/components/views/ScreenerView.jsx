@@ -118,6 +118,16 @@ export default function ScreenerView({ watchlist, onToggleWatch, onAnalyze, onCo
       </div>
 
       <div className="filters">
+        <label className="screener__sort screener__sector">
+          <span>Sector</span>
+          <select value={sector} onChange={(e) => go({ sector: e.target.value })}>
+            {sectors.map((s) => (
+              <option key={s} value={s}>
+                {s}
+              </option>
+            ))}
+          </select>
+        </label>
         <label className="screener__sort">
           <span>Sort by</span>
           <select value={sort.key} onChange={(e) => setUserSort({ key: e.target.value, dir: ['symbol'].includes(e.target.value) ? 1 : -1 })}>
