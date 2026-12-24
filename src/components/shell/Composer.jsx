@@ -145,6 +145,7 @@ export default function Composer({ onSend, onStop, busy, deep, onDeep, web, onWe
         <textarea
           ref={areaRef}
           className="composer__input"
+          enterKeyHint="send"
           rows={2}
           value={text}
           placeholder={listening ? 'Listening…' : 'Ask about a stock or the market'}

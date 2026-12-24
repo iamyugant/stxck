@@ -101,7 +101,7 @@ export default function HomeView({ user, portfolio, alerts, chats, watchlist, wa
         </h1>
         <form className="home__ask" onSubmit={submit}>
           <Icon name="chat" size={20} />
-          <input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} placeholder="Ask about any stock" aria-label="Ask Stxck" />
+          <input value={text} onChange={(e) => setText(e.target.value)} maxLength={2000} enterKeyHint="send" placeholder="Ask about any stock" aria-label="Ask Stxck" />
           <button type="submit" className="btn btn--primary btn--sm" disabled={!text.trim()}>
             Ask
           </button>

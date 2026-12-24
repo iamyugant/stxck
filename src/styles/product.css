@@ -35,8 +35,10 @@
   .icon-rail .rail-btn__label {
     display: inline;
   }
-  .icon-rail [data-tip]:hover::after {
-    content: none;
+  @media (hover: hover) and (pointer: fine) {
+    .icon-rail [data-tip]:hover::after {
+      content: none;
+    }
   }
 }
 
@@ -842,8 +844,10 @@ button.row,
   text-decoration: none;
   transition: background-color var(--dur-1), color var(--dur-1);
 }
-.auth__tabs a:hover {
-  color: var(--text-1);
+@media (hover: hover) and (pointer: fine) {
+  .auth__tabs a:hover {
+    color: var(--text-1);
+  }
 }
 .auth__tabs a[aria-current] {
   background: var(--surface-raised);
@@ -912,8 +916,10 @@ button.row,
   padding: var(--s-5) 8px var(--s-2);
   border-radius: 0;
 }
-.history-list li:not(.history-list__group):hover {
-  background: var(--surface);
+@media (hover: hover) and (pointer: fine) {
+  .history-list li:not(.history-list__group):hover {
+    background: var(--surface);
+  }
 }
 .history-list__open {
   display: grid;
@@ -962,9 +968,11 @@ button.row,
   color: var(--text-3);
   white-space: nowrap;
 }
-.set__nav button:hover {
-  background: var(--surface);
-  color: var(--text-1);
+@media (hover: hover) and (pointer: fine) {
+  .set__nav button:hover {
+    background: var(--surface);
+    color: var(--text-1);
+  }
 }
 .set__body {
   display: flex;
@@ -1671,4 +1679,13 @@ button.row,
   .topbar__logo {
     width: 32px;
   }
+}
+
+/* A list that reaches its end keeps the swipe to itself. */
+.thread,
+.view-scroll,
+.modal__body,
+.drawer__recent,
+.rail__panel {
+  overscroll-behavior: contain;
 }

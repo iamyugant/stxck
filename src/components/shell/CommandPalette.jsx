@@ -69,6 +69,9 @@ export default function CommandPalette({ onClose, actions, chats, onAsk, onTicke
             autoFocus
             maxLength={500}
             value={q}
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="search"
             placeholder="Search tickers, pages and chats, or ask Stxck"
             aria-label="Command"
             aria-controls="cmdk-list"

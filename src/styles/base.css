@@ -213,32 +213,40 @@ code {
   color: var(--action-ink);
   font-weight: 500;
 }
-.btn--primary:not(:disabled):hover {
-  background: var(--action-hover);
+@media (hover: hover) and (pointer: fine) {
+  .btn--primary:not(:disabled):hover {
+    background: var(--action-hover);
+  }
 }
 .btn--ghost {
   background: var(--surface-raised);
   border-color: var(--line-2);
   color: var(--text-1);
 }
-.btn--ghost:not(:disabled):hover {
-  background: var(--surface-hover);
-  border-color: var(--line-3);
+@media (hover: hover) and (pointer: fine) {
+  .btn--ghost:not(:disabled):hover {
+    background: var(--surface-hover);
+    border-color: var(--line-3);
+  }
 }
 .btn--quiet {
   color: var(--text-2);
 }
-.btn--quiet:not(:disabled):hover {
-  color: var(--text-1);
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .btn--quiet:not(:disabled):hover {
+    color: var(--text-1);
+    background: var(--surface-2);
+  }
 }
 .btn--danger {
   background: transparent;
   border-color: rgba(255, 107, 53, 0.35);
   color: var(--down);
 }
-.btn--danger:not(:disabled):hover {
-  background: var(--down-soft);
+@media (hover: hover) and (pointer: fine) {
+  .btn--danger:not(:disabled):hover {
+    background: var(--down-soft);
+  }
 }
 .btn--up {
   background: var(--up);
@@ -268,9 +276,11 @@ code {
   color: var(--text-2);
   transition: background var(--dur-1), color var(--dur-1);
 }
-.icon-btn:hover {
-  background: var(--surface-3);
-  color: var(--text-1);
+@media (hover: hover) and (pointer: fine) {
+  .icon-btn:hover {
+    background: var(--surface-3);
+    color: var(--text-1);
+  }
 }
 .icon-btn.is-active {
   color: var(--text-1);
@@ -296,9 +306,11 @@ code {
   color: var(--text-3);
   transition: background var(--dur-1), color var(--dur-1);
 }
-.ghost-btn:hover {
-  color: var(--text-1);
-  background: var(--surface-2);
+@media (hover: hover) and (pointer: fine) {
+  .ghost-btn:hover {
+    color: var(--text-1);
+    background: var(--surface-2);
+  }
 }
 .ghost-btn.is-on {
   color: var(--text-1);
@@ -312,9 +324,11 @@ code {
   text-underline-offset: 3px;
   transition: color var(--dur-1), text-decoration-color var(--dur-1);
 }
-.link-btn:hover {
-  color: var(--text-1);
-  text-decoration-color: var(--text-2);
+@media (hover: hover) and (pointer: fine) {
+  .link-btn:hover {
+    color: var(--text-1);
+    text-decoration-color: var(--text-2);
+  }
 }
 .link {
   color: var(--text-2);
@@ -322,8 +336,10 @@ code {
   text-decoration-color: var(--line-3);
   text-underline-offset: 3px;
 }
-.link:hover {
-  color: var(--text-1);
+@media (hover: hover) and (pointer: fine) {
+  .link:hover {
+    color: var(--text-1);
+  }
 }
 
 /* ----------------------------------------------------------- chips / tags */
@@ -348,9 +364,11 @@ code {
   font-size: var(--fs-small);
   transition: background var(--dur-1), color var(--dur-1), border-color var(--dur-1);
 }
-.chip--btn:hover:not(:disabled) {
-  color: var(--text-1);
-  border-color: var(--line-3);
+@media (hover: hover) and (pointer: fine) {
+  .chip--btn:hover:not(:disabled) {
+    color: var(--text-1);
+    border-color: var(--line-3);
+  }
 }
 .chip--btn.is-active {
   background: var(--action-soft);
@@ -412,8 +430,10 @@ code {
   text-align: left;
   transition: border-color var(--dur-1), box-shadow var(--dur-1);
 }
-.input:hover {
-  border-color: var(--line-3);
+@media (hover: hover) and (pointer: fine) {
+  .input:hover {
+    border-color: var(--line-3);
+  }
 }
 .input:focus {
   outline: none;
@@ -426,9 +446,13 @@ code {
   justify-content: space-between;
   font-weight: 500;
 }
-.input--error,
-.input--error:hover {
+.input--error {
   border-color: var(--down);
+}
+@media (hover: hover) and (pointer: fine) {
+  .input--error:hover {
+    border-color: var(--down);
+  }
 }
 .input--error:focus {
   border-color: var(--down);
@@ -486,8 +510,10 @@ code {
   color: var(--text-3);
   transition: background var(--dur-1), color var(--dur-1);
 }
-.seg button:hover {
-  color: var(--text-1);
+@media (hover: hover) and (pointer: fine) {
+  .seg button:hover {
+    color: var(--text-1);
+  }
 }
 .seg button.is-active {
   background: var(--surface-active);
@@ -666,8 +692,10 @@ code {
   cursor: pointer;
   transition: background var(--dur-1);
 }
-.data-table tr.clickable:hover {
-  background: rgba(255, 255, 255, 0.02);
+@media (hover: hover) and (pointer: fine) {
+  .data-table tr.clickable:hover {
+    background: rgba(255, 255, 255, 0.02);
+  }
 }
 .sort-btn {
   display: inline-flex;
@@ -677,8 +705,10 @@ code {
   font-weight: inherit;
   color: inherit;
 }
-.sort-btn:hover {
-  color: var(--text-1);
+@media (hover: hover) and (pointer: fine) {
+  .sort-btn:hover {
+    color: var(--text-1);
+  }
 }
 .cell-id {
   display: flex;
@@ -764,10 +794,15 @@ code {
   color: var(--text-1);
   transition: background var(--dur-1);
 }
-.popover__item:hover,
 .popover__item:focus-visible {
   background: var(--surface-3);
   outline: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .popover__item:hover {
+    background: var(--surface-3);
+    outline: none;
+  }
 }
 .popover__item--icon span {
   display: inline-flex;
@@ -803,22 +838,24 @@ code {
 [data-tip] {
   position: relative;
 }
-[data-tip]:hover::after {
-  content: attr(data-tip);
-  position: absolute;
-  left: calc(100% + 10px);
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 60;
-  white-space: nowrap;
-  padding: 5px 8px;
-  border-radius: var(--r-sm);
-  background: var(--gray-100);
-  color: var(--text-inverse);
-  font-size: var(--fs-caption);
-  font-weight: 500;
-  pointer-events: none;
-  animation: fade var(--dur-2) var(--ease) 250ms both;
+@media (hover: hover) and (pointer: fine) {
+  [data-tip]:hover::after {
+    content: attr(data-tip);
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 60;
+    white-space: nowrap;
+    padding: 5px 8px;
+    border-radius: var(--r-sm);
+    background: var(--gray-100);
+    color: var(--text-inverse);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    pointer-events: none;
+    animation: fade var(--dur-2) var(--ease) 250ms both;
+  }
 }
 
 /* ----------------------------------------------------------------- modal */
@@ -1244,8 +1281,10 @@ code {
   .modal__foot .btn {
     flex: 1;
   }
-  [data-tip]:hover::after {
-    display: none;
+  @media (hover: hover) and (pointer: fine) {
+    [data-tip]:hover::after {
+      display: none;
+    }
   }
 }
 @keyframes sheet-in {

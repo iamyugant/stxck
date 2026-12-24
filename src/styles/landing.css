@@ -10,6 +10,7 @@
 /* One container and twelve columns, so left edges line up from the nav to the footer. */
 .site {
   min-height: 100vh;
+  min-height: 100svh;
   background: var(--bg);
   overflow-x: clip;
 }
@@ -56,8 +57,10 @@
   white-space: nowrap;
   transition: color var(--dur-1);
 }
-.site-nav__links a:hover {
-  color: var(--text-1);
+@media (hover: hover) and (pointer: fine) {
+  .site-nav__links a:hover {
+    color: var(--text-1);
+  }
 }
 .site-nav__cta {
   margin-left: auto;
@@ -154,9 +157,11 @@
   border: 1px solid var(--line-2);
   transition: color var(--dur-1), border-color var(--dur-1);
 }
-.tape__pause:hover {
-  color: var(--text-1);
-  border-color: var(--line-3);
+@media (hover: hover) and (pointer: fine) {
+  .tape__pause:hover {
+    color: var(--text-1);
+    border-color: var(--line-3);
+  }
 }
 @keyframes tape {
   to {
@@ -823,8 +828,10 @@
   text-decoration: none;
   white-space: nowrap;
 }
-.site-foot__cols a:hover {
-  color: var(--text-1);
+@media (hover: hover) and (pointer: fine) {
+  .site-foot__cols a:hover {
+    color: var(--text-1);
+  }
 }
 .site-foot__legal {
   max-width: var(--lp-container);
