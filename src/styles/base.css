@@ -727,11 +727,13 @@ code {
   border-radius: var(--r-lg);
   background: var(--overlay);
   box-shadow: var(--shadow-pop);
+  transform-origin: top left;
   animation: pop var(--dur-2) var(--ease);
 }
 .popover--right {
   left: auto;
   right: 0;
+  transform-origin: top right;
 }
 .popover--bell {
   width: 320px;
@@ -878,6 +880,19 @@ code {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.modal-scrim {
+  transition: opacity 150ms var(--ease);
+}
+.modal {
+  transition: transform 150ms var(--ease);
+}
+.modal-scrim.is-closing {
+  opacity: 0;
+  pointer-events: none;
+}
+.modal-scrim.is-closing .modal {
+  transform: translateY(6px) scale(0.985);
+}
 @keyframes modal-in {
   from {
     opacity: 0;
@@ -889,6 +904,7 @@ code {
 .toast {
   position: fixed;
   left: 50%;
+  translate: -50% 0;
   bottom: calc(24px + env(safe-area-inset-bottom));
   z-index: 300;
   display: flex;
@@ -919,16 +935,16 @@ code {
 @keyframes toast {
   0% {
     opacity: 0;
-    transform: translate(-50%, 10px);
+    transform: translateY(10px);
   }
   6%,
   90% {
     opacity: 1;
-    transform: translate(-50%, 0);
+    transform: none;
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, 4px);
+    transform: translateY(4px);
   }
 }
 
@@ -1181,11 +1197,6 @@ code {
     transform: translateY(6px) scale(0.98);
   }
 }
-@keyframes grow {
-  from {
-    width: 0;
-  }
-}
 @keyframes blink {
   to {
     opacity: 0;
@@ -1202,6 +1213,10 @@ code {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  /* The full toast animation ends transparent and would never be seen at 0.01ms. Fade in only. */
+  .toast {
+    animation: fade 200ms ease !important;
   }
   /* A loader that never moves reads as frozen, so it breathes instead: opacity only, no travel. */
   .logo-loader:not(.is-still) path {
@@ -1222,6 +1237,9 @@ code {
     border-radius: var(--r-xl) var(--r-xl) 0 0;
     padding-bottom: env(safe-area-inset-bottom);
     animation: sheet-in var(--dur-3) var(--ease);
+  }
+  .modal-scrim.is-closing .modal {
+    transform: translateY(24px);
   }
   .modal__foot .btn {
     flex: 1;

@@ -1,18 +1,25 @@
 import { useEffect, useState } from 'react'
 import Modal from '../Modal.jsx'
+import Icon from '../Icon.jsx'
 import { CompanyLogo } from '../Logos.jsx'
 import SymbolSearch from '../SymbolSearch.jsx'
 import { api } from '../../lib/api.js'
 import { fmt, fmtQty } from '../../lib/format.js'
 import { checkOrder, cleanDecimal } from '../../lib/validate.js'
+import SlideToConfirm from '../SlideToConfirm.jsx'
+import { useMedia } from '../../lib/useMedia.js'
 
-export default function TradeTicket({ initial, portfolio, onExecute, onClose }) {
+export default function TradeTicket({ initial, portfolio, onExecute, onClose, onViewPortfolio }) {
+  const [filled, setFilled] = useState(null)
   const [symbol, setSymbol] = useState(initial?.symbol || '')
   const [side, setSide] = useState(initial?.side || 'buy')
   const [mode, setMode] = useState('shares')
   const [amount, setAmount] = useState(initial?.quantity ? String(initial.quantity) : '')
   const [quote, setQuote] = useState(null)
+  const [noQuote, setNoQuote] = useState('')
   const [error, setError] = useState('')
+  const [tries, setTries] = useState(0)
+  const touch = useMedia('(pointer: coarse)')
 
   useEffect(() => {
     if (!symbol) return
@@ -20,8 +27,13 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
     const load = () =>
       api
         .quotes([symbol])
-        .then((q) => alive && setQuote(q[symbol]?.error ? null : q[symbol]))
-        .catch(() => alive && setQuote(null))
+        .then((q) => {
+          if (!alive) return
+          const found = q[symbol] && !q[symbol].error ? q[symbol] : null
+          setQuote(found)
+          setNoQuote(found ? '' : symbol)
+        })
+        .catch(() => alive && (setQuote(null), setNoQuote(symbol)))
     load()
     const id = setInterval(load, 15e3)
     return () => {
@@ -35,18 +47,36 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
   const check = checkOrder({ side, mode, amount, price, cash: portfolio.cash, held, symbol })
   const { shares, total } = check
   const valid = Boolean(symbol && price && check.ok)
-  const problem = check.error || error
+  const unpriced = !price && noQuote === symbol
+  const problem = unpriced ? `There is no live price for ${symbol} right now, so the order can’t be filled. Try again shortly.` : check.error || error
   // Whole share counts read "2", not "2.0000"; dollar amounts keep their cents.
   const fmtField = (n, dec) => cleanDecimal(mode === 'shares' ? String(+n.toFixed(dec)) : n.toFixed(dec), mode === 'shares' ? { int: 7, dec } : { int: 10, dec })
 
-  // Fill the field with the largest order the account allows: every share on a sell, all the cash on a buy.
-  const fillMax = () => {
-    if (!price) return
+  // A preset fills the field: a share of the holding on a sell, a fixed size or all the cash on a buy.
+  const floor = (n, dec) => Math.floor(n * 10 ** dec) / 10 ** dec
+  const fillUnits = (units) => {
     setError('')
-    const units = side === 'sell' ? held : portfolio.cash / price
-    const floor = (n, dec) => Math.floor(n * 10 ** dec) / 10 ** dec
     setAmount(mode === 'shares' ? fmtField(floor(units, 4), 4) : fmtField(floor(units * price, 2), 2))
   }
+  const fill = (value) => {
+    setError('')
+    setAmount(fmtField(value, mode === 'shares' ? 4 : 2))
+  }
+  // Selling everything goes by shares at full precision, so no fraction is left behind.
+  const sellAll = () => {
+    setError('')
+    setMode('shares')
+    setAmount(String(+held.toFixed(6)))
+  }
+  const max = { label: 'Max', off: !price, run: () => fillUnits(portfolio.cash / price) }
+  const presets =
+    side === 'sell'
+      ? [
+          ['25%', 0.25],
+          ['50%', 0.5],
+          ['All', 1],
+        ].map(([label, part]) => ({ label, off: !price || !held, run: () => (part === 1 ? sellAll() : fillUnits(held * part)) }))
+      : [...(mode === 'shares' ? [1, 5, 10] : [500, 1000, 5000]).map((n) => ({ label: mode === 'shares' ? String(n) : `$${fmt(n, 0)}`, off: false, run: () => fill(n) })), max]
 
   const changeMode = (m) => {
     setMode(m)
@@ -57,24 +87,71 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
   const submit = () => {
     if (!valid) return
     const res = onExecute({ symbol, side, quantity: shares, price })
-    if (res.ok) onClose()
-    else setError(res.error)
+    if (res.ok) setFilled({ side, shares, price, total })
+    else {
+      setError(res.error)
+      setTries((n) => n + 1) // a fresh slider for the next attempt
+    }
   }
+
+  if (filled)
+    return (
+      <Modal
+        title="Order filled"
+        onClose={onClose}
+        footer={(close) => (
+          <>
+            <button className="btn btn--ghost" onClick={close}>
+              Done
+            </button>
+            <button
+              className="btn btn--primary"
+              onClick={(e) => {
+                close(e)
+                onViewPortfolio?.()
+              }}
+            >
+              View portfolio
+            </button>
+          </>
+        )}
+      >
+        <div className="filled" role="status">
+          <Icon name="checkCircle" size={56} weight="fill" className="filled__mark" />
+          <b>
+            {filled.side === 'buy' ? 'Bought' : 'Sold'} {fmtQty(filled.shares)} {symbol}
+          </b>
+          <p>
+            At ${fmt(filled.price)} a share, ${fmt(filled.total)} in total. Virtual money only.
+          </p>
+        </div>
+      </Modal>
+    )
 
   return (
     <Modal
       title="Paper trade"
       subtitle="Simulated order with virtual money. Nothing is sent to a broker."
       onClose={onClose}
-      footer={
-        <>
-          <button className="btn btn--ghost" onClick={onClose}>
-            Cancel
-          </button>
-          <button className={`btn ${side === 'buy' ? 'btn--up' : 'btn--down'}`} disabled={!valid} onClick={submit}>
-            {side === 'buy' ? 'Buy' : 'Sell'} {valid ? fmtQty(shares) : ''} {symbol}
-          </button>
-        </>
+      footer={(close) =>
+        touch ? (
+          <SlideToConfirm
+            key={`${side}-${tries}`}
+            tone={side === 'buy' ? 'up' : 'down'}
+            label={`${side === 'buy' ? 'buy' : 'sell'} ${valid ? fmtQty(shares) : ''} ${symbol}`.replace(/ +/g, ' ').trim()}
+            disabled={!valid}
+            onConfirm={submit}
+          />
+        ) : (
+          <>
+            <button className="btn btn--ghost" onClick={close}>
+              Cancel
+            </button>
+            <button className={`btn ${side === 'buy' ? 'btn--up' : 'btn--down'}`} disabled={!valid} onClick={submit}>
+              {side === 'buy' ? 'Buy' : 'Sell'} {valid ? fmtQty(shares) : ''} {symbol}
+            </button>
+          </>
+        )
       }
     >
       {!symbol ? (
@@ -84,7 +161,7 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
           <CompanyLogo symbol={symbol} size={36} />
           <div>
             <div className="ticket-head__sym">{symbol}</div>
-            <div className="ticket-head__name">{quote?.fullName || quote?.name || 'Loading…'}</div>
+            <div className="ticket-head__name">{quote?.fullName || quote?.name || (unpriced ? 'Price unavailable' : 'Loading…')}</div>
           </div>
           <div className="ticket-head__price">
             {price ? `$${fmt(price)}` : '—'}
@@ -103,45 +180,48 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
         </div>
       )}
 
-      <div className="seg" role="tablist" aria-label="Side">
+      <div className="seg seg--block seg--slide" role="group" aria-label="Side" style={{ '--n': 2, '--i': side === 'buy' ? 0 : 1 }} data-side={side}>
         {['buy', 'sell'].map((s) => (
-          <button key={s} role="tab" aria-selected={side === s} className={side === s ? `is-active is-${s}` : ''} onClick={() => (setSide(s), setError(''))}>
+          <button key={s} aria-pressed={side === s} className={side === s ? `is-active is-${s}` : ''} onClick={() => (setSide(s), setError(''))}>
             {s === 'buy' ? 'Buy' : 'Sell'}
           </button>
         ))}
       </div>
 
-      <label className="field">
-        <span className="field__label">
-          Amount
-          <span className="seg seg--mini">
-            {['shares', 'dollars'].map((m) => (
-              <button key={m} type="button" className={mode === m ? 'is-active' : ''} onClick={() => changeMode(m)}>
-                {m === 'shares' ? 'Shares' : 'USD'}
-              </button>
-            ))}
-          </span>
-        </span>
-        <span className="field__input-wrap">
+      <div className={`amount ${problem ? 'has-error' : ''}`}>
+        <div className="amount__value">
+          {mode === 'dollars' && <span aria-hidden="true">$</span>}
           <input
-            className={`input ${problem ? 'input--error' : ''}`}
+            aria-label={mode === 'shares' ? 'Number of shares' : 'Amount in US dollars'}
             inputMode="decimal"
             autoComplete="off"
             maxLength={14}
             aria-invalid={Boolean(problem)}
             value={amount}
-            placeholder={mode === 'shares' ? '0' : '$0.00'}
+            placeholder="0"
+            style={{ width: `${Math.max(1, amount.length)}ch` }}
             onChange={(e) => {
               setError('')
               setAmount(cleanDecimal(e.target.value, mode === 'shares' ? { int: 7, dec: 4 } : { int: 10, dec: 2 }))
             }}
           />
-          <button type="button" className="link-btn field__max" onClick={fillMax} disabled={!price}>
-            Max
-          </button>
-        </span>
-      </label>
-      <p className="field__error" role={problem ? 'alert' : undefined}>
+        </div>
+        <div className="seg seg--mini" role="group" aria-label="Unit">
+          {['shares', 'dollars'].map((m) => (
+            <button key={m} type="button" aria-pressed={mode === m} className={mode === m ? 'is-active' : ''} onClick={() => changeMode(m)}>
+              {m === 'shares' ? 'Shares' : 'USD'}
+            </button>
+          ))}
+        </div>
+        <div className="quick-row">
+          {presets.map((p) => (
+            <button key={p.label} type="button" className="chip chip--btn" disabled={p.off} onClick={p.run}>
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="field__error center" role={problem ? 'alert' : undefined}>
         {problem}
       </p>
 

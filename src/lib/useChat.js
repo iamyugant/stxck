@@ -202,7 +202,8 @@ export function useChat({ getContext, onAction, settings }) {
           patchMsg(chatId, msgId, (m) => ({
             ...m,
             status: 'error',
-            error: err.status === 429 ? 'You’re sending messages quickly. Wait a moment and try again.' : 'Connection lost while generating. Try again.',
+            // The server words its own limit messages (rate, daily cap, size).
+            error: err.status === 429 || err.status === 413 ? err.message : 'Connection lost while generating. Try again.',
           }))
         }
       } finally {
@@ -214,16 +215,17 @@ export function useChat({ getContext, onAction, settings }) {
   )
 
   const send = useCallback(
-    (text, files = []) => {
+    // fresh: start a new conversation even though another one is open.
+    (text, files = [], { fresh = false } = {}) => {
       if (busy || !text.trim()) return
-      let chatId = activeId
-      const transcript = messages.map((m) => ({ role: m.role, text: textOf(m) }))
+      let chatId = fresh ? null : activeId
+      const transcript = (fresh ? [] : messages).map((m) => ({ role: m.role, text: textOf(m) }))
       const user = { id: uid('m'), role: 'user', text, files: files.map((f) => f.name) }
       const asst = { id: uid('m'), role: 'assistant', status: 'streaming', parts: [], tools: [], sources: [], statusText: 'Thinking', createdAt: Date.now() }
       if (!chatId) {
         chatId = uid('chat')
         const chat = { id: chatId, title: text.slice(0, 72), createdAt: Date.now(), updatedAt: Date.now(), messages: [user, asst] }
-        setChats((all) => [chat, ...all].slice(0, 100))
+        setChats((all) => [chat, ...all].filter((c, i) => i < 100 || c.pinned))
         setActiveId(chatId)
       } else {
         setChats((all) => all.map((c) => (c.id === chatId ? { ...c, updatedAt: Date.now(), messages: [...c.messages, user, asst] } : c)))
@@ -266,5 +268,7 @@ export function useChat({ getContext, onAction, settings }) {
 
   const renameChat = useCallback((id, title) => setChats((all) => all.map((c) => (c.id === id ? { ...c, title } : c))), [setChats])
 
-  return { chats, active, messages, busy, ai, send, stop, retry, newChat, openChat, deleteChat, renameChat, setChats }
+  const togglePin = useCallback((id) => setChats((all) => all.map((c) => (c.id === id ? { ...c, pinned: !c.pinned } : c))), [setChats])
+
+  return { togglePin, chats, active, messages, busy, ai, send, stop, retry, newChat, openChat, deleteChat, renameChat, setChats }
 }

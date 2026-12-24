@@ -3,6 +3,24 @@ import { setStorageScope } from './storage.js'
 
 const AuthContext = createContext(null)
 
+// Who was last signed in here, so an installed app can open without a connection.
+const LAST = 'stxck:user'
+const remember = (user) => {
+  try {
+    if (user) localStorage.setItem(LAST, JSON.stringify(user))
+    else localStorage.removeItem(LAST)
+  } catch {
+    /* storage unavailable */
+  }
+}
+const remembered = () => {
+  try {
+    return JSON.parse(localStorage.getItem(LAST))
+  } catch {
+    return null
+  }
+}
+
 async function call(path, method = 'GET', body) {
   const res = await fetch(`/api/auth${path}`, {
     method,
@@ -23,6 +41,7 @@ export function AuthProvider({ children }) {
 
   const apply = useCallback((u) => {
     if (u) setStorageScope(u.id)
+    remember(u)
     setUser(u)
     return u
   }, [])
@@ -30,7 +49,12 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     call('/me')
       .then((d) => apply(d.user))
-      .catch(() => apply(null))
+      .catch((err) => {
+        // No answer is not the same as signed out.
+        const last = err.status === 0 || !navigator.onLine ? remembered() : null
+        if (last) setStorageScope(last.id)
+        setUser(last)
+      })
     // Any API call that finds the session gone signs the UI out.
     const onExpired = () => {
       try {
@@ -38,7 +62,7 @@ export function AuthProvider({ children }) {
       } catch {
         /* storage unavailable */
       }
-      setUser(null)
+      apply(null)
     }
     window.addEventListener('nerve:unauthorized', onExpired)
     return () => window.removeEventListener('nerve:unauthorized', onExpired)
@@ -50,12 +74,12 @@ export function AuthProvider({ children }) {
       loading: user === undefined,
       signup: (body) => call('/signup', 'POST', body).then((d) => apply(d.user)),
       login: (body) => call('/login', 'POST', body).then((d) => apply(d.user)),
-      logout: () => call('/logout', 'POST', {}).finally(() => setUser(null)),
+      logout: () => call('/logout', 'POST', {}).finally(() => apply(null)),
       forgot: (email) => call('/forgot', 'POST', { email }),
       reset: (token, password) => call('/reset', 'POST', { token, password }).then((d) => apply(d.user)),
       update: (patch) => call('/me', 'PATCH', patch).then((d) => apply(d.user)),
       changePassword: (current, next) => call('/password', 'POST', { current, next }),
-      deleteAccount: (password) => call('/me', 'DELETE', { password }).then(() => setUser(null)),
+      deleteAccount: (password) => call('/me', 'DELETE', { password }).then(() => apply(null)),
     }),
     [user, apply],
   )

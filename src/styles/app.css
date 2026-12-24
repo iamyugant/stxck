@@ -38,7 +38,6 @@
   background: var(--bg);
   overflow: clip;
   isolation: isolate;
-  transition: grid-template-columns var(--dur-3) var(--ease);
 }
 .app-window.rail-closed {
   grid-template-columns: 64px minmax(0, 1fr) 0;
@@ -249,6 +248,7 @@
   bottom: 0;
   left: calc(100% + 12px);
   width: 260px;
+  transform-origin: bottom left;
 }
 .account-pop__who {
   display: flex;
@@ -1028,9 +1028,6 @@
 .price-chart-wrap.is-loading {
   opacity: 0.4;
 }
-.price-chart {
-  transition: height var(--dur-3) var(--ease);
-}
 .price-chart svg {
   overflow: visible;
 }
@@ -1388,7 +1385,6 @@
   inset: 0 auto 0 0;
   width: var(--fill);
   border-radius: 2px;
-  animation: grow 0.8s var(--ease) both;
 }
 .sector__fill.is-up {
   background: var(--up);
@@ -1439,7 +1435,6 @@
 .app-window.rail-closed .rail__panel {
   opacity: 0;
   visibility: hidden;
-  transition: opacity var(--dur-2), visibility 0s var(--dur-2);
 }
 .rail-tabs {
   display: flex;
@@ -1790,6 +1785,7 @@
   border-radius: var(--r-lg);
   background: var(--overlay);
   box-shadow: var(--shadow-pop);
+  transform-origin: bottom left;
   animation: pop-up var(--dur-2) var(--ease);
 }
 .attach-menu__item {
@@ -1866,6 +1862,7 @@
   margin: 0;
   padding: 6px;
   min-width: 260px;
+  transform-origin: top left;
   border-radius: var(--r-lg);
   background: var(--overlay);
   box-shadow: var(--shadow-pop);
@@ -2204,85 +2201,11 @@
   gap: 6px;
   margin-top: var(--s-3);
 }
-.plans {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--s-3);
-  margin: var(--s-2) 0 var(--s-4);
-}
-.plan {
-  padding: var(--s-5);
-  border-radius: var(--r-lg);
-  border: 1px solid var(--line-2);
-  background: var(--surface);
-}
-.plan--pro {
-  border-color: rgba(84, 168, 255, 0.45);
-}
-.plan__name {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-weight: 500;
-}
-.plan__price {
-  margin: var(--s-2) 0 var(--s-4);
-  font-size: var(--fs-h2);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-.plan ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  font-size: var(--fs-small);
-  color: var(--text-2);
-}
-.plan li {
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-.plan li svg {
-  color: var(--text-3);
-}
-.plan--pro li svg {
-  color: var(--action-text);
-}
-.settings-sec {
-  padding: var(--s-4) 0;
-}
-.settings-sec + .settings-sec {
-  border-top: 1px solid var(--line);
-}
-.settings-sec h3 {
-  margin-bottom: var(--s-3);
-  font-size: var(--fs-caption);
-  font-weight: 500;
-  color: var(--text-3);
-  letter-spacing: 0.01em;
-}
-.status-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-body);
-  margin-bottom: 4px;
-}
 .status-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--text-3);
-}
-.status-line.is-ok .status-dot {
-  background: var(--action-text);
-}
-.status-line.is-warn .status-dot {
-  background: var(--warn);
 }
 .confirm-bar {
   display: flex;
@@ -2298,35 +2221,6 @@
 }
 .confirm-bar span {
   flex: 1;
-}
-.account-row {
-  display: flex;
-  gap: var(--s-4);
-  align-items: flex-start;
-}
-.account-row__fields {
-  flex: 1;
-  min-width: 0;
-}
-.account-row__fields .af {
-  margin: 0 0 4px;
-}
-.inline-form {
-  display: flex;
-  flex-direction: column;
-  margin-top: var(--s-3);
-  padding: var(--s-4);
-  border-radius: var(--r-lg);
-  background: var(--bg-sunken);
-  border: 1px solid var(--line);
-}
-.inline-form--danger {
-  border-color: rgba(255, 107, 53, 0.25);
-}
-.inline-form p {
-  margin-bottom: var(--s-3);
-  font-size: var(--fs-small);
-  color: var(--text-2);
 }
 
 .crash {
@@ -2354,7 +2248,7 @@
   }
   .rail {
     position: absolute !important;
-    top: 56px;
+    top: 0; /* relative to its grid row, which already starts below the top bar */
     right: 0;
     bottom: 0;
     z-index: 20 !important;
@@ -2416,8 +2310,9 @@
   .demo-badge {
     display: none;
   }
+  /* Not a percentage: the rail's grid column is 0 wide here. */
   .rail {
-    width: 100%;
+    width: min(320px, 100vw);
   }
   .main {
     padding: 0 var(--s-4);
@@ -2456,7 +2351,6 @@
   .index-strip,
   .fund-card__charts,
   .movers,
-  .plans,
   .sim-form,
   .kpis {
     grid-template-columns: 1fr;
@@ -2569,7 +2463,6 @@ kbd {
   align-items: flex-start;
   padding: 12vh var(--s-4) var(--s-4);
   background: rgba(6, 10, 18, 0.6);
-  animation: fade var(--dur-1);
 }
 .cmdk {
   width: 100%;
@@ -2581,7 +2474,6 @@ kbd {
   background: var(--overlay);
   box-shadow: var(--shadow-overlay);
   overflow: hidden;
-  animation: modal-in var(--dur-2) var(--ease);
 }
 .cmdk__input {
   display: flex;
@@ -2687,7 +2579,7 @@ kbd {
   font-size: var(--fs-small);
   font-weight: 500;
   color: var(--text-1);
-  transform: translateX(-50%);
+  translate: -50% 0;
   animation: pop-up var(--dur-2) var(--ease);
 }
 .jump-latest:hover {
@@ -2808,7 +2700,7 @@ kbd {
   box-shadow: var(--shadow-pop);
   font-size: var(--fs-small);
   color: var(--text-1);
-  transform: translateX(-50%);
+  translate: -50% 0;
   animation: pop var(--dur-2) var(--ease);
 }
 .offline__dot {
@@ -2845,9 +2737,11 @@ kbd {
 .followup:hover:not(:disabled) {
   color: var(--text-1);
 }
-.followup:hover:not(:disabled) svg {
-  color: var(--text-1);
-  transform: translate(2px, -2px);
+@media (hover: hover) and (pointer: fine) {
+  .followup:hover:not(:disabled) svg {
+    color: var(--text-1);
+    transform: translate(2px, -2px);
+  }
 }
 .followup:disabled {
   opacity: 0.5;
@@ -2942,4 +2836,29 @@ kbd {
   .alert-rows .badge {
     display: none;
   }
+}
+
+/* ---------------------------------------------------------- press feedback */
+.prompt-card,
+.followup,
+.action-btn,
+.comp-btn,
+.tool-btn,
+.rail-btn,
+.ghost-btn,
+.icon-btn,
+.tf-chip {
+  transition:
+    background var(--dur-1),
+    border-color var(--dur-1),
+    color var(--dur-1),
+    box-shadow var(--dur-1),
+    scale var(--dur-1) var(--ease);
+}
+:is(.prompt-card, .action-btn, .comp-btn, .tool-btn, .rail-btn, .ghost-btn, .icon-btn, .tf-chip):not(:disabled):active {
+  scale: 0.97;
+}
+/* Full-width row: a smaller step reads the same. */
+.followup:not(:disabled):active {
+  scale: 0.99;
 }

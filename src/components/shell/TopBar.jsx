@@ -117,6 +117,7 @@ export default function TopBar({ model, onModel, railOpen, onToggleRail, onUpgra
             </div>
           )}
         </div>
+        {onToggleRail && (
         <button
           className={`icon-btn ${railOpen ? 'is-active' : ''}`}
           aria-label={railOpen ? 'Hide insight panel' : 'Show insight panel'}
@@ -125,6 +126,7 @@ export default function TopBar({ model, onModel, railOpen, onToggleRail, onUpgra
         >
           <Icon name="panel" size={18} mirrored weight={railOpen ? 'fill' : 'regular'} />
         </button>
+        )}
         <button className="upgrade-btn" onClick={onUpgrade} aria-label="Upgrade">
           <Icon name="bolt" size={16} />
           <span className="upgrade-btn__label">Upgrade</span>

@@ -123,12 +123,20 @@
   --shadow-overlay: 0 0 0 1px var(--line-2), 0 24px 48px -12px rgba(0, 0, 0, 0.6), 0 8px 16px -8px rgba(0, 0, 0, 0.4);
   --shadow-pop: 0 0 0 1px var(--line-2), 0 12px 32px -8px rgba(0, 0, 0, 0.55);
 
+  /* Landing page */
+  --scrim-nav: rgba(16, 24, 40, 0.86);
+  --mask: #000;
+  --shadow-preview: 0 32px 64px -24px rgba(0, 0, 0, 0.7);
+  --lp-container: 1440px;
+  --lp-gutter: clamp(16px, 4.4vw, 64px);
+  --lp-gap: clamp(72px, 10vw, 144px);
+
   /* Motion */
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-1: 120ms;
   --dur-2: 200ms;
-  --dur-3: 320ms;
+  --dur-3: 280ms;
 
   color-scheme: dark;
 }

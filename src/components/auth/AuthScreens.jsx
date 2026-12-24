@@ -17,7 +17,7 @@ function passwordError(pw) {
   if (!/^(?=.*[a-zA-Z])(?=.*[^a-zA-Z]).+$/.test(pw)) return 'Mix letters with numbers or symbols'
 }
 
-function AuthLayout({ children }) {
+function AuthLayout({ children, mode }) {
   const tape = useTape()
   return (
     <div className="auth">
@@ -28,7 +28,19 @@ function AuthLayout({ children }) {
             <Icon name="chevronLeft" size={15} /> Back to site
           </Link>
         </header>
-        <div className="auth__card">{children}</div>
+        <div className="auth__card">
+          {mode && (
+            <nav className="auth__tabs" aria-label="Account">
+              <Link to="/login" aria-current={mode === 'login' ? 'page' : undefined}>
+                Log in
+              </Link>
+              <Link to="/signup" aria-current={mode === 'signup' ? 'page' : undefined}>
+                Create account
+              </Link>
+            </nav>
+          )}
+          {children}
+        </div>
         <p className="auth__legal">Research and education only, not investment advice. Paper trades use virtual money.</p>
       </div>
       <aside className="auth__panel" aria-hidden="true">
@@ -39,17 +51,20 @@ function AuthLayout({ children }) {
             <span className="dim">Get the whole picture.</span>
           </h2>
           <ProductPreview tape={tape} compact />
-          <ul className="auth__points">
-            <li>
-              <Icon name="chat" size={18} /> An analyst that pulls live prices, fundamentals and news
-            </li>
-            <li>
-              <Icon name="briefcase" size={18} /> $100,000 paper portfolio to test every idea
-            </li>
-            <li>
-              <Icon name="bell" size={18} /> Alerts, screeners and simulations in one place
-            </li>
-          </ul>
+          <dl className="auth__points">
+            <div>
+              <dt>Live data</dt>
+              <dd>Prices, fundamentals and news, with sources</dd>
+            </div>
+            <div>
+              <dt>$100,000</dt>
+              <dd>A paper portfolio to test ideas</dd>
+            </div>
+            <div>
+              <dt>Alerts</dt>
+              <dd>Plus a screener and simulations</dd>
+            </div>
+          </dl>
         </div>
       </aside>
     </div>
@@ -109,7 +124,7 @@ export function LoginScreen() {
   }
 
   return (
-    <AuthLayout>
+    <AuthLayout mode="login">
       <h1 className="auth__title">Welcome back</h1>
       <p className="auth__sub">Log in to pick up where your research left off.</p>
       <form className="auth__form" onSubmit={submit} noValidate>
@@ -155,9 +170,6 @@ export function LoginScreen() {
         </label>
         <SubmitButton loading={loading}>Log in</SubmitButton>
       </form>
-      <p className="auth__switch">
-        New to Stxck? <Link to="/signup">Create an account</Link>
-      </p>
     </AuthLayout>
   )
 }
@@ -206,7 +218,7 @@ export function SignupScreen() {
   const submitError = errors.form || shown('agree')
 
   return (
-    <AuthLayout>
+    <AuthLayout mode="signup">
       <h1 className="auth__title">Create your account</h1>
       <p className="auth__sub">Free to start, with $100,000 in paper money to practise.</p>
       <form className="auth__form" onSubmit={submit} noValidate>
@@ -247,9 +259,6 @@ export function SignupScreen() {
         </p>
         <SubmitButton loading={loading}>Create account</SubmitButton>
       </form>
-      <p className="auth__switch">
-        Already have an account? <Link to="/login">Log in</Link>
-      </p>
     </AuthLayout>
   )
 }

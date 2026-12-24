@@ -34,45 +34,48 @@
 2. [Highlights](#highlights)
 3. [Quick start](#quick-start)
 4. [A two-minute tour](#a-two-minute-tour)
-5. [Configuration](#configuration)
-6. [Feature reference](#feature-reference)
-7. [Keyboard shortcuts](#keyboard-shortcuts)
-8. [Tech stack](#tech-stack)
-9. [Architecture](#architecture)
-10. [The AI analyst](#the-ai-analyst)
-11. [API reference](#api-reference)
-12. [Data model and storage](#data-model-and-storage)
-13. [Design system](#design-system)
-14. [Security](#security)
-15. [Testing](#testing)
-16. [Deployment](#deployment)
-17. [Troubleshooting](#troubleshooting)
-18. [Project history (agile log)](#project-history-agile-log)
-19. [Limitations and roadmap](#limitations-and-roadmap)
-20. [Contributing](#contributing)
+5. [Install on your phone](#install-on-your-phone)
+6. [Configuration](#configuration)
+7. [Feature reference](#feature-reference)
+8. [Keyboard shortcuts](#keyboard-shortcuts)
+9. [Tech stack](#tech-stack)
+10. [Architecture](#architecture)
+11. [The AI analyst](#the-ai-analyst)
+12. [API reference](#api-reference)
+13. [Data model and storage](#data-model-and-storage)
+14. [Design system](#design-system)
+15. [Security](#security)
+16. [Testing](#testing)
+17. [Deployment](#deployment)
+18. [Troubleshooting](#troubleshooting)
+19. [Project history (agile log)](#project-history-agile-log)
+20. [Limitations and roadmap](#limitations-and-roadmap)
+21. [Contributing](#contributing)
 
 ---
 
 ## Screenshots
+
+The figures in these screenshots are sample data, not market data.
 
 <table>
   <tr>
     <td colspan="2"><img src="docs/screenshots/landing.jpg" alt="Landing page with live ticker tape and animated product preview" /><br /><sub><b>Landing page</b>: live ticker tape and a self-playing product preview.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/app-home.jpg" alt="App home with insight rail" /><br /><sub><b>Home</b>: prompts, composer, live watchlist, trend card and sector performance.</sub></td>
+    <td width="50%"><img src="docs/screenshots/app-home.jpg" alt="App home with insight rail" /><br /><sub><b>Home</b>: ask box, indexes, paper portfolio, watchlist, sectors and alerts.</sub></td>
     <td width="50%"><img src="docs/screenshots/chat-analysis.jpg" alt="Stock analysis card with chart and summary rail" /><br /><sub><b>Analysis</b>: interactive price card, key stats and the Summary rail.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/chat-answer.jpg" alt="Streamed answer with sources, actions and follow-ups" /><br /><sub><b>Answer</b>: streamed text, sources, one-tap actions and “Ask next”.</sub></td>
-    <td width="50%"><img src="docs/screenshots/command-palette.jpg" alt="Command palette" /><br /><sub><b>⌘K palette</b>: pages, actions, live ticker search and chats.</sub></td>
+    <td width="50%"><img src="docs/screenshots/command-palette.jpg" alt="Command palette" /><br /><sub><b>⌘K palette</b>: recent chats, pages, actions and live ticker search with analyze and trade shortcuts.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/screener.jpg" alt="Screener with top movers and sector filters" /><br /><sub><b>Screener</b>: 42 large caps, movers, sector filters and sorting.</sub></td>
+    <td width="50%"><img src="docs/screenshots/screener.jpg" alt="Screener with preset views, sector filters and 52-week range bars" /><br /><sub><b>Screener</b>: 42 large caps, preset views, sector filters, sorting and comparison.</sub></td>
     <td width="50%"><img src="docs/screenshots/portfolio.jpg" alt="Paper portfolio" /><br /><sub><b>Paper portfolio</b>: equity, day P&amp;L, performance, positions and alerts.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/signup.jpg" alt="Sign up screen" /><br /><sub><b>Sign up</b>: inline validation, password strength and a live brand panel.</sub></td>
+    <td width="50%"><img src="docs/screenshots/signup.jpg" alt="Sign up screen" /><br /><sub><b>Sign up</b>: inline validation, password rules that tick off as you type and a live brand panel.</sub></td>
     <td width="50%">
       <img src="docs/screenshots/mobile-landing.jpg" alt="Mobile landing" width="48%" />
       <img src="docs/screenshots/mobile-home.jpg" alt="Mobile app" width="48%" /><br />
@@ -125,14 +128,34 @@ Create an account, choose your investing style and a starter watchlist, and ask 
 
 ## A two-minute tour
 
-1. **Sign up** at `/signup`. Onboarding asks how you invest (long-term, active, income or learning) and seeds your watchlist.
+1. **Sign up** at `/signup`. Onboarding asks how you invest (long-term, active, income or learning) and seeds your watchlist, then offers a first question. Or skip to **Home**: portfolio, watchlist, indexes, sectors, alerts and recent chats, with a three-step getting-started list.
 2. **Ask** "How did Nvidia do this week?" A step appears ("Pulling NVDA price action…"), then a price card with chart and stats, a streamed explanation, its sources and action buttons.
 3. **Act.** Tap **Add to Watchlist**, **Simulate** (backtest $10k), **Compare**, or **Buy Nvidia** to open a paper-trade ticket.
 4. **Go deeper.** Pick one of the **Ask next** questions, or open the **NVDA Summary** rail for returns vs the S&P 500 and earnings trends.
-5. **Explore.** Press **⌘K**, type "apple" and hit Enter for the Charts view. Open **Screener** for today's movers, or **Portfolio** to see P&L and set price alerts.
-6. **Pick up later.** **History** keeps every chat, grouped by date and exportable as Markdown.
+5. **Explore.** Press **⌘K**, type "apple" and hit Enter for its stock page: chart, the case for and against, your position, fundamentals and news. Open **Screener** and pick the Gainers view, or **Portfolio** to see P&L and set price alerts.
+6. **Pick up later.** **History** keeps every chat, grouped by date, filterable by company, pinnable and exportable as Markdown.
 
 ---
+
+## Install on your phone
+
+Stxck is a progressive web app, so it installs from the browser with no app store. It needs an HTTPS address (the Render deployment below, or your own).
+
+- **iPhone or iPad:** open it in Safari, tap **Share**, then **Add to Home Screen**.
+- **Android:** open it in Chrome and tap **Install** on the Home screen card, or in Settings.
+- **Desktop:** use the install button in Chrome's or Edge's address bar.
+
+Installed, it opens full screen and you can:
+
+| Gesture | Does |
+| --- | --- |
+| Drag a sheet down by its header | Close it |
+| Slide the button on an order | Place the paper trade |
+| Swipe a conversation left | Delete it, with Undo |
+| Pull down on Home or Screener | Reload market data |
+| Swipe the side menu left | Close it |
+
+Without a connection the app still opens. Prices and answers come back when you reconnect; nothing from `/api` is cached.
 
 ## Configuration
 
@@ -144,6 +167,9 @@ Environment variables are read from `.env` (loaded automatically; hot-reloaded i
 | `STXCK_MODEL` | No | `claude-opus-5` | Claude model used by the analyst (`NERVE_MODEL` still honoured). |
 | `SESSION_SECRET` | Production | auto-generated | HMAC secret for session cookies. Auto-generated into `DATA_DIR` if unset. |
 | `DATA_DIR` | No | `./data` | Holds `users.json` and the generated secret. Mount a volume in production. |
+| `APP_URL` | Production | Render's URL on Render | Public address used in password-reset links. Without it, production sends no reset links. |
+| `CHAT_DAILY_PER_USER` | No | `100` | AI questions per user per day. |
+| `CHAT_DAILY_TOTAL` | No | `1000` | AI questions per day across all users. |
 | `RESEND_API_KEY` | No | — | Sends password-reset emails via Resend. |
 | `MAIL_FROM` | With Resend | — | Sender, e.g. `Stxck <no-reply@yourdomain.com>`. |
 | `PORT` | No | `5173` | HTTP port. |
@@ -172,8 +198,8 @@ Without an email provider, reset links are printed to the server log. In develop
 | --- | --- |
 | **Insight rail** | Live watchlist with price-tick flashes, a 7-day trend card (least-squares fit, labelled as not a forecast), sector ETF YTD bars. |
 | **Summary rail** | Appears after an analysis: YTD / 1Y / 5Y vs S&P 500, EPS actual vs estimate, revenue vs earnings. |
-| **Screener** | 42 large caps: price, day %, YTD %, distance from the 52-week high, volume. Sector chips, sort, text filter, top movers. |
-| **Charts** | Any ticker, key stats, a fundamentals card, and quick actions (ask, simulate, trade). |
+| **Screener** | Large US stocks with preset views (gainers, losers, near the 52-week high, watchlist), sector filters, year-to-date trend lines, a 52-week range bar and side-by-side comparison of up to four. |
+| **Stock page** | `/app/stock/:symbol`. Chart, key stats, the case for and against (from fetched figures only), your position, fundamentals, news, and quick actions (ask, simulate, trade). |
 | **Market status** | Pre-market / open / after hours / closed / holiday, with a countdown. |
 
 ### Portfolio and alerts
@@ -189,8 +215,8 @@ Without an email provider, reset links are printed to the server log. In develop
 | --- | --- |
 | **Auth** | Sign up, log in (remember me), forgot and reset password, session-expired notice. |
 | **Onboarding** | Investing style → watchlist → summary; skippable. |
-| **Settings** | Name, password, log out, delete account; default web/deep modes; desktop notifications; export all data (JSON); erase local data. |
-| **History** | Grouped by date, full-text search, rename, delete, export to Markdown. |
+| **Settings** | A page of its own: name, password, log out, delete account; default web/deep modes; desktop notifications; export all data (JSON); erase local data. |
+| **History** | Grouped by date, pinned chats, company filters, full-text search, rename, delete, export to Markdown. |
 
 ---
 
@@ -226,7 +252,7 @@ Without an email provider, reset links are printed to the server log. In develop
 ```
 ┌────────────────────────── Browser (React SPA) ───────────────────────────┐
 │ Root router: / · /login · /signup · /forgot · /reset · /welcome · /app    │
-│ App shell: TopBar · Nav rail · Chat | Screener | Charts | Portfolio |     │
+│ App shell: TopBar · Nav rail · Home | Chat | Screener | Stock | Portfolio |     │
 │            History · Insight/Summary rail · Modals · ⌘K palette           │
 │ State: useChat (SSE, per-frame batching) · useAccount (portfolio, alerts, │
 │        watchlist, equity history) → localStorage, scoped per user          │
@@ -255,10 +281,10 @@ src/
   components/
                 Icon · Logos (mark, loader, company logos) · States (Notice, EmptyState, Skeleton, Spinner)
                 Live (Flash, MarketStatus, OfflineBanner) · Modal · Sparkline · SymbolSearch · ErrorBoundary
-    shell/      TopBar · Nav (icon rail, account menu, mobile drawer) · Composer · CommandPalette · PixelField
+    shell/      TopBar · Nav (sidebar, phone tab bar, account menu, drawer) · Composer · CommandPalette · PixelField
     chat/       Hero · Messages · AnalysisCard (with price chart) · Cards (compare, fundamentals, sim, market)
     rails/      InsightRail (with AI trend card) · SummaryRail · WatchlistCard · SectorList
-    views/      Screener · Charts · Portfolio · History
+    views/      Home · Stock · Screener · Portfolio · History
     modals/     TradeTicket · Simulate · Alert · Settings · Upgrade/Cookies
     landing/    Landing · Brand (wordmark, tape, product preview)
     auth/       AuthScreens · Fields · Welcome (onboarding)
@@ -373,7 +399,7 @@ curl -b jar "http://localhost:5173/api/quotes?symbols=NVDA,AAPL"
 | `portfolio` | `{ cash, positions: { SYM: { quantity, avgCost, openedAt } }, trades[] }` |
 | `alerts` | `{ symbol, direction, price, triggered, triggeredAt }[]` |
 | `equityHistory` | One `{ d: YYYY-MM-DD, v }` point per day |
-| `notifications`, `prefs`, `chartSymbol` | UI state |
+| `notifications`, `prefs` | UI state |
 
 ---
 
@@ -455,7 +481,7 @@ The image is multi-stage, runs as the non-root `node` user, and includes a healt
 
 ```bash
 npm ci && npm run build
-NODE_ENV=production SESSION_SECRET=… DATA_DIR=/var/lib/stxck npm start
+NODE_ENV=production APP_URL=https://your.domain SESSION_SECRET=… DATA_DIR=/var/lib/stxck npm start
 ```
 
 Serve it behind HTTPS (cookies are `Secure` in production) and keep `DATA_DIR` on persistent storage. This is a single-instance design; see [Limitations](#limitations-and-roadmap).

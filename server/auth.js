@@ -183,6 +183,14 @@ function parse(schema, body, res) {
 // Without RESEND_API_KEY + MAIL_FROM the link is logged, so resets still work in development.
 const mailReady = () => Boolean(process.env.RESEND_API_KEY && process.env.MAIL_FROM)
 
+// Links in email must never be built from request headers: whoever sends the request controls them.
+// Outside production there may be no fixed address, so the request's own host is used.
+function linkBase(req) {
+  const fixed = process.env.APP_URL || process.env.RENDER_EXTERNAL_URL
+  if (fixed) return fixed.replace(/\/+$/, '')
+  return isProd ? null : `${req.protocol}://${req.get('host')}`
+}
+
 async function sendPasswordReset(user, link) {
   const subject = 'Reset your Stxck password'
   const text = `Hi ${user.name},\n\nUse this link to reset your Stxck password. It expires in 1 hour.\n\n${link}\n\nIf you didn't request this, you can ignore this email.`
@@ -273,18 +281,20 @@ authRouter.post('/forgot', async (req, res) => {
   if (throttled(`forgot:${req.ip}`, 5, 3600e3)) return res.status(429).json({ error: 'Too many requests. Try again later.' })
   fail(`forgot:${req.ip}`)
   const user = byEmail(data.email)
+  const base = linkBase(req)
+  if (!base) console.error('[mail] password reset is off: set APP_URL to this site’s public address')
   let devLink
-  if (user) {
+  if (user && base) {
     const token = crypto.randomBytes(32).toString('base64url')
     user.reset = { hash: crypto.createHash('sha256').update(token).digest('hex'), exp: Date.now() + 3600e3 }
     await persist()
-    const link = `${req.protocol}://${req.get('host')}/reset?token=${token}`
+    const link = `${base}/reset?token=${token}`
     await sendPasswordReset(user, link)
     if (!isProd) devLink = link
   }
   // Same response whether or not the account exists. `mail` says whether this server can send email at all, so
   // the page doesn't promise a message that will never arrive.
-  res.json({ ok: true, mail: mailReady(), ...(devLink ? { devLink } : {}) })
+  res.json({ ok: true, mail: mailReady() && Boolean(base), ...(devLink ? { devLink } : {}) })
 })
 
 authRouter.post('/reset', async (req, res) => {

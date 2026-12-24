@@ -3,7 +3,9 @@ import Icon, { Trend } from '../Icon.jsx'
 import PixelField from '../shell/PixelField.jsx'
 import { CompanyLogo } from '../Logos.jsx'
 import Sparkline from '../Sparkline.jsx'
-import { BrandMark, ProductPreview, TickerTape } from './Brand.jsx'
+import { BrandMark, TickerTape } from './Brand.jsx'
+import StockStage from './StockStage.jsx'
+import Bento from './Bento.jsx'
 import { useTape } from '../../lib/tape.js'
 import { Link } from '../../lib/router.js'
 import { useAuth } from '../../lib/auth.jsx'
@@ -87,63 +89,36 @@ function Nav() {
   )
 }
 
-function Spotlight({ title, body, children, flip }) {
-  return (
-    <div className={`spot ${flip ? 'spot--flip' : ''}`}>
-      <div className="spot__copy">
-        <h3 className="spot__title">{title}</h3>
-        <p className="spot__body">{body}</p>
-      </div>
-      <div className="spot__visual">{children}</div>
-    </div>
-  )
-}
+const TRAIL = ['Pulling NVDA and AMD price action', 'Reading NVDA financial statements', 'Scanning headlines for NVDA']
+const SOURCES = ['Yahoo Finance', 'Nvidia IR', 'Reuters']
 
-function TrailMock() {
-  const steps = ['Pulling NVDA and AMD price action', 'Reading NVDA financial statements', 'Scanning headlines for NVDA']
-  return (
-    <div className="mock">
-      <div className="mock__bubble">Why did Nvidia outperform AMD this quarter?</div>
-      <ul className="tool-trail mock__trail">
-        {steps.map((s) => (
-          <li key={s} className="is-done">
-            <span className="tool-trail__dot">
-              <Icon name="checkCircle" size={15} weight="fill" />
-            </span>
-            {s}
-          </li>
-        ))}
-      </ul>
-      <div className="mock__refs">
-        <span>
-          <Icon name="link" size={13} /> 6 sources
-        </span>
-        <span>Yahoo Finance · Nvidia IR · Reuters</span>
-      </div>
-    </div>
-  )
-}
+const ALLOC = [
+  [34, 'var(--blue)'],
+  [22, 'var(--action-text)'],
+  [18, 'var(--up)'],
+]
 
-function PortfolioMock({ tape }) {
+function Holdings({ tape }) {
   const rows = ['NVDA', 'AAPL', 'MSFT'].map((s) => tape.find((t) => t.symbol === s)).filter(Boolean)
   return (
-    <div className="mock">
-      <p className="muted-label">Paper portfolio</p>
-      <p className="mock__big">$100,000.00</p>
+    <div className="lp-portfolio">
+      <p className="lp-portfolio__label">Paper portfolio</p>
+      <p className="lp-portfolio__big">$100,000.00</p>
       <div className="alloc-bar">
-        <span style={{ width: '34%', background: 'var(--blue)' }} />
-        <span style={{ width: '22%', background: 'var(--action-text)' }} />
-        <span style={{ width: '18%', background: 'var(--up)' }} />
-        <span style={{ width: '26%', background: 'var(--gray-600)' }} />
+        {rows.map((r, i) => (
+          <span key={r.symbol} style={{ width: `${ALLOC[i][0]}%`, background: ALLOC[i][1] }} />
+        ))}
+        {/* What is left is cash. */}
+        <span style={{ width: `${100 - ALLOC.slice(0, rows.length).reduce((n, [w]) => n + w, 0)}%`, background: 'var(--gray-600)' }} />
       </div>
-      <div className="mock__rows">
+      <div>
         {rows.map((r) => (
-          <div key={r.symbol} className="mock__row">
-            <CompanyLogo symbol={r.symbol} size={26} />
-            <span className="mock__sym">{r.symbol}</span>
-            <Sparkline values={[3, 4, 3.5, 5, 4.6, 5.4, 5.1, 6, 5.7, 6.4].map((v) => (r.changePct >= 0 ? v : 7 - v))} width={64} height={22} color={r.changePct >= 0 ? 'var(--up)' : 'var(--down)'} />
-            <span className="mock__px">${fmt(r.price)}</span>
-            <span className={`mock__chg ${r.changePct >= 0 ? 'is-up' : 'is-down'}`}>
+          <div key={r.symbol} className="lp-holding">
+            <CompanyLogo symbol={r.symbol} size={32} />
+            <b>{r.symbol}</b>
+            <Sparkline values={[3, 4, 3.5, 5, 4.6, 5.4, 5.1, 6, 5.7, 6.4].map((v) => (r.changePct >= 0 ? v : 7 - v))} width={96} height={28} color={r.changePct >= 0 ? 'var(--up)' : 'var(--down)'} />
+            <span>${fmt(r.price)}</span>
+            <span className={r.changePct >= 0 ? 'is-up' : 'is-down'}>
               <Trend up={r.changePct >= 0} /> {fmtPct(Math.abs(r.changePct)).replace('+', '')}
             </span>
           </div>
@@ -161,19 +136,17 @@ export default function Landing() {
     <div className="site">
       <Nav />
       <TickerTape tape={tape} />
-      <main>
-        <section className="hero-x">
-          <div className="hero-x__copy">
-            <h1 className="hero-x__title">
+      <main className="lp">
+        <section className="lp-hero">
+          <PixelField className="lp-hero__dust" cell={12} intensity={0.5} />
+          <div className="lp-wrap lp-hero__inner">
+            <h1>
               Ask about any stock.
               <br />
-              <span className="dim">See every source.</span>
+              <span>See every source.</span>
             </h1>
-            <p className="hero-x__sub">
-              Stxck pulls live prices, fundamentals and news, explains what matters, and argues the case against as well as for. Then test
-              the idea with a paper portfolio.
-            </p>
-            <div className="hero-x__cta">
+            <p className="lp-lead">Live prices, fundamentals and news, with the case for and against.</p>
+            <div className="lp-actions">
               <Link to={primary.to} className="btn btn--primary btn--xl">
                 {primary.label}
               </Link>
@@ -183,56 +156,63 @@ export default function Landing() {
                 </Link>
               )}
             </div>
-            <p className="hero-x__fine">Free to start. No card required.</p>
-          </div>
-          <div className="hero-x__visual">
-            <ProductPreview tape={tape} />
+            <p className="lp-fine">Free to start. No card required.</p>
+            <StockStage tape={tape} />
           </div>
         </section>
 
-        <section id="product" className="section">
-          <div className="section__head section__head--left">
-            <h2 className="section__title">Research, charts and practice trading in one place.</h2>
-          </div>
-          <div className="caps">
-            {CAPABILITIES.map(([icon, title, body]) => (
-              <article key={title} className="cap">
-                <Icon name={icon} size={22} className="cap__icon" />
-                <h3>{title}</h3>
-                <p>{body}</p>
-              </article>
-            ))}
+        <section className="lp-band">
+          <div className="lp-wrap lp-split">
+            <div>
+              <h2>Answers that show their work.</h2>
+              <p className="lp-intro">Every response lists the data tools it called and the sources it read, so you can check the numbers behind the narrative.</p>
+            </div>
+            <div className="lp-answer">
+              <p className="lp-answer__q">Why did Nvidia outperform AMD this quarter?</p>
+              <ol className="lp-trail">
+                {TRAIL.map((step) => (
+                  <li key={step}>
+                    <Icon name="checkCircle" size={18} weight="fill" />
+                    {step}
+                  </li>
+                ))}
+              </ol>
+              <ul className="lp-sources">
+                <li>
+                  <Icon name="link" size={14} /> <b>6 sources</b>
+                </li>
+                {SOURCES.map((name) => (
+                  <li key={name}>{name}</li>
+                ))}
+              </ul>
+            </div>
           </div>
         </section>
 
-        <section className="section section--spot">
-          <Spotlight
-            title="Answers that show their work."
-            body="Every response lists the data tools it called and the sources it read, so you can check the numbers behind the narrative."
-          >
-            <TrailMock />
-          </Spotlight>
-          <Spotlight
-            flip
-            title="Practice without the risk."
-            body="Turn any answer into a paper trade. Track positions, P&L and allocation at live prices before you put real money anywhere."
-          >
-            <PortfolioMock tape={tape} />
-          </Spotlight>
+        <section id="product" className="lp-wrap lp-section">
+          <h2>Research, charts and practice trading in one place.</h2>
+          <Bento items={CAPABILITIES} tape={tape} />
         </section>
 
-        <section id="how" className="section">
-          <div className="section__head section__head--left">
-            <h2 className="section__title">Three steps. No spreadsheets.</h2>
+        <section className="lp-band">
+          <div className="lp-wrap lp-split">
+            <div>
+              <h2>Practice without the risk.</h2>
+              <p className="lp-intro">Turn any answer into a paper trade. Track positions, P&L and allocation at live prices before you put real money anywhere.</p>
+            </div>
+            <Holdings tape={tape} />
           </div>
-          <ol className="steps">
+        </section>
+
+        <section id="how" className="lp-wrap lp-section">
+          <h2>Three steps. No spreadsheets.</h2>
+          <ol className="lp-steps">
             {[
               ['Ask', 'Type or dictate a question about a stock, a sector or the whole market.'],
               ['Review', 'Stxck pulls live data and the latest headlines, then explains what matters and why.'],
               ['Act', 'Add it to your watchlist, set an alert, run a simulation or place a paper trade.'],
-            ].map(([t, b], k) => (
-              <li key={t} className="step">
-                <span className="step__n">0{k + 1}</span>
+            ].map(([t, b]) => (
+              <li key={t}>
                 <h3>{t}</h3>
                 <p>{b}</p>
               </li>
@@ -240,81 +220,75 @@ export default function Landing() {
           </ol>
         </section>
 
-        <section id="pricing" className="section">
-          <div className="section__head section__head--left">
-            <h2 className="section__title">Start free. Upgrade when you need more depth.</h2>
-          </div>
-          <div className="price-grid">
-            <div className="price-card">
-              <div className="price-card__top">
-                <h3>Free</h3>
-                <p className="price-card__price">
-                  $0<span> / month</span>
-                </p>
-                <p className="price-card__desc">Everything you need to research and practise.</p>
-              </div>
+        <section id="pricing" className="lp-wrap lp-section">
+          <h2>Start free. Upgrade when you need more depth.</h2>
+          <div className="lp-plans">
+            <div className="lp-plan">
+              <h3>Free</h3>
+              <p className="lp-plan__price">
+                $0<span> / month</span>
+              </p>
+              <p className="lp-intro">Research and practise with live data.</p>
               <ul>
                 {['AI analyst chat', 'Live quotes, charts and fundamentals', 'Screener and sector view', '$100k paper portfolio', 'Price alerts'].map((f) => (
                   <li key={f}>
-                    <Icon name="check" size={14} /> {f}
-                  </li>
-                ))}
-              </ul>
-              <Link to={user ? '/app' : '/signup'} className="btn btn--ghost btn--lg btn--block">
-                {user ? 'Open Stxck' : 'Create free account'}
-              </Link>
-            </div>
-            <div className="price-card is-pro">
-              <div className="price-card__top">
-                <h3>
-                  Pro <span className="badge badge--soon">Coming soon</span>
-                </h3>
-                <p className="price-card__price">
-                  $19<span> / month</span>
-                </p>
-                <p className="price-card__desc">For deeper, longer research sessions.</p>
-              </div>
-              <ul>
-                {['Everything in Free', 'Unlimited Deep Research', 'Stxck Reasoning model', 'Email alerts in the background', 'Report exports'].map((f) => (
-                  <li key={f}>
-                    <Icon name="check" size={14} /> {f}
+                    <Icon name="check" size={16} /> {f}
                   </li>
                 ))}
               </ul>
               <Link to={user ? '/app' : '/signup'} className="btn btn--primary btn--lg btn--block">
+                {user ? 'Open Stxck' : 'Create free account'}
+              </Link>
+            </div>
+            <div className="lp-plan">
+              <h3>
+                Pro <span className="badge badge--soon">Coming soon</span>
+              </h3>
+              <p className="lp-plan__price">
+                $19<span> / month</span>
+              </p>
+              <p className="lp-intro">For deeper, longer research sessions.</p>
+              <ul>
+                {['Everything in Free', 'Unlimited Deep Research', 'Stxck Reasoning model', 'Email alerts in the background', 'Report exports'].map((f) => (
+                  <li key={f}>
+                    <Icon name="check" size={16} /> {f}
+                  </li>
+                ))}
+              </ul>
+              <Link to={user ? '/app' : '/signup'} className="btn btn--ghost btn--lg btn--block">
                 Join the waitlist
               </Link>
             </div>
           </div>
         </section>
 
-        <section id="faq" className="section">
-          <div className="faq-wrap">
-            <div className="section__head section__head--left">
-              <h2 className="section__title">Questions, answered.</h2>
-            </div>
-            <div className="faq">
-              {FAQ.map(([q, a]) => (
-                <details key={q} className="faq__item">
-                  <summary>
-                    {q}
-                    <Icon name="plus" size={16} />
-                  </summary>
-                  <p>{a}</p>
-                </details>
-              ))}
-            </div>
+        <section id="faq" className="lp-wrap lp-section lp-split">
+          <h2>Questions, answered.</h2>
+          <div className="faq">
+            {FAQ.map(([q, a]) => (
+              <details key={q} className="faq__item">
+                <summary>
+                  {q}
+                  <Icon name="plus" size={16} />
+                </summary>
+                <p>{a}</p>
+              </details>
+            ))}
           </div>
         </section>
 
         <section className="cta-band">
           <PixelField className="cta-band__pixels" cell={10} intensity={0.6} />
-          <div className="cta-band__inner">
+          <div className="lp-wrap cta-band__inner">
+            <div>
             <h2>Your next idea deserves a second opinion.</h2>
-            <p>Create a free account and ask Stxck your first question in under a minute.</p>
-            <Link to={primary.to} className="btn btn--primary btn--xl">
-              {primary.label}
-            </Link>
+            <p className="lp-intro">Create a free account and ask Stxck your first question in under a minute.</p>
+            </div>
+            <div className="lp-actions">
+              <Link to={primary.to} className="btn btn--primary btn--xl">
+                {primary.label}
+              </Link>
+            </div>
           </div>
         </section>
       </main>

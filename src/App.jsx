@@ -1,11 +1,16 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import TopBar from './components/shell/TopBar.jsx'
 import Icon from './components/Icon.jsx'
-import { AccountButton, IconRail, MobileDrawer } from './components/shell/Nav.jsx'
+import PullToRefresh from './components/PullToRefresh.jsx'
+import InstallCard from './components/InstallCard.jsx'
+import { api } from './lib/api.js'
+import { haptic } from './lib/motion.js'
+import { AccountButton, IconRail, MobileDrawer, TabBar } from './components/shell/Nav.jsx'
 import { useAuth } from './lib/auth.jsx'
 import { LogoLoader } from './components/Logos.jsx'
 import { OfflineBanner } from './components/Live.jsx'
-import { navigate } from './lib/router.js'
+import { navigate, goBack, usePath } from './lib/router.js'
+import { parseRoute, pathFor, stockPath } from './lib/appRoutes.js'
 import Composer from './components/shell/Composer.jsx'
 import PixelField from './components/shell/PixelField.jsx'
 import Hero from './components/chat/Hero.jsx'
@@ -18,16 +23,26 @@ import { getWatchItems } from './lib/market.js'
 import { usePersistentState } from './lib/storage.js'
 
 const ScreenerView = lazy(() => import('./components/views/ScreenerView.jsx'))
-const ChartsView = lazy(() => import('./components/views/ChartsView.jsx'))
+const HomeView = lazy(() => import('./components/views/HomeView.jsx'))
+const StockView = lazy(() => import('./components/views/StockView.jsx'))
 const PortfolioView = lazy(() => import('./components/views/PortfolioView.jsx'))
 const HistoryView = lazy(() => import('./components/views/HistoryView.jsx'))
 const TradeTicket = lazy(() => import('./components/modals/TradeTicket.jsx'))
 const SimulateModal = lazy(() => import('./components/modals/SimulateModal.jsx'))
 const AlertModal = lazy(() => import('./components/modals/AlertModal.jsx'))
-const SettingsModal = lazy(() => import('./components/modals/SettingsModal.jsx'))
+const SettingsView = lazy(() => import('./components/views/SettingsView.jsx'))
 const UpgradeModal = lazy(() => import('./components/modals/InfoModals.jsx').then((m) => ({ default: m.UpgradeModal })))
 const CommandPalette = lazy(() => import('./components/shell/CommandPalette.jsx'))
 const CookieModal = lazy(() => import('./components/modals/InfoModals.jsx').then((m) => ({ default: m.CookieModal })))
+
+const prefetchScreens = () => {
+  import('./components/views/ScreenerView.jsx')
+  import('./components/views/PortfolioView.jsx')
+  import('./components/views/HistoryView.jsx')
+  import('./components/views/StockView.jsx')
+  import('./components/views/SettingsView.jsx')
+  import('./components/modals/TradeTicket.jsx')
+}
 
 const WIDE = '(min-width: 1200px)'
 const MOD = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent) ? '⌘' : 'Ctrl'
@@ -41,8 +56,9 @@ export default function App() {
   const [rawPrefs, setPrefs] = usePersistentState('prefs', { model: 'Stxck 2o', web: true, deep: false })
   // Preferences saved before the rebrand still say "Nerve 2o".
   const prefs = useMemo(() => ({ ...rawPrefs, model: String(rawPrefs.model || 'Stxck 2o').replace(/^Nerve/, 'Stxck') }), [rawPrefs])
-  const [view, setView] = useState('chat')
-  const [chartSymbol, setChartSymbol] = usePersistentState('chartSymbol', 'NVDA')
+  const path = usePath()
+  const { view, symbol: pageSymbol } = parseRoute(path)
+  const setView = useCallback((v) => navigate(pathFor(v)), [])
   const [railOpen, setRailOpen] = useState(() => window.matchMedia(WIDE).matches)
   const [railChoice, setRailChoice] = useState({ symbol: null, tab: 'insight' })
   const [watchItems, setWatchItems] = useState({})
@@ -51,21 +67,31 @@ export default function App() {
   const [focusKey, setFocusKey] = useState(0)
   const toastTimer = useRef(0)
 
-  const notify = useCallback((text) => {
+  const notify = useCallback((text, action) => {
     clearTimeout(toastTimer.current)
     const tone = /fail|couldn|error|not enough|unavailable|isn.t|blocked|denied/i.test(text)
       ? 'error'
       : /added|saved|bought|sold|set|copied|enabled|updated|changed|deleted|removed|reset|on the|thanks/i.test(text)
         ? 'success'
         : 'info'
-    setToast({ text, tone, id: Date.now() })
-    toastTimer.current = setTimeout(() => setToast(null), 2800)
+    setToast({ text, tone, action, id: Date.now() })
+    toastTimer.current = setTimeout(() => setToast(null), action ? 6000 : 2800)
+  }, [])
+
+  const [refreshKey, setRefreshKey] = useState(0)
+  const refresh = useCallback(() => {
+    api.forget()
+    setRefreshKey((n) => n + 1)
+  }, [])
+  useEffect(() => {
+    const t = setTimeout(prefetchScreens, 1500)
+    return () => clearTimeout(t)
   }, [])
 
   const account = useAccount({ notify })
   const { watchlist, portfolio, toggleWatch, addAlert } = account
   const openModal = useCallback((type, props = {}) => setModal({ type, props }), [])
-  const closeModal = () => setModal(null)
+  const closeModal = useCallback(() => setModal(null), [])
 
   const ctxRef = useRef(null)
   useEffect(() => {
@@ -95,14 +121,24 @@ export default function App() {
   const { messages, busy, send } = chat
 
   const ask = useCallback(
-    (text) => {
+    (text, options) => {
       if (busy) return notify('Wait for the current answer to finish')
       setView('chat')
-      send(text)
+      send(text, [], options)
       if (!window.matchMedia(WIDE).matches) setRailOpen(false)
     },
-    [busy, send, notify],
+    [busy, send, notify, setView],
   )
+
+  // A link can carry a question, such as the one picked at the end of setup.
+  const askedRef = useRef(false)
+  useEffect(() => {
+    const question = new URLSearchParams(location.search).get('ask')
+    if (!question || askedRef.current) return
+    askedRef.current = true
+    navigate(pathFor('chat'), { replace: true })
+    send(question.slice(0, 500), [], { fresh: true })
+  }, [send])
   const analyze = useCallback((symbol) => ask(`Could you please help me share analysis for ${symbol} this week?`), [ask])
 
   const newChat = () => {
@@ -171,7 +207,8 @@ export default function App() {
     if (!el) return
     stickRef.current = true
     setAtBottom(true)
-    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollTo({ top: el.scrollHeight, behavior: reduce ? 'auto' : 'smooth' })
   }
 
   useEffect(() => {
@@ -187,27 +224,27 @@ export default function App() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [modal])
+  }, [modal, setView])
 
   const activeTitle = chat.active?.title
   useEffect(() => {
-    const names = { screener: 'Screener', charts: 'Charts', portfolio: 'Portfolio', history: 'History' }
-    document.title = view === 'chat' ? (activeTitle ? `${activeTitle} · Stxck` : 'Stxck') : `${names[view]} · Stxck`
-  }, [view, activeTitle])
+    const names = { home: 'Home', screener: 'Screener', portfolio: 'Portfolio', history: 'History', stock: pageSymbol }
+    document.title = view === 'chat' ? (activeTitle ? `${activeTitle} · Stxck` : 'Ask · Stxck') : `${names[view]} · Stxck`
+  }, [view, activeTitle, pageSymbol])
 
   const paletteActions = useMemo(
     () => [
       { id: 'a-new', icon: 'pencil', label: 'New chat', run: () => newChatRef.current() },
+      { id: 'a-home', icon: 'home', label: 'Home', run: () => setView('home') },
       { id: 'a-screener', icon: 'grid', label: 'Screener', run: () => setView('screener') },
-      { id: 'a-charts', icon: 'bars', label: 'Charts', run: () => setView('charts') },
       { id: 'a-portfolio', icon: 'briefcase', label: 'Paper portfolio', keywords: 'positions p&l', run: () => setView('portfolio') },
       { id: 'a-history', icon: 'clock', label: 'Chat history', run: () => setView('history') },
       { id: 'a-trade', icon: 'plus', label: 'New paper trade', keywords: 'buy sell order', run: () => openModal('trade', {}) },
       { id: 'a-sim', icon: 'chart', label: 'Investment simulator', keywords: 'backtest', run: () => openModal('simulate', {}) },
       { id: 'a-rail', icon: 'panel', label: 'Toggle insight panel', run: () => setRailOpen((o) => !o) },
-      { id: 'a-settings', icon: 'settings', label: 'Settings', run: () => openModal('settings') },
+      { id: 'a-settings', icon: 'settings', label: 'Settings', run: () => setView('settings') },
     ],
-    [openModal],
+    [openModal, setView],
   )
 
   const msgCtx = {
@@ -229,23 +266,21 @@ export default function App() {
     chat.openChat(id)
     setView('chat')
   }
-  const openChart = (symbol) => {
-    setChartSymbol(symbol)
-    setView('charts')
-  }
+  const openChart = (symbol) => navigate(stockPath(symbol))
   const onNav = (id) => {
     if (id === 'new') newChat()
-    else if (id === 'settings') openModal('settings')
     else setView(id)
   }
-  const navActive = view === 'chat' ? (messages.length ? null : 'chat') : view
+  const navActive = view === 'stock' ? null : view
+  // The side panel belongs to the conversation; other screens carry their own context.
+  const railShown = railOpen && view === 'chat'
   const showSummary = railTab === 'summary' && summary
 
   return (
     <div className="page">
       <OfflineBanner />
       <PixelField className="pixel-field--page" />
-      <div className={`app-window ${railOpen ? 'rail-open' : 'rail-closed'}`}>
+      <div className={`app-window ${railShown ? 'rail-open' : 'rail-closed'}`}>
         <PixelField className="pixel-field--window" cell={10} intensity={0.55} />
         <TopBar
           model={prefs.model}
@@ -254,14 +289,14 @@ export default function App() {
             notify(`Switched to ${m}`)
           }}
           ai={chat.ai}
-          railOpen={railOpen}
-          onToggleRail={() => setRailOpen((o) => !o)}
+          railOpen={railShown}
+          onToggleRail={view === 'chat' ? () => setRailOpen((o) => !o) : undefined}
           onUpgrade={() => openModal('upgrade')}
-          onHome={newChat}
+          onHome={() => setView('home')}
           notifications={account.notifications}
           onReadAll={() => account.setNotifications((all) => all.map((n) => ({ ...n, read: true })))}
           onClearNotifications={() => account.setNotifications([])}
-          onOpenSettings={() => openModal('settings')}
+          onOpenSettings={() => setView('settings')}
           onOpenDrawer={() => setDrawer(true)}
           onOpenPalette={() => setPalette(true)}
           shortcut={`${MOD} K`}
@@ -269,30 +304,72 @@ export default function App() {
         <IconRail
           active={navActive}
           onSelect={onNav}
-          account={<AccountButton user={user} onSettings={() => openModal('settings')} onUpgrade={() => openModal('upgrade')} onLogout={signOut} />}
+          account={<AccountButton user={user} onSettings={() => setView('settings')} onUpgrade={() => openModal('upgrade')} onLogout={signOut} />}
         />
 
         <main className="main" id="main">
           <Suspense fallback={<div className="view-loading"><LogoLoader size={24} label="Loading" /></div>}>
             {view === 'screener' && (
-              <div className="view-scroll">
+              <PullToRefresh onRefresh={refresh}>
                 <ScreenerView
+                  refreshKey={refreshKey}
                   watchlist={watchlist}
                   onToggleWatch={toggleWatch}
                   onAnalyze={analyze}
-                  onChart={openChart}
+                  onCompare={(symbols) => ask(`Compare ${symbols.join(', ')} with the S&P 500`, { fresh: true })}
+                />
+              </PullToRefresh>
+            )}
+            {view === 'settings' && (
+              <div className="view-scroll">
+                <SettingsView
+                  user={user}
+                  onLogout={signOut}
+                  ai={chat.ai}
+                  prefs={prefs}
+                  setPrefs={setPrefs}
+                  onClearChats={() => {
+                    chat.setChats([])
+                    chat.newChat()
+                    notify('All chats deleted')
+                  }}
+                  onResetPortfolio={account.resetPortfolio}
+                  notify={notify}
                 />
               </div>
             )}
-            {view === 'charts' && (
+            {view === 'home' && (
+              <PullToRefresh onRefresh={refresh}>
+                <HomeView
+                  install={<InstallCard />}
+                  refreshKey={refreshKey}
+                  user={user}
+                  portfolio={portfolio}
+                  alerts={account.alerts}
+                  chats={chat.chats}
+                  watchlist={watchlist}
+                  watchItems={watchItems}
+                  onAsk={(q) => ask(q, { fresh: true })}
+                  onOpenChat={openChat}
+                  onOpen={openModal}
+                  onSearch={() => setPalette(true)}
+                />
+              </PullToRefresh>
+            )}
+            {view === 'stock' && (
               <div className="view-scroll">
-                <ChartsView
-                  symbol={chartSymbol}
-                  onSymbol={setChartSymbol}
+                <StockView
+                  key={pageSymbol}
+                  symbol={pageSymbol}
+                  alerts={account.alerts}
+                  onRemoveAlert={account.removeAlert}
+                  portfolio={portfolio}
                   watchlist={watchlist}
                   onToggleWatch={toggleWatch}
                   onOpen={openModal}
                   onAnalyze={analyze}
+                  onBack={() => (history.length > 1 ? goBack() : setView('home'))}
+                  notify={notify}
                 />
               </div>
             )}
@@ -317,10 +394,13 @@ export default function App() {
                   activeId={chat.active?.id}
                   onOpen={openChat}
                   onDelete={(id) => {
+                    const gone = chat.chats.find((c) => c.id === id)
                     chat.deleteChat(id)
-                    notify('Conversation deleted')
+                    haptic()
+                    notify('Conversation deleted', gone && { label: 'Undo', run: () => chat.setChats((all) => [gone, ...all.filter((c) => c.id !== id)]) })
                   }}
                   onRename={chat.renameChat}
+                  onPin={chat.togglePin}
                   onNew={newChat}
                 />
               </div>
@@ -375,7 +455,7 @@ export default function App() {
           )}
         </main>
 
-        <aside className={`rail ${railOpen ? 'is-open' : ''}`} aria-label="Insights">
+        <aside className={`rail ${railShown ? 'is-open' : ''}`} aria-label="Insights" inert={!railShown}>
           <div className="rail__panel" key={showSummary ? `s-${summary.symbol}` : 'insight'}>
             {summary && (
               <div className="rail-tabs" role="tablist">
@@ -402,7 +482,8 @@ export default function App() {
             )}
           </div>
         </aside>
-        {railOpen && <button className="rail-scrim" aria-label="Close panel" onClick={() => setRailOpen(false)} />}
+        <TabBar active={navActive} onSelect={onNav} />
+        {railShown && <button className="rail-scrim" aria-label="Close panel" onClick={() => setRailOpen(false)} />}
       </div>
 
       <MobileDrawer
@@ -413,7 +494,7 @@ export default function App() {
         onNav={onNav}
         chats={chat.chats}
         onOpenChat={openChat}
-        onSettings={() => openModal('settings')}
+        onSettings={() => setView('settings')}
         onLogout={signOut}
       />
 
@@ -425,11 +506,12 @@ export default function App() {
             chats={chat.chats}
             onAsk={ask}
             onTicker={openChart}
+            onTrade={(symbol) => openModal('trade', { symbol })}
             onOpenChat={openChat}
           />
         )}
         {modal?.type === 'trade' && (
-          <TradeTicket initial={modal.props} portfolio={portfolio} onExecute={account.executeTrade} onClose={closeModal} />
+          <TradeTicket initial={modal.props} portfolio={portfolio} onExecute={account.executeTrade} onClose={closeModal} onViewPortfolio={() => setView('portfolio')} />
         )}
         {modal?.type === 'simulate' && (
           <SimulateModal
@@ -451,31 +533,25 @@ export default function App() {
             onClose={closeModal}
           />
         )}
-        {modal?.type === 'settings' && (
-          <SettingsModal
-            user={user}
-            onLogout={signOut}
-            ai={chat.ai}
-            prefs={prefs}
-            setPrefs={setPrefs}
-            onClearChats={() => {
-              chat.setChats([])
-              chat.newChat()
-              notify('All chats deleted')
-            }}
-            onResetPortfolio={account.resetPortfolio}
-            onClose={closeModal}
-            notify={notify}
-          />
-        )}
         {modal?.type === 'upgrade' && <UpgradeModal onClose={closeModal} notify={notify} />}
         {modal?.type === 'cookies' && <CookieModal onClose={closeModal} notify={notify} />}
       </Suspense>
 
       {toast && (
-        <div className={`toast toast--${toast.tone}`} role="status" key={toast.id}>
+        <div className={`toast toast--${toast.tone} ${toast.action ? 'toast--action' : ''}`} role="status" key={toast.id}>
           <Icon name={toast.tone === 'error' ? 'xCircle' : toast.tone === 'success' ? 'checkCircle' : 'info'} size={17} weight="fill" />
           {toast.text}
+          {toast.action && (
+            <button
+              type="button"
+              onClick={() => {
+                toast.action.run()
+                setToast(null)
+              }}
+            >
+              {toast.action.label}
+            </button>
+          )}
         </div>
       )}
     </div>

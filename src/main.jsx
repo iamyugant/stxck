@@ -4,9 +4,14 @@ import './styles/tokens.css'
 import './styles/base.css'
 import './styles/app.css'
 import './styles/site.css'
+import './styles/landing.css'
+import './styles/product.css'
 import Root from './Root.jsx'
 import ErrorBoundary from './components/ErrorBoundary.jsx'
 import { AuthProvider } from './lib/auth.jsx'
+import { registerServiceWorker } from './lib/install.js'
+
+registerServiceWorker()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

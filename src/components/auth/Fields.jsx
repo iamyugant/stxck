@@ -34,22 +34,14 @@ export function TextField({ label, error, hint, right, className = '', ...input 
   )
 }
 
-function passwordScore(pw) {
-  if (!pw) return 0
-  let s = 0
-  if (pw.length >= 8) s++
-  if (pw.length >= 12) s++
-  if (/[a-z]/.test(pw) && /[A-Z]/.test(pw)) s++
-  if (/\d/.test(pw) && /[^a-zA-Z0-9]/.test(pw)) s++
-  else if (/\d|[^a-zA-Z0-9]/.test(pw) && pw.length >= 10) s++
-  return Math.min(4, s)
-}
-const LABELS = ['Too short', 'Weak', 'Fair', 'Good', 'Strong']
+const RULES = [
+  ['At least 8 characters', (pw) => pw.length >= 8],
+  ['Letters and a number or symbol', (pw) => /[a-zA-Z]/.test(pw) && /[^a-zA-Z]/.test(pw)],
+]
 
 export function PasswordField({ label = 'Password', error, meter, right, ...input }) {
   const id = useId()
   const [show, setShow] = useState(false)
-  const score = passwordScore(input.value)
   return (
     <div className={`af ${meter ? 'af--meter' : ''} ${error ? 'has-error' : ''}`}>
       <div className="af__row">
@@ -73,21 +65,24 @@ export function PasswordField({ label = 'Password', error, meter, right, ...inpu
         </button>
       </div>
       {meter && (
-        <div className="pw-meter" aria-hidden="true" style={{ visibility: input.value ? 'visible' : 'hidden' }}>
-          {[1, 2, 3, 4].map((i) => (
-            <span key={i} className={i <= score ? `is-on s${score}` : ''} />
-          ))}
-          <em>{LABELS[score]}</em>
-        </div>
+        <ul className="pw-rules">
+          {RULES.map(([text, met]) => {
+            const ok = met(input.value || '')
+            return (
+              <li key={text} className={ok ? 'is-met' : ''}>
+                <Icon name="check" size={12} /> {text}
+                <span className="sr-only">{ok ? ', done' : ', not yet'}</span>
+              </li>
+            )
+          })}
+        </ul>
       )}
       <p id={`${id}-msg`} className={error ? 'af__error' : 'af__hint'} role={error ? 'alert' : undefined}>
         {error ? (
           <>
             <Icon name="alert" size={13} /> {error}
           </>
-        ) : meter ? (
-          'At least 8 characters, mixing letters with numbers or symbols.'
-        ) : null}
+) : null}
       </p>
     </div>
   )

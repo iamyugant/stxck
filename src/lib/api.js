@@ -17,7 +17,10 @@ async function request(path, { ttl = 0, ...init } = {}) {
 }
 
 export const api = {
+  /** Forget saved answers, so a pull-to-refresh asks again. */
+  forget: () => cache.clear(),
   tape: () => request('/api/public/tape', { ttl: 30e3 }),
+  company: (symbol) => request(`/api/public/company/${encodeURIComponent(symbol)}`, { ttl: 60e3 }),
   health: () => request('/api/health'),
   stock: (symbol) => request(`/api/stock/${encodeURIComponent(symbol)}`, { ttl: 30e3 }),
   series: (symbol, tf) => request(`/api/series/${encodeURIComponent(symbol)}?tf=${tf}`, { ttl: 30e3 }),
