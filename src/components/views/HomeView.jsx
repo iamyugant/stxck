@@ -5,6 +5,7 @@ import Sparkline from '../Sparkline.jsx'
 import { Link } from '../../lib/router.js'
 import { getMarket } from '../../lib/market.js'
 import { pathFor, stockPath } from '../../lib/appRoutes.js'
+import { load, save } from '../../lib/storage.js'
 import { usePositions } from '../../lib/usePositions.js'
 import { fmt, fmtPct, fmtUsdSigned, tone } from '../../lib/format.js'
 import { Skeleton } from '../States.jsx'
@@ -25,24 +26,35 @@ function greeting() {
   return h < 12 ? 'Good morning' : h < 18 ? 'Good afternoon' : 'Good evening'
 }
 
-// The three things a new account has not tried yet. Gone once all are done.
+// The three things a new account has not tried yet. The finished list shows once, then is gone on the next visit.
 function GettingStarted({ steps }) {
-  const done = steps.filter((s) => s.done).length
-  if (done === steps.length) return null
+  // What had been done the last time this list was on screen.
+  const [seen] = useState(() => load('startSteps', []))
+  const flags = steps.map((s) => s.done)
+  const done = flags.filter(Boolean).length
+  const complete = done === steps.length
+  const key = flags.join()
+  useEffect(() => {
+    save(
+      'startSteps',
+      key.split(',').map((f) => f === 'true'),
+    )
+  }, [key])
+  if (seen.length === steps.length && seen.every(Boolean)) return null
   return (
-    <section className="panel start" aria-labelledby="start-h">
+    <section className={`panel start ${complete ? 'is-complete' : ''}`} aria-labelledby="start-h">
       <div className="panel__head">
         <h2 id="start-h">Get started</h2>
-        <span className="muted">
-          {done} of {steps.length} done
+        <span className="muted" role="status">
+          {complete ? 'All set' : `${done} of ${steps.length} done`}
         </span>
       </div>
       <div className="start__bar" aria-hidden="true">
         <i style={{ transform: `scaleX(${done / steps.length})` }} />
       </div>
       <div className="start__steps">
-        {steps.map((s) => (
-          <button key={s.label} type="button" className={`start__step ${s.done ? 'is-done' : ''}`} onClick={s.run} disabled={s.done}>
+        {steps.map((s, i) => (
+          <button key={s.label} type="button" className={`start__step ${s.done ? 'is-done' : ''} ${s.done && !seen[i] ? 'is-new' : ''}`} onClick={s.run} disabled={s.done}>
             <Icon name={s.done ? 'checkCircle' : s.icon} size={20} weight={s.done ? 'fill' : 'regular'} />
             <span>
               <b>{s.label}</b>

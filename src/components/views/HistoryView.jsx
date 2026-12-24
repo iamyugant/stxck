@@ -26,6 +26,13 @@ function when(ts) {
 export default function HistoryView({ chats, activeId, onOpen, onDelete, onRename, onNew }) {
   const [q, setQ] = useState('')
   const [editing, setEditing] = useState(null)
+  const [leaving, setLeaving] = useState([])
+  // The row fades before it goes. A click with detail 0 came from the keyboard, which deletes at once.
+  const remove = (e, id) => {
+    if (e.detail === 0) return onDelete(id)
+    setLeaving((all) => [...all, id])
+    setTimeout(() => onDelete(id), 150) // matches the row transition in product.css
+  }
   const list = useMemo(() => {
     const needle = q.trim().toLowerCase()
     return [...chats]
@@ -75,7 +82,7 @@ export default function HistoryView({ chats, activeId, onOpen, onDelete, onRenam
                   {group}
                 </li>
               )}
-              <li className={c.id === activeId ? 'is-active' : ''}>
+              <li className={`${c.id === activeId ? 'is-active' : ''} ${leaving.includes(c.id) ? 'is-leaving' : ''}`}>
                 {editing === c.id ? (
                   <form
                     className="history-list__edit"
@@ -102,7 +109,7 @@ export default function HistoryView({ chats, activeId, onOpen, onDelete, onRenam
                   <button className="ghost-btn" aria-label="Export as Markdown" data-tip="Export" onClick={() => downloadChat(c)}>
                     <Icon name="download" size={15} />
                   </button>
-                  <button className="ghost-btn" aria-label="Delete conversation" onClick={() => onDelete(c.id)}>
+                  <button className="ghost-btn" aria-label="Delete conversation" onClick={(e) => remove(e, c.id)}>
                     <Icon name="trash" size={15} />
                   </button>
                 </span>

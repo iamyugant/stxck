@@ -530,3 +530,48 @@
     display: none;
   }
 }
+
+/* ------------------------------------------------------- press feedback */
+a.row,
+button.row,
+.index-card,
+.movers__row,
+.history-list__open {
+  transition:
+    background-color var(--dur-1),
+    scale var(--dur-1) var(--ease);
+}
+.chip--btn,
+.pick,
+.style-card {
+  transition:
+    background var(--dur-1),
+    border-color var(--dur-1),
+    color var(--dur-1),
+    box-shadow var(--dur-1),
+    scale var(--dur-1) var(--ease);
+}
+/* Wide targets take a smaller step than small ones. */
+:is(a.row, button.row, .index-card, .movers__row, .history-list__open):active {
+  scale: 0.99;
+}
+:is(.chip--btn, .pick, .style-card):active {
+  scale: 0.97;
+}
+
+/* ------------------------------------------------- finished, and removed */
+.start.is-complete .start__step.is-new svg {
+  animation: filled var(--dur-3) var(--ease) both;
+}
+.history-list li {
+  transition: opacity 150ms var(--ease);
+}
+.history-list li.is-leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .start.is-complete .start__step.is-new svg {
+    animation-name: fade;
+  }
+}
