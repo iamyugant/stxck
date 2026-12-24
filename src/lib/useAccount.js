@@ -83,7 +83,15 @@ export function useAccount({ notify }) {
     },
     [alerts, setAlerts, notify],
   )
-  const removeAlert = useCallback((id) => setAlerts((all) => all.filter((a) => a.id !== id)), [setAlerts])
+  const removeAlert = useCallback(
+    (id) => {
+      const gone = alerts.find((a) => a.id === id)
+      if (!gone) return
+      setAlerts((all) => all.filter((a) => a.id !== id))
+      notify('Alert deleted', { label: 'Undo', run: () => setAlerts((all) => (all.some((a) => a.id === id) ? all : [gone, ...all])) })
+    },
+    [alerts, setAlerts, notify],
+  )
 
   const alertsRef = useRef(alerts)
   useEffect(() => {

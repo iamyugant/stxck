@@ -1,7 +1,7 @@
 import { share } from '../../lib/share.js'
 import { Link } from '../../lib/router.js'
 import { stockPath } from '../../lib/appRoutes.js'
-import { memo, useMemo, useState } from 'react'
+import { useEffect, memo, useMemo, useState } from 'react'
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
 import Icon from '../Icon.jsx'
@@ -180,20 +180,26 @@ function Sources({ sources }) {
 
 function Feedback({ text, notify }) {
   const [vote, setVote] = useState(null)
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const t = setTimeout(() => setCopied(false), 2000)
+    return () => clearTimeout(t)
+  }, [copied])
   return (
       <div className="feedback reveal">
         <div className="feedback__group">
           <button
             className="ghost-btn"
-            aria-label="Copy answer"
+            aria-label={copied ? 'Copied' : 'Copy answer'}
             onClick={() =>
               navigator.clipboard?.writeText(text).then(
-                () => notify('Copied to clipboard'),
+                () => setCopied(true),
                 () => notify('Copy failed'),
               )
             }
           >
-            <Icon name="copy" size={16} />
+            <Icon name={copied ? 'check' : 'copy'} size={16} />
           </button>
           <button className="ghost-btn" aria-label="Share answer" onClick={() => share({ title: 'Stxck', text: text.replace(/\*\*/g, '') }, notify)}>
             <Icon name="share" size={16} />

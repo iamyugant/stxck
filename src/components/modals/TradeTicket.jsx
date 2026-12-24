@@ -139,6 +139,7 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose, on
             key={`${side}-${tries}`}
             tone={side === 'buy' ? 'up' : 'down'}
             label={`${side === 'buy' ? 'buy' : 'sell'} ${valid ? fmtQty(shares) : ''} ${symbol}`.replace(/ +/g, ' ').trim()}
+            hint={amount ? undefined : mode === 'shares' ? 'Enter a number of shares' : 'Enter an amount'}
             disabled={!valid}
             onConfirm={submit}
           />
@@ -148,7 +149,7 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose, on
               Cancel
             </button>
             <button className={`btn ${side === 'buy' ? 'btn--up' : 'btn--down'}`} disabled={!valid} onClick={submit}>
-              {side === 'buy' ? 'Buy' : 'Sell'} {valid ? fmtQty(shares) : ''} {symbol}
+              {amount ? `${side === 'buy' ? 'Buy' : 'Sell'} ${valid ? fmtQty(shares) : ''} ${symbol}` : 'Enter an amount'}
             </button>
           </>
         )

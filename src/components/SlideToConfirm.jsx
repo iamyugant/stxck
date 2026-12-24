@@ -4,7 +4,7 @@ import { useDrag } from '../lib/useDrag.js'
 import { haptic, project, rubberband, spring } from '../lib/motion.js'
 
 /** Drag the knob to the end to commit, so an order is never sent by a stray tap. A keyboard or screen reader presses it. */
-export default function SlideToConfirm({ label, tone = 'up', disabled, onConfirm }) {
+export default function SlideToConfirm({ label, hint, tone = 'up', disabled, onConfirm }) {
   const track = useRef(null)
   const x = useRef(0)
   const stop = useRef(null)
@@ -47,9 +47,9 @@ export default function SlideToConfirm({ label, tone = 'up', disabled, onConfirm
   })
 
   return (
-    <button ref={track} type="button" className={`slide slide--${tone}`} disabled={disabled || done} onClick={(e) => e.detail === 0 && confirm()} aria-label={label}>
+    <button ref={track} type="button" className={`slide slide--${tone}`} disabled={disabled || done} onClick={(e) => e.detail === 0 && confirm()} aria-label={disabled && hint ? hint : label}>
       <span className="slide__label" aria-hidden="true">
-        Slide to {label}
+        {disabled && hint ? hint : `Slide to ${label}`}
       </span>
       <span className="slide__knob" aria-hidden="true">
         <Icon name="chevronRight" size={22} />
