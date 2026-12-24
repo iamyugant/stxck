@@ -4,7 +4,8 @@ import Icon from './Icon.jsx'
 
 export default function Modal({ title, subtitle, onClose, children, width = 440, footer }) {
   const ref = useRef(null)
-  const [closing, setClosing] = useState(false)
+  // While closing, holds what was on screen, so an action's own state change cannot flash during the fade.
+  const [closing, setClosing] = useState(null)
   useEffect(() => {
     if (!closing) return
     const t = setTimeout(onClose, 150) // matches the exit transition in base.css
@@ -37,20 +38,24 @@ export default function Modal({ title, subtitle, onClose, children, width = 440,
     }
   }, [onClose])
 
+  // A click event with detail 0 came from the keyboard, which closes at once, like Escape.
+  const close = (e) => (e?.detail === 0 ? onClose() : setClosing({ children, footer: foot }))
+  const foot = closing ? closing.footer : typeof footer === 'function' ? footer(close) : footer
+
   return createPortal(
-    <div className={`modal-scrim ${closing ? 'is-closing' : ''}`} onMouseDown={(e) => e.target === e.currentTarget && setClosing(true)}>
+    <div className={`modal-scrim ${closing ? 'is-closing' : ''}`} inert={Boolean(closing)} onMouseDown={(e) => e.target === e.currentTarget && setClosing({ children, footer: foot })}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={title} ref={ref} tabIndex={-1} style={{ maxWidth: width }}>
         <div className="modal__head">
           <div>
             <h2 className="modal__title">{title}</h2>
             {subtitle && <p className="modal__sub">{subtitle}</p>}
           </div>
-          <button className="ghost-btn modal__close" aria-label="Close" onClick={() => setClosing(true)}>
+          <button className="ghost-btn modal__close" aria-label="Close" onClick={close}>
             <Icon name="x" size={16} />
           </button>
         </div>
-        <div className="modal__body">{children}</div>
-        {footer && <div className="modal__foot">{footer}</div>}
+        <div className="modal__body">{closing ? closing.children : children}</div>
+        {foot && <div className="modal__foot">{foot}</div>}
       </div>
     </div>,
     document.body,

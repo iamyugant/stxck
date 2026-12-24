@@ -54,10 +54,10 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
     setError('')
   }
 
-  const submit = () => {
+  const submit = (e, close) => {
     if (!valid) return
     const res = onExecute({ symbol, side, quantity: shares, price })
-    if (res.ok) onClose()
+    if (res.ok) close(e)
     else setError(res.error)
   }
 
@@ -66,16 +66,16 @@ export default function TradeTicket({ initial, portfolio, onExecute, onClose }) 
       title="Paper trade"
       subtitle="Simulated order with virtual money. Nothing is sent to a broker."
       onClose={onClose}
-      footer={
+      footer={(close) => (
         <>
-          <button className="btn btn--ghost" onClick={onClose}>
+          <button className="btn btn--ghost" onClick={close}>
             Cancel
           </button>
-          <button className={`btn ${side === 'buy' ? 'btn--up' : 'btn--down'}`} disabled={!valid} onClick={submit}>
+          <button className={`btn ${side === 'buy' ? 'btn--up' : 'btn--down'}`} disabled={!valid} onClick={(e) => submit(e, close)}>
             {side === 'buy' ? 'Buy' : 'Sell'} {valid ? fmtQty(shares) : ''} {symbol}
           </button>
         </>
-      }
+      )}
     >
       {!symbol ? (
         <SymbolSearch autoFocus onPick={(s) => setSymbol(s)} />

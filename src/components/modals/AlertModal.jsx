@@ -15,24 +15,24 @@ export default function AlertModal({ symbol, price, alerts, onAdd, onRemove, onC
       title={`Price alert · ${symbol}`}
       subtitle={price ? `Now $${fmt(price)}. Checked every minute while Stxck is open.` : undefined}
       onClose={onClose}
-      footer={
+      footer={(close) => (
         <>
-          <button className="btn btn--ghost" onClick={onClose}>
+          <button className="btn btn--ghost" onClick={close}>
             Done
           </button>
           <button
             className="btn btn--primary"
             disabled={!check.ok}
-            onClick={() => {
+            onClick={(e) => {
               if (!check.ok) return
               onAdd({ symbol, direction, price: Number(target) })
-              onClose()
+              close(e)
             }}
           >
             Create alert
           </button>
         </>
-      }
+      )}
     >
       <div className="seg">
         {[

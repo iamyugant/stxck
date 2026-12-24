@@ -63,18 +63,18 @@ export function CookieModal({ onClose, notify }) {
     <Modal
       title="Cookie preferences"
       onClose={onClose}
-      footer={
+      footer={(close) => (
         <button
           className="btn btn--primary"
-          onClick={() => {
+          onClick={(e) => {
             save('cookies', prefs)
             notify('Cookie preferences saved')
-            onClose()
+            close(e)
           }}
         >
           Save
         </button>
-      }
+      )}
     >
       <label className="toggle-row">
         <span>

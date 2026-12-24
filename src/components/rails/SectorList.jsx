@@ -4,7 +4,7 @@ import { fmt } from '../../lib/format.js'
 export default function SectorList({ sectors, showTarget = false }) {
   return (
     <div className="sector-list">
-      {sectors.map((s, i) => {
+      {sectors.map((s) => {
         const up = s.pct >= 0
         return (
           <div className="sector" key={s.key}>
@@ -18,7 +18,7 @@ export default function SectorList({ sectors, showTarget = false }) {
             <div className="sector__track">
               <div
                 className={`sector__fill ${up ? 'is-up' : 'is-down'}`}
-                style={{ '--fill': `${(showTarget ? s.target : s.fill) * 100}%`, animationDelay: `${i * 40}ms` }}
+                style={{ '--fill': `${(showTarget ? s.target : s.fill) * 100}%` }}
               >
                 <span className={`sector__pill ${up ? 'is-up' : 'is-down'}`}>
                   <Trend up={up} /> {fmt(Math.abs(s.pct))}%

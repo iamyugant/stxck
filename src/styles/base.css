@@ -1197,11 +1197,6 @@ code {
     transform: translateY(6px) scale(0.98);
   }
 }
-@keyframes grow {
-  from {
-    transform: scaleX(0);
-  }
-}
 @keyframes blink {
   to {
     opacity: 0;
@@ -1219,9 +1214,9 @@ code {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-  /* The toast animation ends transparent; at 0.01ms it would never be seen. */
+  /* The full toast animation ends transparent and would never be seen at 0.01ms. Fade in only. */
   .toast {
-    animation: none !important;
+    animation: fade 200ms ease !important;
   }
   /* A loader that never moves reads as frozen, so it breathes instead: opacity only, no travel. */
   .logo-loader:not(.is-still) path {
@@ -1242,6 +1237,9 @@ code {
     border-radius: var(--r-xl) var(--r-xl) 0 0;
     padding-bottom: env(safe-area-inset-bottom);
     animation: sheet-in var(--dur-3) var(--ease);
+  }
+  .modal-scrim.is-closing .modal {
+    transform: translateY(24px);
   }
   .modal__foot .btn {
     flex: 1;
