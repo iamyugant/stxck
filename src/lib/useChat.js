@@ -202,7 +202,8 @@ export function useChat({ getContext, onAction, settings }) {
           patchMsg(chatId, msgId, (m) => ({
             ...m,
             status: 'error',
-            error: err.status === 429 ? 'You’re sending messages quickly. Wait a moment and try again.' : 'Connection lost while generating. Try again.',
+            // The server words its own limit messages (rate, daily cap, size).
+            error: err.status === 429 || err.status === 413 ? err.message : 'Connection lost while generating. Try again.',
           }))
         }
       } finally {

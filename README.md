@@ -144,6 +144,9 @@ Environment variables are read from `.env` (loaded automatically; hot-reloaded i
 | `STXCK_MODEL` | No | `claude-opus-5` | Claude model used by the analyst (`NERVE_MODEL` still honoured). |
 | `SESSION_SECRET` | Production | auto-generated | HMAC secret for session cookies. Auto-generated into `DATA_DIR` if unset. |
 | `DATA_DIR` | No | `./data` | Holds `users.json` and the generated secret. Mount a volume in production. |
+| `APP_URL` | Production | Render's URL on Render | Public address used in password-reset links. Without it, production sends no reset links. |
+| `CHAT_DAILY_PER_USER` | No | `100` | AI questions per user per day. |
+| `CHAT_DAILY_TOTAL` | No | `1000` | AI questions per day across all users. |
 | `RESEND_API_KEY` | No | — | Sends password-reset emails via Resend. |
 | `MAIL_FROM` | With Resend | — | Sender, e.g. `Stxck <no-reply@yourdomain.com>`. |
 | `PORT` | No | `5173` | HTTP port. |
@@ -455,7 +458,7 @@ The image is multi-stage, runs as the non-root `node` user, and includes a healt
 
 ```bash
 npm ci && npm run build
-NODE_ENV=production SESSION_SECRET=… DATA_DIR=/var/lib/stxck npm start
+NODE_ENV=production APP_URL=https://your.domain SESSION_SECRET=… DATA_DIR=/var/lib/stxck npm start
 ```
 
 Serve it behind HTTPS (cookies are `Secure` in production) and keep `DATA_DIR` on persistent storage. This is a single-instance design; see [Limitations](#limitations-and-roadmap).

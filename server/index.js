@@ -7,6 +7,7 @@ import { aiEnabled, MODEL, resetClient, runAgent } from './agent.js'
 import { chart, fundamentals, mapLimit, quote, RANGES, search } from './yahoo.js'
 import { compareRows, marketOverview, shortName, spark, stockCard } from './tools.js'
 import { simulate } from './simulate.js'
+import { chatBudget, cleanContext, MAX_ATTACHED_TEXT } from './limits.js'
 import { attachUser, authRouter, requireAuth, sameOrigin } from './auth.js'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
@@ -18,7 +19,7 @@ const app = express()
 app.disable('x-powered-by')
 app.set('trust proxy', 1)
 // SSE must not be buffered by compression.
-app.use(compression({ filter: (req, res) => req.path !== '/api/chat' && compression.filter(req, res) }))
+app.use(compression({ filter: (req, res) => !/^\/api\/chat\/?$/i.test(req.path) && compression.filter(req, res) }))
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff')
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
@@ -43,7 +44,9 @@ app.use((req, res, next) => {
   }
   next()
 })
-app.use('/api', express.json({ limit: '25mb' }))
+// Only chat takes attachments. Its large parser sits on the route, behind the login check and rate limit.
+const smallBody = express.json({ limit: '100kb' })
+app.use('/api', (req, res, next) => (req.method === 'POST' && /^\/chat\/?$/i.test(req.path) ? next() : smallBody(req, res, next)))
 
 const SYMBOL_RE = /^[\^A-Za-z0-9.=-]{1,15}$/
 const sym = (s) => (SYMBOL_RE.test(s || '') ? s.toUpperCase() : null)
@@ -61,7 +64,8 @@ const bySymbol = (fn) =>
 const hits = new Map()
 function rateLimit(limit, windowMs) {
   return (req, res, next) => {
-    const key = `${req.user?.id || req.ip}:${req.baseUrl}${req.path}`
+    // Keyed on the route pattern, not the typed URL: /api/Chat and /api/chat/ are the same route.
+    const key = `${req.user?.id || req.ip}:${req.route?.path ?? req.baseUrl.toLowerCase()}`
     const now = Date.now()
     const arr = (hits.get(key) || []).filter((t) => now - t < windowMs)
     if (arr.length >= limit) {
@@ -252,13 +256,16 @@ function cleanTranscript(transcript) {
 
 const ALLOWED_MEDIA = new Set(['image/png', 'image/jpeg', 'image/gif', 'image/webp', 'application/pdf'])
 
-function buildUserContent(text, files = []) {
+function buildUserContent(text, files) {
   const blocks = []
-  for (const f of files.slice(0, 6)) {
+  let textLeft = MAX_ATTACHED_TEXT
+  for (const f of (Array.isArray(files) ? files : []).slice(0, 6)) {
     if (!f?.data || typeof f.data !== 'string') continue
     const name = String(f.name || 'file').slice(0, 120)
     if (f.kind === 'text') {
-      blocks.push({ type: 'text', text: `Attached file "${name}":\n\n${f.data.slice(0, 200000)}` })
+      const body = f.data.slice(0, textLeft)
+      textLeft -= body.length
+      blocks.push({ type: 'text', text: `Attached file "${name}":\n\n${body}` })
     } else if (ALLOWED_MEDIA.has(f.mediaType)) {
       blocks.push(
         f.mediaType === 'application/pdf'
@@ -271,7 +278,9 @@ function buildUserContent(text, files = []) {
   return blocks
 }
 
-app.post('/api/chat', rateLimit(20, 5 * 60e3), async (req, res) => {
+const budget = chatBudget()
+
+app.post('/api/chat', rateLimit(20, 5 * 60e3), express.json({ limit: '25mb' }), async (req, res) => {
   if (!aiEnabled()) return res.status(503).json({ error: 'AI is not configured', demo: true })
   const { conversationId, text, files, transcript, context, settings } = req.body || {}
   if (!text || typeof text !== 'string' || !/^[\w-]{6,64}$/.test(conversationId || '')) {
@@ -280,6 +289,8 @@ app.post('/api/chat', rateLimit(20, 5 * 60e3), async (req, res) => {
   if (!text.trim()) return res.status(400).json({ error: 'Type a question first' })
   if (text.length > MAX_MESSAGE) return res.status(413).json({ error: `That message is too long. The limit is ${MAX_MESSAGE.toLocaleString('en-US')} characters.` })
   const history = cleanTranscript(transcript)
+  const slot = budget.take(req.user.id)
+  if (slot.error) return res.status(429).json({ error: slot.error })
 
   res.writeHead(200, {
     'Content-Type': 'text/event-stream',
@@ -301,7 +312,7 @@ app.post('/api/chat', rateLimit(20, 5 * 60e3), async (req, res) => {
       conversationId: `${req.user.id}:${conversationId}`,
       userContent: buildUserContent(text, files),
       transcript: history,
-      context,
+      context: cleanContext(context),
       settings: {
         model: String(settings?.model || 'Stxck 2o'),
         deep: Boolean(settings?.deep),
@@ -327,11 +338,19 @@ app.post('/api/chat', rateLimit(20, 5 * 60e3), async (req, res) => {
     }
   } finally {
     clearInterval(ping)
+    slot.release()
     res.end()
   }
 })
 
 app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }))
+app.use('/api', (err, req, res, next) => {
+  if (res.headersSent) return next(err)
+  const status = err.status || 500
+  if (status >= 500) console.error('[api]', err.message)
+  const error = status === 413 ? 'That request is too large. Try smaller or fewer attachments.' : status >= 500 ? 'Something went wrong. Try again.' : 'Invalid request'
+  res.status(status).json({ error })
+})
 
 if (isProd) {
   const dist = path.join(root, 'dist')

@@ -41,22 +41,37 @@ const EFFORT = { 'Stxck 2o': 'medium', 'Stxck 2o mini': 'low', 'Stxck Reasoning'
 
 const sessions = new Map()
 const SESSION_TTL = 24 * 3600e3
+// Histories include attachments, so they are capped by size as well as by count.
+const MAX_SESSION_CHARS = 8e6
+const MAX_ALL_SESSION_CHARS = 100e6
+let storedChars = 0
+
+function dropSession(id) {
+  storedChars -= sessions.get(id)?.size || 0
+  sessions.delete(id)
+}
 
 export function getSession(id) {
   const s = sessions.get(id)
   if (!s) return null
   // Drop on read as well as on size pressure: stale histories are large and otherwise sit until the cap.
   if (Date.now() - s.at > SESSION_TTL) {
-    sessions.delete(id)
+    dropSession(id)
     return null
   }
   return s
 }
 function saveSession(id, messages) {
-  sessions.set(id, { messages, at: Date.now() })
-  if (sessions.size > 1000) {
-    const oldest = [...sessions.entries()].sort((a, b) => a[1].at - b[1].at)[0][0]
-    sessions.delete(oldest)
+  // Dropped first: an oversized history is not kept, and the next turn rebuilds from the transcript.
+  dropSession(id)
+  const size = JSON.stringify(messages).length
+  if (size > MAX_SESSION_CHARS) return
+  sessions.set(id, { messages, size, at: Date.now() })
+  storedChars += size
+  // Re-inserting on every save keeps the Map ordered oldest first.
+  for (const key of sessions.keys()) {
+    if (sessions.size <= 1000 && storedChars <= MAX_ALL_SESSION_CHARS) break
+    dropSession(key)
   }
 }
 
