@@ -55,12 +55,14 @@
 
 ## Screenshots
 
+The figures in these screenshots are sample data, not market data.
+
 <table>
   <tr>
     <td colspan="2"><img src="docs/screenshots/landing.jpg" alt="Landing page with live ticker tape and animated product preview" /><br /><sub><b>Landing page</b>: live ticker tape and a self-playing product preview.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/app-home.jpg" alt="App home with insight rail" /><br /><sub><b>Home</b>: prompts, composer, live watchlist, trend card and sector performance.</sub></td>
+    <td width="50%"><img src="docs/screenshots/app-home.jpg" alt="App home with insight rail" /><br /><sub><b>Home</b>: ask box, indexes, paper portfolio, watchlist, sectors and alerts.</sub></td>
     <td width="50%"><img src="docs/screenshots/chat-analysis.jpg" alt="Stock analysis card with chart and summary rail" /><br /><sub><b>Analysis</b>: interactive price card, key stats and the Summary rail.</sub></td>
   </tr>
   <tr>
@@ -68,7 +70,7 @@
     <td width="50%"><img src="docs/screenshots/command-palette.jpg" alt="Command palette" /><br /><sub><b>⌘K palette</b>: recent chats, pages, actions and live ticker search with analyze and trade shortcuts.</sub></td>
   </tr>
   <tr>
-    <td width="50%"><img src="docs/screenshots/screener.jpg" alt="Screener with top movers and sector filters" /><br /><sub><b>Screener</b>: 42 large caps, movers, sector filters and sorting.</sub></td>
+    <td width="50%"><img src="docs/screenshots/screener.jpg" alt="Screener with preset views, sector filters and 52-week range bars" /><br /><sub><b>Screener</b>: 42 large caps, preset views, sector filters, sorting and comparison.</sub></td>
     <td width="50%"><img src="docs/screenshots/portfolio.jpg" alt="Paper portfolio" /><br /><sub><b>Paper portfolio</b>: equity, day P&amp;L, performance, positions and alerts.</sub></td>
   </tr>
   <tr>
