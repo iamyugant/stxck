@@ -225,7 +225,7 @@ export function useChat({ getContext, onAction, settings }) {
       if (!chatId) {
         chatId = uid('chat')
         const chat = { id: chatId, title: text.slice(0, 72), createdAt: Date.now(), updatedAt: Date.now(), messages: [user, asst] }
-        setChats((all) => [chat, ...all].slice(0, 100))
+        setChats((all) => [chat, ...all].filter((c, i) => i < 100 || c.pinned))
         setActiveId(chatId)
       } else {
         setChats((all) => all.map((c) => (c.id === chatId ? { ...c, updatedAt: Date.now(), messages: [...c.messages, user, asst] } : c)))
@@ -268,5 +268,7 @@ export function useChat({ getContext, onAction, settings }) {
 
   const renameChat = useCallback((id, title) => setChats((all) => all.map((c) => (c.id === id ? { ...c, title } : c))), [setChats])
 
-  return { chats, active, messages, busy, ai, send, stop, retry, newChat, openChat, deleteChat, renameChat, setChats }
+  const togglePin = useCallback((id) => setChats((all) => all.map((c) => (c.id === id ? { ...c, pinned: !c.pinned } : c))), [setChats])
+
+  return { togglePin, chats, active, messages, busy, ai, send, stop, retry, newChat, openChat, deleteChat, renameChat, setChats }
 }

@@ -1,5 +1,5 @@
 // Every screen in the app has its own address, so Back, refresh and shared links work.
-const VIEWS = { chat: '/app/chat', screener: '/app/discover', portfolio: '/app/portfolio', history: '/app/history', home: '/app' }
+const VIEWS = { chat: '/app/chat', screener: '/app/discover', portfolio: '/app/portfolio', history: '/app/history', settings: '/app/settings', home: '/app' }
 const SYMBOL_RE = /^[\^A-Za-z0-9.=-]{1,15}$/
 
 export const stockPath = (symbol) => `/app/stock/${encodeURIComponent(symbol)}`

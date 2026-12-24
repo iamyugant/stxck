@@ -167,8 +167,14 @@ export function IconRail({ active, onSelect, account }) {
         ))}
       </div>
       <div className="icon-rail__group">
-        <button className="rail-btn" aria-label="Settings" data-tip="Settings" onClick={() => onSelect('settings')}>
-          <Icon name="settings" size={20} />
+        <button
+          className={`rail-btn ${active === 'settings' ? 'is-active' : ''}`}
+          aria-label="Settings"
+          aria-current={active === 'settings' ? 'page' : undefined}
+          data-tip="Settings"
+          onClick={() => onSelect('settings')}
+        >
+          <Icon name="settings" size={20} weight={active === 'settings' ? 'fill' : 'regular'} />
           <span className="rail-btn__label">Settings</span>
         </button>
         {account}

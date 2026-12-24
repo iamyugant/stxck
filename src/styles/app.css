@@ -2249,37 +2249,11 @@
 .plan--pro li svg {
   color: var(--action-text);
 }
-.settings-sec {
-  padding: var(--s-4) 0;
-}
-.settings-sec + .settings-sec {
-  border-top: 1px solid var(--line);
-}
-.settings-sec h3 {
-  margin-bottom: var(--s-3);
-  font-size: var(--fs-caption);
-  font-weight: 500;
-  color: var(--text-3);
-  letter-spacing: 0.01em;
-}
-.status-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: var(--fs-body);
-  margin-bottom: 4px;
-}
 .status-dot {
   width: 7px;
   height: 7px;
   border-radius: 50%;
   background: var(--text-3);
-}
-.status-line.is-ok .status-dot {
-  background: var(--action-text);
-}
-.status-line.is-warn .status-dot {
-  background: var(--warn);
 }
 .confirm-bar {
   display: flex;
@@ -2295,35 +2269,6 @@
 }
 .confirm-bar span {
   flex: 1;
-}
-.account-row {
-  display: flex;
-  gap: var(--s-4);
-  align-items: flex-start;
-}
-.account-row__fields {
-  flex: 1;
-  min-width: 0;
-}
-.account-row__fields .af {
-  margin: 0 0 4px;
-}
-.inline-form {
-  display: flex;
-  flex-direction: column;
-  margin-top: var(--s-3);
-  padding: var(--s-4);
-  border-radius: var(--r-lg);
-  background: var(--bg-sunken);
-  border: 1px solid var(--line);
-}
-.inline-form--danger {
-  border-color: rgba(255, 107, 53, 0.25);
-}
-.inline-form p {
-  margin-bottom: var(--s-3);
-  font-size: var(--fs-small);
-  color: var(--text-2);
 }
 
 .crash {

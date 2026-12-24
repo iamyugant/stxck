@@ -26,7 +26,7 @@ const HistoryView = lazy(() => import('./components/views/HistoryView.jsx'))
 const TradeTicket = lazy(() => import('./components/modals/TradeTicket.jsx'))
 const SimulateModal = lazy(() => import('./components/modals/SimulateModal.jsx'))
 const AlertModal = lazy(() => import('./components/modals/AlertModal.jsx'))
-const SettingsModal = lazy(() => import('./components/modals/SettingsModal.jsx'))
+const SettingsView = lazy(() => import('./components/views/SettingsView.jsx'))
 const UpgradeModal = lazy(() => import('./components/modals/InfoModals.jsx').then((m) => ({ default: m.UpgradeModal })))
 const CommandPalette = lazy(() => import('./components/shell/CommandPalette.jsx'))
 const CookieModal = lazy(() => import('./components/modals/InfoModals.jsx').then((m) => ({ default: m.CookieModal })))
@@ -219,7 +219,7 @@ export default function App() {
       { id: 'a-trade', icon: 'plus', label: 'New paper trade', keywords: 'buy sell order', run: () => openModal('trade', {}) },
       { id: 'a-sim', icon: 'chart', label: 'Investment simulator', keywords: 'backtest', run: () => openModal('simulate', {}) },
       { id: 'a-rail', icon: 'panel', label: 'Toggle insight panel', run: () => setRailOpen((o) => !o) },
-      { id: 'a-settings', icon: 'settings', label: 'Settings', run: () => openModal('settings') },
+      { id: 'a-settings', icon: 'settings', label: 'Settings', run: () => setView('settings') },
     ],
     [openModal, setView],
   )
@@ -246,7 +246,6 @@ export default function App() {
   const openChart = (symbol) => navigate(stockPath(symbol))
   const onNav = (id) => {
     if (id === 'new') newChat()
-    else if (id === 'settings') openModal('settings')
     else setView(id)
   }
   const navActive = view === 'stock' ? null : view
@@ -274,7 +273,7 @@ export default function App() {
           notifications={account.notifications}
           onReadAll={() => account.setNotifications((all) => all.map((n) => ({ ...n, read: true })))}
           onClearNotifications={() => account.setNotifications([])}
-          onOpenSettings={() => openModal('settings')}
+          onOpenSettings={() => setView('settings')}
           onOpenDrawer={() => setDrawer(true)}
           onOpenPalette={() => setPalette(true)}
           shortcut={`${MOD} K`}
@@ -282,7 +281,7 @@ export default function App() {
         <IconRail
           active={navActive}
           onSelect={onNav}
-          account={<AccountButton user={user} onSettings={() => openModal('settings')} onUpgrade={() => openModal('upgrade')} onLogout={signOut} />}
+          account={<AccountButton user={user} onSettings={() => setView('settings')} onUpgrade={() => openModal('upgrade')} onLogout={signOut} />}
         />
 
         <main className="main" id="main">
@@ -294,6 +293,24 @@ export default function App() {
                   onToggleWatch={toggleWatch}
                   onAnalyze={analyze}
                   onCompare={(symbols) => ask(`Compare ${symbols.join(', ')} with the S&P 500`, { fresh: true })}
+                />
+              </div>
+            )}
+            {view === 'settings' && (
+              <div className="view-scroll">
+                <SettingsView
+                  user={user}
+                  onLogout={signOut}
+                  ai={chat.ai}
+                  prefs={prefs}
+                  setPrefs={setPrefs}
+                  onClearChats={() => {
+                    chat.setChats([])
+                    chat.newChat()
+                    notify('All chats deleted')
+                  }}
+                  onResetPortfolio={account.resetPortfolio}
+                  notify={notify}
                 />
               </div>
             )}
@@ -354,6 +371,7 @@ export default function App() {
                     notify('Conversation deleted')
                   }}
                   onRename={chat.renameChat}
+                  onPin={chat.togglePin}
                   onNew={newChat}
                 />
               </div>
@@ -447,7 +465,7 @@ export default function App() {
         onNav={onNav}
         chats={chat.chats}
         onOpenChat={openChat}
-        onSettings={() => openModal('settings')}
+        onSettings={() => setView('settings')}
         onLogout={signOut}
       />
 
@@ -483,23 +501,6 @@ export default function App() {
             onAdd={addAlert}
             onRemove={account.removeAlert}
             onClose={closeModal}
-          />
-        )}
-        {modal?.type === 'settings' && (
-          <SettingsModal
-            user={user}
-            onLogout={signOut}
-            ai={chat.ai}
-            prefs={prefs}
-            setPrefs={setPrefs}
-            onClearChats={() => {
-              chat.setChats([])
-              chat.newChat()
-              notify('All chats deleted')
-            }}
-            onResetPortfolio={account.resetPortfolio}
-            onClose={closeModal}
-            notify={notify}
           />
         )}
         {modal?.type === 'upgrade' && <UpgradeModal onClose={closeModal} notify={notify} />}
