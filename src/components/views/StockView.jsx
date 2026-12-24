@@ -79,7 +79,34 @@ function Cases({ card, fundamentals, returns }) {
   )
 }
 
-export default function StockView({ symbol, portfolio, watchlist, onToggleWatch, onOpen, onAnalyze, onBack }) {
+function Alerts({ alerts, onRemove }) {
+  if (!alerts.length) return null
+  return (
+    <section className="panel" aria-labelledby="al-h">
+      <div className="panel__head">
+        <h2 id="al-h">Your alerts</h2>
+      </div>
+      <ul className="rows">
+        {alerts.map((a) => (
+          <li key={a.id} className="row">
+            <Icon name="bell" size={18} />
+            <span className="row__id">
+              <b>
+                {a.direction === 'above' ? 'Above' : 'Below'} ${fmt(a.price)}
+              </b>
+              <small>{a.triggered ? 'Triggered' : 'Active'}</small>
+            </span>
+            <button type="button" className="ghost-btn" aria-label={`Delete alert ${a.direction} $${fmt(a.price)}`} onClick={() => onRemove(a.id)}>
+              <Icon name="trash" size={15} />
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}
+
+export default function StockView({ symbol, alerts, onRemoveAlert, portfolio, watchlist, onToggleWatch, onOpen, onAnalyze, onBack }) {
   // Keyed by symbol in the parent, so every piece of state starts fresh for a new stock.
   const [card, setCard] = useState(undefined)
   const [fund, setFund] = useState(null)
@@ -132,6 +159,7 @@ export default function StockView({ symbol, portfolio, watchlist, onToggleWatch,
             </button>
           </div>
           <Position portfolio={portfolio} symbol={symbol} onOpen={onOpen} />
+          <Alerts alerts={alerts.filter((a) => a.symbol === card.quote.symbol)} onRemove={onRemoveAlert} />
           <Cases card={card} fundamentals={fund} returns={returns} />
           <StatsGrid quote={card.quote} stats={card.stats} />
           {fund && <FundamentalsCard data={fund} />}

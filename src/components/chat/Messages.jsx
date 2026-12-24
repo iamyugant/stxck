@@ -1,3 +1,5 @@
+import { Link } from '../../lib/router.js'
+import { stockPath } from '../../lib/appRoutes.js'
 import { memo, useMemo, useState } from 'react'
 import DOMPurify from 'dompurify'
 import { marked } from 'marked'
@@ -209,6 +211,10 @@ function StockActions({ card, ctx }) {
   const starred = ctx.watchlist.includes(sym)
   return (
     <div className="action-row reveal" style={{ animationDelay: '80ms' }}>
+      <Link className="action-btn" to={stockPath(sym)}>
+        <Icon name="chart" size={16} />
+        Open {sym}
+      </Link>
       <button className={`action-btn ${starred ? 'is-on' : ''}`} onClick={() => ctx.onToggleWatch(sym)} aria-pressed={starred}>
         <Icon name={starred ? 'check' : 'star'} size={16} />
         {starred ? 'In Watchlist' : 'Add to Watchlist'}

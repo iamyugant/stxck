@@ -499,3 +499,34 @@
     border-color: var(--action);
   }
 }
+
+/* -------------------------------------------------------------- portfolio */
+.equity .perf__empty {
+  margin: var(--s-2) 0 var(--s-4);
+}
+.equity__chart {
+  margin: 0 0 var(--s-4);
+}
+.equity__chart .sparkline {
+  width: 100%;
+}
+.equity__figures {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-top: var(--s-4);
+  border-top: 1px solid var(--line);
+}
+.cell-id--link,
+.action-row a.action-btn {
+  color: inherit;
+  text-decoration: none;
+}
+@media (max-width: 760px) {
+  .equity__figures {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  /* A phone keeps symbol, value and gain; tapping the symbol opens the page with Buy and Sell. */
+  .data-table--positions :is(th, td):is(:nth-child(2), :nth-child(3), :nth-child(4), :nth-child(6), :nth-child(8)),
+  .data-table--activity :is(th, td):is(:nth-child(3), :nth-child(5)) {
+    display: none;
+  }
+}

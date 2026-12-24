@@ -4,6 +4,8 @@ import { CompanyLogo } from '../Logos.jsx'
 import { api } from '../../lib/api.js'
 import { STARTING_CASH } from '../../lib/trading.js'
 import { usePositions } from '../../lib/usePositions.js'
+import { stockPath } from '../../lib/appRoutes.js'
+import { Link } from '../../lib/router.js'
 import { fmt, fmtPct, fmtQty, fmtUsdSigned, tone } from '../../lib/format.js'
 import { EmptyState } from '../States.jsx'
 import { Flash } from '../Live.jsx'
@@ -37,29 +39,31 @@ export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, e
         </button>
       </header>
 
-      <div className="kpis">
-        <div className="kpi">
-          <span className="muted-label">Total equity</span>
-          <span className="kpi__value">${fmt(equity)}</span>
+      <section className="panel equity" aria-label="Total equity">
+        <span className="muted-label">Total equity</span>
+        <p className="home__equity">${fmt(equity)}</p>
+        <p className="home__pnl">
+          <span className={tone(dayPnl)}>{fmtUsdSigned(dayPnl)} today</span>
           <span className={tone(totalPnl)}>
             {fmtUsdSigned(totalPnl)} ({fmtPct((totalPnl / STARTING_CASH) * 100)}) all time
           </span>
-        </div>
-        <div className="kpi">
-          <span className="muted-label">Today</span>
-          <span className={`kpi__value ${tone(dayPnl)}`}>
-            {fmtUsdSigned(dayPnl)}
-          </span>
-          <span className="muted">on open positions</span>
-        </div>
-        <div className="kpi">
-          <span className="muted-label">Buying power</span>
-          <span className="kpi__value">${fmt(portfolio.cash)}</span>
-          <span className="muted">Realized P&L {fmtUsdSigned(realized)}</span>
-        </div>
-      </div>
-
-      <Performance history={equityHistory} equity={equity} />
+        </p>
+        <Performance history={equityHistory} equity={equity} />
+        <dl className="figures equity__figures">
+          <div>
+            <dt>Buying power</dt>
+            <dd>${fmt(portfolio.cash)}</dd>
+          </div>
+          <div>
+            <dt>Invested</dt>
+            <dd>${fmt(equity - portfolio.cash)}</dd>
+          </div>
+          <div>
+            <dt>Realized gain or loss</dt>
+            <dd className={tone(realized)}>{fmtUsdSigned(realized)}</dd>
+          </div>
+        </dl>
+      </section>
 
       {alloc.length > 0 && (
         <div className="data-card">
@@ -96,7 +100,7 @@ export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, e
             }
           />
         ) : (
-          <table className="data-table">
+          <table className="data-table data-table--positions">
             <thead>
               <tr>
                 <th scope="col">Symbol</th>
@@ -113,13 +117,13 @@ export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, e
               {rows.map((r) => (
                 <tr key={r.symbol}>
                   <th scope="row">
-                    <span className="cell-id">
+                    <Link to={stockPath(r.symbol)} className="cell-id cell-id--link">
                       <CompanyLogo symbol={r.symbol} size={26} />
                       <span>
                         <span className="cell-id__sym">{r.symbol}</span>
                         <span className={`cell-id__name ${tone(r.dayPct)}`}>{fmtPct(r.dayPct)} today</span>
                       </span>
-                    </span>
+                    </Link>
                   </th>
                   <td className="num">{fmtQty(r.quantity)}</td>
                   <td className="num">${fmt(r.avgCost)}</td>
@@ -155,7 +159,7 @@ export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, e
           <div className="data-card__head">
             <span className="data-card__title">Activity</span>
           </div>
-          <table className="data-table">
+          <table className="data-table data-table--activity">
             <thead>
               <tr>
                 <th scope="col">Date</th>
@@ -202,31 +206,18 @@ export default function PortfolioView({ portfolio, onOpen, onAnalyze, onReset, e
 }
 
 function Performance({ history, equity }) {
-  const points = history.length ? history : [{ d: new Date().toLocaleDateString('en-CA'), v: equity }]
-  const first = points[0]
-  const change = equity - first.v
-  const pct = (change / first.v) * 100
-  const up = change >= 0
-  const since = new Date(first.d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+  if (history.length < 2)
+    return (
+      <p className="perf__empty">
+        <Icon name="chart" size={16} /> Stxck records your equity once a day while you use it. Your chart fills in from tomorrow.
+      </p>
+    )
+  const since = new Date(history[0].d + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
   return (
-    <div className="data-card perf">
-      <div className="data-card__head">
-        <div>
-          <span className="data-card__title">Performance</span>
-          <p className="muted-label">Since {since}</p>
-        </div>
-        <span className={`perf__delta ${tone(change)}`}>
-          {fmtUsdSigned(change)} · {fmtPct(pct)}
-        </span>
-      </div>
-      {points.length > 1 ? (
-        <Sparkline values={points.map((p) => p.v)} width={840} height={96} color={up ? 'var(--up)' : 'var(--down)'} area strokeWidth={1.6} />
-      ) : (
-        <p className="perf__empty">
-          <Icon name="chart" size={16} /> Stxck records your equity once a day while you use it. Your performance chart fills in from tomorrow.
-        </p>
-      )}
-    </div>
+    <figure className="equity__chart">
+      <Sparkline values={history.map((p) => p.v)} width={840} height={96} color={equity >= history[0].v ? 'var(--up)' : 'var(--down)'} area stretch strokeWidth={1.6} />
+      <figcaption className="muted-label">Daily equity since {since}</figcaption>
+    </figure>
   )
 }
 

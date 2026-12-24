@@ -318,6 +318,8 @@ export default function App() {
                 <StockView
                   key={pageSymbol}
                   symbol={pageSymbol}
+                  alerts={account.alerts}
+                  onRemoveAlert={account.removeAlert}
                   portfolio={portfolio}
                   watchlist={watchlist}
                   onToggleWatch={toggleWatch}
