@@ -464,6 +464,10 @@ Lint with `npm run lint` (oxlint).
 
 `render.yaml` builds the Dockerfile as a free web service with a generated `SESSION_SECRET`. Add `ANTHROPIC_API_KEY` under **Environment** to switch off demo mode. On the free plan the service sleeps after 15 idle minutes (the first request takes about 30 seconds to wake it) and has no persistent disk, so accounts reset on each redeploy. Attach a disk at `/app/data` on a paid plan to keep them.
 
+### Deploy on every push
+
+`.github/workflows/deploy.yml` lints, tests and builds each push to `main`, then asks Render to deploy it. Copy the **Deploy Hook** from the Render service's **Settings** and save it in this repository under **Settings → Secrets and variables → Actions** as `RENDER_DEPLOY_HOOK`. Turn Render's **Auto-Deploy** off so a push deploys once, and only after the checks pass.
+
 ### Docker
 
 ```bash
