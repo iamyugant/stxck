@@ -129,9 +129,13 @@
   height: 100%;
   animation: tape 70s linear infinite;
 }
-.tape:hover .tape__track,
 .tape.is-paused .tape__track {
   animation-play-state: paused;
+}
+@media (hover: hover) and (pointer: fine) {
+  .tape:hover .tape__track {
+    animation-play-state: paused;
+  }
 }
 .tape-wrap {
   position: relative;

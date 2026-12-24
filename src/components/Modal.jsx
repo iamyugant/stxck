@@ -1,9 +1,15 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import Icon from './Icon.jsx'
 
 export default function Modal({ title, subtitle, onClose, children, width = 440, footer }) {
   const ref = useRef(null)
+  const [closing, setClosing] = useState(false)
+  useEffect(() => {
+    if (!closing) return
+    const t = setTimeout(onClose, 150) // matches the exit transition in base.css
+    return () => clearTimeout(t)
+  }, [closing, onClose])
   useEffect(() => {
     const prev = document.activeElement
     const el = ref.current
@@ -32,14 +38,14 @@ export default function Modal({ title, subtitle, onClose, children, width = 440,
   }, [onClose])
 
   return createPortal(
-    <div className="modal-scrim" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+    <div className={`modal-scrim ${closing ? 'is-closing' : ''}`} onMouseDown={(e) => e.target === e.currentTarget && setClosing(true)}>
       <div className="modal" role="dialog" aria-modal="true" aria-label={title} ref={ref} tabIndex={-1} style={{ maxWidth: width }}>
         <div className="modal__head">
           <div>
             <h2 className="modal__title">{title}</h2>
             {subtitle && <p className="modal__sub">{subtitle}</p>}
           </div>
-          <button className="ghost-btn modal__close" aria-label="Close" onClick={onClose}>
+          <button className="ghost-btn modal__close" aria-label="Close" onClick={() => setClosing(true)}>
             <Icon name="x" size={16} />
           </button>
         </div>

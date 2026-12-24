@@ -135,8 +135,8 @@ function PriceChart({ points, base, tf, height = 210 }) {
             strokeWidth={1.6}
             dot={false}
             activeDot={{ r: 4, fill: '#f5f7fa', stroke: 'var(--bg)', strokeWidth: 2 }}
-            isAnimationActive
-            animationDuration={1100}
+            isAnimationActive="auto"
+            animationDuration={300}
             animationEasing="ease-out"
           />
           <ReferenceDot x={last.t} y={last.v} r={0} shape={(p) => <LastPill {...p} value={last.v} />} />

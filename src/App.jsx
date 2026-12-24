@@ -65,7 +65,7 @@ export default function App() {
   const account = useAccount({ notify })
   const { watchlist, portfolio, toggleWatch, addAlert } = account
   const openModal = useCallback((type, props = {}) => setModal({ type, props }), [])
-  const closeModal = () => setModal(null)
+  const closeModal = useCallback(() => setModal(null), [])
 
   const ctxRef = useRef(null)
   useEffect(() => {
@@ -171,7 +171,8 @@ export default function App() {
     if (!el) return
     stickRef.current = true
     setAtBottom(true)
-    el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    el.scrollTo({ top: el.scrollHeight, behavior: reduce ? 'auto' : 'smooth' })
   }
 
   useEffect(() => {

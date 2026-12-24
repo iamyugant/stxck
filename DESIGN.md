@@ -248,7 +248,7 @@ Softly rounded rectangles on a six-step scale: 4px (code, tags), 6px (chips, sma
 - Circles tinted from a fixed hue set (185, 198, 212, 228, 245, 257), teal to blue only, chosen by hashing the text, so no avatar introduces a hue the brand does not own.
 
 ### Motion
-- Easing `cubic-bezier(0.2, 0.8, 0.2, 1)`; durations 120ms (hover), 200ms (state, pop), 320ms (enter, modal). Properties animated are opacity, transform, colour and background. Reduced motion collapses all durations.
+- Easing `cubic-bezier(0.2, 0.8, 0.2, 1)`; durations 120ms (hover), 200ms (state, pop), 280ms (enter, modal), 150ms (modal exit). Properties animated are opacity, transform, colour and background. Reduced motion collapses all durations.
 
 ## Do's and Don'ts
 
