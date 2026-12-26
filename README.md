@@ -14,7 +14,7 @@
   <img alt="Vite" src="https://img.shields.io/badge/vite-8-ff6b35?style=flat-square&labelColor=0c1522" />
   <img alt="Express" src="https://img.shields.io/badge/express-5-f5f7fa?style=flat-square&labelColor=101828" />
   <img alt="Claude" src="https://img.shields.io/badge/AI-Claude%20Opus%205-0a84ff?style=flat-square&labelColor=0c1522" />
-  <img alt="Tests" src="https://img.shields.io/badge/tests-22%20passing-32c6b7?style=flat-square&labelColor=0c1522" />
+  <img alt="Tests" src="https://img.shields.io/badge/tests-43%20passing-32c6b7?style=flat-square&labelColor=0c1522" />
 </p>
 
 <p align="center">
@@ -60,7 +60,7 @@ The figures in these screenshots are sample data, not market data.
 
 <table>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/landing.jpg" alt="Landing page with live ticker tape and animated product preview" /><br /><sub><b>Landing page</b>: live ticker tape and a self-playing product preview.</sub></td>
+    <td colspan="2"><img src="docs/screenshots/landing.jpg" alt="Landing page with live ticker tape and animated product preview" /><br /><sub><b>Landing page</b>: live ticker tape, and real figures with the case for and against four companies.</sub></td>
   </tr>
   <tr>
     <td width="50%"><img src="docs/screenshots/app-home.jpg" alt="App home with insight rail" /><br /><sub><b>Home</b>: ask box, indexes, paper portfolio, watchlist, sectors and alerts.</sub></td>
@@ -91,6 +91,7 @@ The figures in these screenshots are sample data, not market data.
 - **Conversational research with receipts.** A Claude agent calls 11 market tools and shows every step, card and source it used.
 - **Live market data everywhere.** Quotes, 8-timeframe charts, fundamentals, sector ETFs and a screener, all live.
 - **Act on insight.** Watchlist, price alerts, a backtest simulator and paper trading, reachable from any answer.
+- **Made for phones too.** Installs as an app, with sheets you can drag, a chat bar docked above the keyboard and layouts checked down to 320px.
 - **Built like a product.** Accounts, onboarding, a ⌘K palette, a market-hours indicator, offline and session-expiry states, and designed loading, empty and error states.
 - **Works without an AI key.** Demo mode keeps the whole UI and live data running on templated answers.
 - **Secure by default.** scrypt passwords, signed HttpOnly cookies, strict CSP, rate limits and zod validation.
@@ -121,7 +122,7 @@ Create an account, choose your investing style and a starter watchlist, and ask 
 | `npm run build` | Production frontend build into `dist/` |
 | `npm start` | Production server: serves `dist/` and the API |
 | `npm run preview` | Build, then start the production server |
-| `npm test` | Test suite (`node:test`), 22 tests |
+| `npm test` | Test suite (`node:test`), 43 tests |
 | `npm run lint` | oxlint |
 
 ---
@@ -154,7 +155,11 @@ Installed, it opens full screen and you can:
 | Pull down on Home or Screener | Reload market data |
 | Swipe the side menu left | Close it |
 
+The app keeps a fixed scale: pinching doesn't zoom it, and fields use 16px text so iOS doesn't zoom in when you type. To read it larger, use your device's screen magnifier.
+
 Without a connection the app still opens. Prices and answers come back when you reconnect; nothing from `/api` is cached.
+
+---
 
 ## Configuration
 
@@ -214,7 +219,7 @@ Without an email provider, reset links are printed to the server log. In develop
 | --- | --- |
 | **Auth** | Sign up, log in (remember me), forgot and reset password, session-expired notice. |
 | **Onboarding** | Investing style → watchlist → summary; skippable. |
-| **Settings** | A page of its own: name, password, log out, delete account; default web/deep modes; desktop notifications; export all data (JSON); erase local data. |
+| **Settings** | A page of its own: install the app, name, password, log out, delete account; default web/deep modes; desktop notifications; export all data (JSON); erase local data. |
 | **History** | Grouped by date, pinned chats, company filters, full-text search, rename, delete, export to Markdown. |
 
 ---
@@ -236,8 +241,9 @@ Without an email provider, reset links are printed to the server log. In develop
 | Layer | Choice | Why |
 | --- | --- | --- |
 | UI | React 19, Vite 8, hand-written CSS on design tokens | Full control over the visual system; no CSS framework to fight. |
-| Charts | Recharts + custom SVG sparklines | Interactive main charts; tiny, fast sparklines. |
+| Charts | Recharts + custom SVG charts | Interactive main charts; tiny, fast sparklines. |
 | Icons | Phosphor (regular / bold / fill) | One consistent family with weight-based states. |
+| PWA | Web app manifest + a small hand-written service worker | Installs from the browser and opens without a connection. |
 | Server | Node + Express 5 | One process serves the API, the SSE stream and the SPA (Vite middleware in dev). |
 | AI | Anthropic SDK, Claude Opus 5 | Adaptive thinking, tool use, web search, server-side refusal fallback. |
 | Validation | zod | Tool inputs and auth payloads. |
@@ -250,9 +256,9 @@ Without an email provider, reset links are printed to the server log. In develop
 
 ```
 ┌────────────────────────── Browser (React SPA) ───────────────────────────┐
-│ Root router: / · /login · /signup · /forgot · /reset · /welcome · /app    │
-│ App shell: TopBar · Nav rail · Home | Chat | Screener | Stock | Portfolio |     │
-│            History · Insight/Summary rail · Modals · ⌘K palette           │
+│ Root router: / · /login · /signup · /forgot · /reset · /welcome · /app/…  │
+│ App shell: TopBar · Nav · Home | Chat | Screener | Stock | Portfolio |    │
+│            History | Settings · Insight/Summary rail · Sheets · ⌘K        │
 │ State: useChat (SSE, per-frame batching) · useAccount (portfolio, alerts, │
 │        watchlist, equity history) → localStorage, scoped per user          │
 └──────────────┬──────────────────────────────────────────▲────────────────┘
@@ -272,23 +278,29 @@ server/
   agent.js      Agent loop, system prompt, context block, conversation memory
   tools.js      11 tool definitions + executors → { result, card, sources, action }
   yahoo.js      chart · quote · search/news · quoteSummary (crumb) · analytics · cache
+  company.js    Real figures for the landing page (fixed symbol list)
+  limits.js     Size bounds on client context, attachments and the daily AI budget
   simulate.js   Backtest + projection
 src/
   Root.jsx · App.jsx · main.jsx
-  lib/          api · auth · router · storage · hooks · useChat · useAccount · trading · analyst (demo)
-                market · fallback (offline snapshot) · marketHours · exportChat · format · tape
+  lib/          api · auth · router · appRoutes · storage · hooks · useChat · useAccount · usePositions
+                trading · validate · analyst (demo) · cases · market · marketHours · fallback (offline snapshot)
+                motion · useDrag · useMedia · viewport · install · share · preloadable
+                format · exportChat · tape · thin · avatarHue · brandMarks
   components/
                 Icon · Logos (mark, loader, company logos) · States (Notice, EmptyState, Skeleton, Spinner)
                 Live (Flash, MarketStatus, OfflineBanner) · Modal · Sparkline · SymbolSearch · ErrorBoundary
+                InstallCard · PullToRefresh · SlideToConfirm
     shell/      TopBar · Nav (sidebar, account menu, drawer) · Composer · CommandPalette · PixelField
     chat/       Hero · Messages · AnalysisCard (with price chart) · Cards (compare, fundamentals, sim, market)
     rails/      InsightRail (with AI trend card) · SummaryRail · WatchlistCard · SectorList
-    views/      Home · Stock · Screener · Portfolio · History
-    modals/     TradeTicket · Simulate · Alert · Settings · Upgrade/Cookies
-    landing/    Landing · Brand (wordmark, tape, product preview)
+    views/      Home · Stock · Screener · Portfolio · History · Settings
+    modals/     TradeTicket · Simulate · Alert · Upgrade/Cookies
+    landing/    Landing · StockStage · Bento · Brand (wordmark, tape)
     auth/       AuthScreens · Fields · Welcome (onboarding)
-  styles/       tokens.css · base.css · app.css · site.css
-tests/          agent · auth (real server) · logic (trading, analytics, market hours, export, tools)
+  styles/       tokens.css · base.css · app.css · site.css · landing.css · product.css
+public/         manifest · service worker · icons
+tests/          agent · auth · security (real server) · logic · company · motion · shape
 docs/           banner.svg · screenshots/
 ```
 
@@ -342,7 +354,7 @@ All routes are under `/api`. Everything except `health`, `public/*` and the auth
 
 | Method | Route | Body | Notes |
 | --- | --- | --- | --- |
-| GET | `/auth/me` | — | `{ user \| null }` |
+| GET | `/auth/me` | — | `{ user \| null }`. Limited to 600 a minute; the other auth routes share 60 a minute. |
 | POST | `/auth/signup` | `{ name, email, password, remember? }` | 201 + session cookie. 409 if the email exists. |
 | POST | `/auth/login` | `{ email, password, remember? }` | Throttled to 8 failures per 15 minutes per email + IP. |
 | POST | `/auth/logout` | `{}` | Clears the cookie. |
@@ -358,6 +370,7 @@ All routes are under `/api`. Everything except `health`, `public/*` and the auth
 | --- | --- | --- |
 | GET | `/health` | `{ ok, ai, model }` (public) |
 | GET | `/public/tape` | Ticker tape for the landing page (public) |
+| GET | `/public/company/:symbol` | Landing page figures for `NVDA`, `AAPL`, `GOOG` or `AMZN` only (public) |
 | GET | `/stock/:symbol` | Quote + intraday points + stats + profile + fundamentals |
 | GET | `/series/:symbol?tf=1D` | `{ points: [{ t, v }], base, name }`, tf ∈ `1D 5D 1M 6M YTD 1Y 5Y All` |
 | GET | `/fundamentals/:symbol` | Normalized quoteSummary |
@@ -419,9 +432,9 @@ The brand kit lives in [`brand/`](brand/GUIDELINES.md): logo, palette, icons and
 | Radii | 4 · 6 · 8 · 12 · 16 | Chips → modals |
 | Spacing | 4px grid | 4 … 64 |
 | Type | Satoshi; 11 → 56px scale | Tabular figures for all numbers |
-| Motion | 120 / 200 / 320ms, `cubic-bezier(.2,.8,.2,1)` | `prefers-reduced-motion` respected |
+| Motion | 120 / 200 / 280ms, `cubic-bezier(.2,.8,.2,1)` | `prefers-reduced-motion` respected |
 
-**Principles.** Cards are flat with thin borders; only overlays cast shadows. There's one icon family, and active states switch to the filled weight. Every async surface has a designed loading, empty and error state (`src/components/States.jsx`).
+**Principles.** Cards are flat with thin borders; only overlays cast shadows. There's one icon family, and active states switch to the filled weight. Every async surface has a designed loading, empty and error state (`src/components/States.jsx`). On phones, gestures follow the finger, can be interrupted, and settle with springs (`src/lib/motion.js`).
 
 ---
 
@@ -432,7 +445,8 @@ The brand kit lives in [`brand/`](brand/GUIDELINES.md): logo, palette, icons and
 - **Reset tokens:** 32 random bytes, stored as SHA-256, 1-hour expiry, single use, generic responses.
 - **CSRF:** SameSite cookies plus an Origin check; writes must be JSON.
 - **Abuse:** per-user/IP rate limits, login throttling, sign-up throttling.
-- **Input:** zod on tools and auth; allowlisted symbol format and timeframes; size caps on attachments and bodies.
+- **Input:** zod on tools and auth; allowlisted symbol format and timeframes; size caps on attachments, bodies and the context sent to the model; daily AI budgets.
+- **Damaged data:** saved browser data of the wrong shape is dropped, and incomplete server replies are treated as failures, so neither can crash a screen.
 - **Output:** DOMPurify-sanitized Markdown; external links `noopener noreferrer`.
 - **Headers (production):** strict CSP, HSTS, `X-Frame-Options`, `nosniff`, `Referrer-Policy`, `Permissions-Policy`.
 - **Secrets:** `.env` and `data/` are git-ignored.
@@ -450,6 +464,10 @@ npm test
 | `tests/agent.test.js` | Agent loop against a fake Claude stream: tool round-trip with `is_error`, request shape (adaptive thinking, effort, fallbacks, cache control, eager tool streaming), session reuse, refusal handling, transcript rebuild. |
 | `tests/auth.test.js` | Boots the real server on a temp data dir: protected routes, sign-up validation, duplicates, cookie flags, log-in and log-out, identical errors for unknown emails, hashed-at-rest, cross-site block, reset-token reuse and session revocation, account deletion. |
 | `tests/logic.test.js` | Paper-trading rules, series stats and returns, tool schema validation, name normalisation, demo intent parsing, NYSE market hours (weekends and holidays), Markdown export. |
+| `tests/security.test.js` | Boots the real server: forged `Host` headers, large bodies, shared rate limits, bounded model context, chat budgets, the public company route. |
+| `tests/company.test.js` | Landing page figures: fetched values only, nulls for anything missing, no short history passed off as five years. |
+| `tests/motion.test.js` | Flick projection, rubber-banding and spring settling. |
+| `tests/shape.test.js` | Damaged saved data: wrong types fall back, broken rows are dropped, good data is untouched. |
 
 Lint with `npm run lint` (oxlint).
 
@@ -465,7 +483,7 @@ Lint with `npm run lint` (oxlint).
 
 ### Deploy on every push
 
-`.github/workflows/deploy.yml` lints, tests and builds each push to `main`, then asks Render to deploy it. Copy the **Deploy Hook** from the Render service's **Settings** and save it in this repository under **Settings → Secrets and variables → Actions** as `RENDER_DEPLOY_HOOK`. Turn Render's **Auto-Deploy** off so a push deploys once, and only after the checks pass.
+`.github/workflows/deploy.yml` lints, tests and builds each push to `main`, then asks Render to deploy it. Add `[skip ci]` to a commit message to skip both. Copy the **Deploy Hook** from the Render service's **Settings** and save it in this repository under **Settings → Secrets and variables → Actions** as `RENDER_DEPLOY_HOOK`. Turn Render's **Auto-Deploy** off so a push deploys once, and only after the checks pass.
 
 ### Docker
 
@@ -521,6 +539,9 @@ Built in short increments. Each sprint closed with tests, lint, a production bui
 | 6C | Portfolio depth | Equity history, Today P&L, alerts manager |
 | 6D | Brand | Rebrand to **Stxck**: mark, wordmark, loader, favicon, saved-preference migration |
 | 7 | Developer experience | `.env` hot reload and live AI-status detection; README and screenshots |
+| 8 | Redesign | New landing page with real company figures; Home, stock pages, answers, screener, auth, history, settings and pop-ups |
+| 9 | Phone app | Installable PWA, draggable sheets, slide to confirm, pull to refresh; deploy from GitHub Actions |
+| 10 | Hardening | Phone layout fixes; browser runs across screen sizes with long, empty, broken and offline data, plus input, double-tap, interrupted-dialog, keyboard and pinch cases |
 
 **Bugs caught in sprint reviews:**
 - a Yahoo 429 on full browser user-agents;
@@ -531,7 +552,11 @@ Built in short increments. Each sprint closed with tests, lint, a production bui
 - a React state race in paper trades;
 - overlapping chart axis labels on phones;
 - a false "today" loss on older positions;
-- a double-tap race in onboarding.
+- a double-tap race in onboarding;
+- damaged saved data or an incomplete reply crashing whole screens;
+- a double tap saving the same price alert twice;
+- Escape doing nothing while a dialog's code was still loading;
+- a rate-limited session check signing people out.
 
 ---
 
@@ -541,6 +566,8 @@ Built in short increments. Each sprint closed with tests, lint, a production bui
 - **Market data:** Yahoo Finance's public endpoints are unofficial and may be delayed, rate-limited or changed. Use a licensed provider for commercial use (swap `server/yahoo.js`).
 - **Storage:** accounts are a JSON file (single instance); user data lives in the browser (no cross-device sync).
 - **Alerts:** only run while the app is open.
+- **Zoom:** pinch-to-zoom is turned off so the app holds its layout, which makes it harder to use for anyone who relies on zooming to read.
+- **Phones:** the browser checks use simulated devices; try changes to gestures or the keyboard on a real one.
 - **Pro plan:** billing isn't implemented; Upgrade collects a waitlist.
 
 **Roadmap**
@@ -548,7 +575,7 @@ Built in short increments. Each sprint closed with tests, lint, a production bui
 - [ ] Background alert worker with email/push delivery
 - [ ] Portfolio benchmarking vs S&P 500 and dividend-adjusted returns
 - [ ] Watchlist reordering and multiple lists
-- [ ] Installable PWA with offline caching
+- [x] Installable PWA that opens offline
 - [ ] Billing for Pro (Deep Research quotas, Reasoning model)
 
 ---
